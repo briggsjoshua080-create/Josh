@@ -1,6 +1,6 @@
 import type { AiCategory, AiFeedback, AiReport, Lang, Metrics, Session } from "./types";
 import { METRIC_KEYS } from "./types";
-import { coachingCopy, volumeCopy, type CoachingVariants } from "./strings";
+import { coachingCopy, type CoachingVariants } from "./strings";
 import { SCENARIOS } from "@/data/scenarios";
 
 export interface CoachRequest {
@@ -79,7 +79,9 @@ export async function requestReport(req: CoachRequest): Promise<AiReport> {
     res = await fetch("/api/feedback", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...req, metrics: { ...req.metrics, durationSec: undefined } }),
+      // `volume` only exists on sessions recorded before loudness was dropped;
+      // Claude's rubric never mentioned it, so it is not worth sending.
+      body: JSON.stringify({ ...req, metrics: { ...req.metrics, durationSec: undefined, volume: undefined } }),
       signal: AbortSignal.timeout(COACH_TIMEOUT_MS),
     });
   } catch (err) {
@@ -141,10 +143,10 @@ function pickVariant(variants: CoachingVariants, lang: Lang, seed: number): stri
 
 /**
  * Deterministic per-category coaching for the delivery signals the client
- * measures directly (pace, loudness, fillers, fluency). The AI writes the
+ * measures directly (pace, fillers, fluency). The AI writes the
  * pace/filler/fluency *notes* when online; these "improve" lines are computed
  * from the numbers so every category carries one actionable next step even
- * offline. Volume is fully client-side (the coach never hears the audio).
+ * offline.
  *
  * Each "improve" line has 2–3 phrasings (see coachingCopy in strings.ts),
  * rotated by `variantSeed`. The default seed derives from the session's own
@@ -157,7 +159,6 @@ export function deliveryCoaching(
   variantSeed?: number,
 ): {
   pace: CategoryCoaching;
-  volume: (CategoryCoaching & { note: string }) | null;
   fillers: CategoryCoaching;
   fluency: CategoryCoaching;
 } {
@@ -188,19 +189,8 @@ export function deliveryCoaching(
     seed,
   );
 
-  let volume: (CategoryCoaching & { note: string }) | null = null;
-  if (m.volume) {
-    const { mean, score } = m.volume;
-    const kind = mean < 0.13 ? "Low" : score >= 85 ? "Good" : "Uneven";
-    volume = {
-      note: volumeCopy[`feedbackVolume${kind}Note`][lang],
-      improve: volumeCopy[`feedbackVolume${kind}Improve`][lang],
-    };
-  }
-
   return {
     pace: { improve: paceImprove },
-    volume,
     fillers: { improve: fillersImprove },
     fluency: { improve: fluencyImprove },
   };

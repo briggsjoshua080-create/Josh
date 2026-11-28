@@ -291,19 +291,6 @@ export function fluencyScore(repsPer100Words: number): number {
   return Math.max(20, Math.min(100, Math.round(100 - repsPer100Words * 12)));
 }
 
-/**
- * Projection score from the mic level meter. `mean`/`std` are 0–1 RMS over the
- * speaking frames. Rewards audible, steady projection; penalizes speaking too
- * quietly and large swings in loudness.
- */
-export function volumeScore(mean: number, std: number): number {
-  let s = 100;
-  if (mean < 0.18) s -= (0.18 - mean) * 350;
-  const cov = mean > 0 ? std / mean : 0;
-  if (cov > 0.85) s -= (cov - 0.85) * 45;
-  return Math.max(20, Math.min(100, Math.round(s)));
-}
-
 /** A speaking window shorter than this is a burst, not a speaking rate. */
 const MIN_WINDOW_SEC = 5;
 
@@ -312,7 +299,6 @@ export function computeMetrics(input: {
   pauses: PauseEvent[];
   durationSec: number;
   lang: Lang;
-  volume?: { mean: number; std: number } | null;
   /** First word heard to last, in seconds; the basis for wpm and per-minute rates. */
   speakingSec?: number | null;
   /** Set when any of the transcript was typed rather than spoken. */
@@ -340,11 +326,6 @@ export function computeMetrics(input: {
   const unique = new Set(words).size;
   const avgWordLen = wordCount > 0 ? +(words.join("").length / wordCount).toFixed(1) : 0;
 
-  const volume =
-    input.volume && wordCount > 0
-      ? { mean: input.volume.mean, std: input.volume.std, score: volumeScore(input.volume.mean, input.volume.std) }
-      : null;
-
   return {
     durationSec: Math.round(durationSec),
     ...(useWindow ? { speakingSec: Math.round(spoken) } : {}),
@@ -362,7 +343,6 @@ export function computeMetrics(input: {
       ttr: wordCount > 0 ? +(unique / wordCount).toFixed(2) : 0,
       avgWordLen,
     },
-    volume,
     hedges: { total: hedges.total, perMin: +(hedges.total / minutes).toFixed(1), counts: hedges.counts },
     ...(input.typed ? { typed: true } : {}),
     paceScore: wordCount > 0 ? paceScore(wpm, lang) : 0,

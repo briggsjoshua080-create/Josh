@@ -51,7 +51,6 @@ const leg = (over: Partial<Leg> = {}): Leg => ({
   segments: [],
   pauses: [],
   durationSec: 0,
-  volume: null,
   pausedAfterMs: 0,
   ...over,
 });
@@ -144,6 +143,13 @@ describe("SpeechSession reports when the speaker actually spoke", () => {
     FakeRecognition.last!.onresult!(result("one two three four five", true));
     const r = session.stop(9_000);
     expect(r.speech!.endMs).toBe(9_000);
+  });
+
+  it("reports no loudness: the level meter only drives the on-screen glow", async () => {
+    const clock = { now: 0 };
+    const session = await sessionAtClock(clock);
+    clock.now = 1_000;
+    expect("volume" in session.stop()).toBe(false);
   });
 
   it("reports no window when nothing was heard", async () => {

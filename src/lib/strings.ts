@@ -167,7 +167,6 @@ export const strings = {
   // Feedback
   overall: { en: "Overall", de: "Gesamt" },
   scorePace: { en: "Pace", de: "Tempo" },
-  scoreVolume: { en: "Volume", de: "Lautstärke" },
   scoreFillers: { en: "Filler words", de: "Füllwörter" },
   scoreFluency: { en: "Fluency", de: "Redefluss" },
   scoreEloquence: { en: "Words & Eloquence", de: "Worte & Eloquenz" },
@@ -179,10 +178,6 @@ export const strings = {
   scoreProfessionalism: { en: "Professionalism", de: "Professionalität" },
   categoryScores: { en: "The seven dimensions", de: "Die sieben Dimensionen" },
   deliveryDetail: { en: "Delivery detail", de: "Vortrag im Detail" },
-  volumeUnmeasured: {
-    en: "Volume wasn't measured this session — record with the mic on to score it.",
-    de: "Die Lautstärke wurde diese Session nicht gemessen — nimm mit Mikrofon auf, um sie zu bewerten.",
-  },
   coachSummary: { en: "Coach's verdict", de: "Urteil des Coaches" },
   whatWorked: { en: "What you did well", de: "Was du gut gemacht hast" },
   sayItBetter: { en: "Say it better", de: "Sag es besser" },
@@ -592,31 +587,3 @@ export const coachingCopy = {
     ],
   },
 } as const satisfies Record<string, CoachingVariants>;
-
-/** Single-variant volume coaching lines (measured client-side only). */
-export const volumeCopy = {
-  feedbackVolumeLowNote: {
-    en: "Your projection stayed low — the back row would strain to hear you.",
-    de: "Deine Projektion blieb leise — die letzte Reihe müsste sich anstrengen.",
-  },
-  feedbackVolumeLowImprove: {
-    en: "Speak from your diaphragm and aim your voice at the far wall, not the mic.",
-    de: "Sprich aus dem Zwerchfell und richte die Stimme auf die hintere Wand, nicht aufs Mikro.",
-  },
-  feedbackVolumeGoodNote: {
-    en: "Strong, steady projection — you filled the room.",
-    de: "Kräftige, gleichmäßige Projektion — du hast den Raum gefüllt.",
-  },
-  feedbackVolumeGoodImprove: {
-    en: "Push volume up a notch right before your strongest line for emphasis.",
-    de: "Heb die Lautstärke kurz vor deiner stärksten Zeile noch eine Stufe an.",
-  },
-  feedbackVolumeUnevenNote: {
-    en: "Audible but uneven — your volume sagged in places.",
-    de: "Hörbar, aber ungleichmäßig — die Lautstärke sackte stellenweise ab.",
-  },
-  feedbackVolumeUnevenImprove: {
-    en: "Keep the energy up through the middle — don't let volume dip between points.",
-    de: "Halte die Energie durch die Mitte, statt zwischen den Punkten leiser zu werden.",
-  },
-} as const satisfies Record<string, { en: string; de: string }>;

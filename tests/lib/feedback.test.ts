@@ -48,9 +48,8 @@ describe("blendScores", () => {
     const m = makeMetrics({ paceScore: 80, fillerScore: 90, fluencyScore: 70 });
     const scores = blendScores(m, null);
 
-    // (80 + 90 + 70) / 3 — volume is unscored and must not drag the average down.
+    // (80 + 90 + 70) / 3
     expect(scores.overall).toBe(80);
-    expect(scores.volume).toBeNull();
     expect(scores.eloquence).toBeNull();
     expect(scores.structure).toBeNull();
     expect(scores.stylistic).toBeNull();
@@ -60,26 +59,14 @@ describe("blendScores", () => {
     expect(scores.professionalism).toBeNull();
   });
 
-  it("includes volume in the offline average when it was measured", () => {
-    const m = makeMetrics({
-      paceScore: 80,
-      fillerScore: 90,
-      fluencyScore: 70,
-      volume: { mean: 0.3, std: 0.05, score: 100 },
-    });
-    // (80 + 90 + 70 + 100) / 4
-    expect(blendScores(m, null).overall).toBe(85);
-  });
-
-  it("averages the seven headline dimensions with AI feedback, dropping unscored volume", () => {
+  it("averages the headline dimensions with AI feedback", () => {
     const m = makeMetrics({ paceScore: 80 });
     const scores = blendScores(m, makeAi());
 
     // pace 80 + eloquence 70 + structure 80 + stylistic 60 + comprehensiveness 90
-    // + logic 100 = 480 / 6 = 80. Volume (unscored) drops out; phrasing and
-    // professionalism (both 10) are supporting sections and must not sway it.
+    // + logic 100 = 480 / 6 = 80. Phrasing and professionalism (both 10) are
+    // supporting sections and must not sway it.
     expect(scores.overall).toBe(80);
-    expect(scores.volume).toBeNull();
     expect(scores.phrasing).toBe(10);
     expect(scores.professionalism).toBe(10);
   });
@@ -102,7 +89,6 @@ describe("deliveryCoaching", () => {
     expect(out.pace.improve).toBeTruthy();
     expect(out.fillers.improve).toBeTruthy();
     expect(out.fluency.improve).toBeTruthy();
-    expect(out.volume).toBeNull(); // volume was not measured
 
     // Sanity companion check from the same session: the blended score is valid.
     expect(blendScores(fast, null).overall).toBeGreaterThanOrEqual(0);
@@ -135,15 +121,5 @@ describe("deliveryCoaching", () => {
     const good = deliveryCoaching(makeMetrics({ wpm: 140 }), "en", 0);
     expect(coachingCopy.feedbackPaceSlowImprove.en).toContain(slow.pace.improve);
     expect(coachingCopy.feedbackPaceGoodImprove.en).toContain(good.pace.improve);
-  });
-
-  it("returns volume coaching when the level meter ran", () => {
-    const out = deliveryCoaching(
-      makeMetrics({ volume: { mean: 0.05, std: 0.01, score: 30 } }),
-      "en",
-    );
-    expect(out.volume).not.toBeNull();
-    expect(out.volume?.note).toBeTruthy();
-    expect(out.volume?.improve).toBeTruthy();
   });
 });

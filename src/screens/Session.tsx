@@ -286,7 +286,6 @@ export function Session() {
           segments: result.segments,
           pauses: result.pauses,
           durationSec: result.durationSec,
-          volume: result.volume,
           speech: result.speech,
           pausedAfterMs: 0,
         },
@@ -362,7 +361,6 @@ export function Session() {
       pauses: merged.pauses,
       durationSec: merged.durationSec,
       lang,
-      volume: merged.volume,
       speakingSec: merged.speakingSec,
       typed: usedTypingRef.current,
     });

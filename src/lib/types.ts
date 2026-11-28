@@ -50,9 +50,9 @@ export interface Metrics {
     avgWordLen: number;
   };
   /**
-   * Loudness/projection, captured from the mic level meter. Optional: absent
-   * when the level meter never ran (typed fallback, denied mic). `mean`/`std`
-   * are 0–1 RMS; `score` is the deterministic 0–100 projection score.
+   * @deprecated Loudness is no longer measured (browsers apply automatic gain
+   * control, so it mostly reflected mic distance). Present only on sessions
+   * recorded before it was dropped; nothing reads it.
    */
   volume?: { mean: number; std: number; score: number } | null;
   /**
@@ -179,7 +179,8 @@ export interface AiFeedback {
 export interface Scores {
   /** null for a typed session, which has no speaking tempo (see Metrics.typed). */
   pace: number | null;
-  volume: number | null;
+  /** @deprecated Loudness is no longer scored; present only on older stored sessions. */
+  volume?: number | null;
   fillers: number;
   fluency: number;
   eloquence: number | null;
@@ -278,20 +279,18 @@ function mean(xs: number[]): number {
 }
 
 /**
- * The overall grade is the plain average of the seven headline dimensions the
- * user sees (pace, volume, eloquence, structure, stylistic devices,
- * comprehensiveness, logic). Deterministic delivery details (fillers, fluency)
+ * The overall grade is the plain average of the headline dimensions the user
+ * sees (pace, eloquence, structure, stylistic devices, comprehensiveness,
+ * logic). Deterministic delivery details (fillers, fluency)
  * and the AI's phrasing/professionalism notes stay as supporting sections and
  * don't sway the headline. Categories that couldn't be scored drop out of the
  * average rather than counting as zero.
  */
 export function blendScores(m: Metrics, ai: AiFeedback | null): Scores {
-  const volume = m.volume?.score ?? null;
   // Typed sessions have no pace to report (see Metrics.typed).
   const pace = m.typed ? null : m.paceScore;
   const base = {
     pace,
-    volume,
     fillers: m.fillerScore,
     fluency: m.fluencyScore,
   };
@@ -302,7 +301,6 @@ export function blendScores(m: Metrics, ai: AiFeedback | null): Scores {
       ...(pace !== null ? [pace] : []),
       m.fillerScore,
       m.fluencyScore,
-      ...(volume !== null ? [volume] : []),
     ]);
     return {
       ...base,
@@ -319,7 +317,6 @@ export function blendScores(m: Metrics, ai: AiFeedback | null): Scores {
 
   const headline = [
     ...(pace !== null ? [pace] : []),
-    ...(volume !== null ? [volume] : []),
     ai.eloquence.score,
     ai.structure.score,
     ai.stylistic.score,

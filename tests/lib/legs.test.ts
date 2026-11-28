@@ -5,7 +5,6 @@ const leg = (over: Partial<Leg> = {}): Leg => ({
   segments: [],
   pauses: [],
   durationSec: 0,
-  volume: null,
   pausedAfterMs: 0,
   ...over,
 });
@@ -54,20 +53,5 @@ describe("mergeLegs", () => {
     expect(merged.pauses).toEqual([]);
     // Still part of the elapsed recording, though.
     expect(merged.durationSec).toBeCloseTo(20.4, 5);
-  });
-
-  it("pools volume across legs by sample count rather than averaging the means", () => {
-    const merged = mergeLegs([
-      leg({ durationSec: 10, volume: { mean: 0.2, std: 0, count: 900 } }),
-      leg({ durationSec: 10, volume: { mean: 0.4, std: 0, count: 100 } }),
-    ]);
-    // Weighted by count: (0.2*900 + 0.4*100) / 1000 = 0.22, not the naive 0.3.
-    expect(merged.volume?.mean).toBeCloseTo(0.22, 3);
-    // Spread between the two leg means is real variance, not zero.
-    expect(merged.volume!.std).toBeGreaterThan(0);
-  });
-
-  it("reports no volume when no leg measured any", () => {
-    expect(mergeLegs([leg({ durationSec: 5 })]).volume).toBeNull();
   });
 });

@@ -47,8 +47,6 @@ export interface RecorderResult {
   segments: SpeechSegment[];
   pauses: PauseEvent[];
   durationSec: number;
-  /** Loudness stats over the speaking portions, or null if the meter never ran. */
-  volume: { mean: number; std: number; count: number } | null;
   /**
    * When the speaker was actually heard, in ms since this recording started:
    * the first recognised word to the last (never later than the Finish tap).
@@ -57,9 +55,6 @@ export interface RecorderResult {
    */
   speech: { startMs: number; endMs: number } | null;
 }
-
-/** Frames quieter than this are treated as silence and excluded from loudness. */
-const SPEECH_FLOOR = 0.03;
 
 /**
  * How many consecutive non-benign recognition errors to absorb before giving
@@ -83,9 +78,6 @@ export class SpeechSession {
   private audioCtx: AudioContext | null = null;
   private mediaStream: MediaStream | null = null;
   private levelRaf: number | null = null;
-  private levelSum = 0;
-  private levelSqSum = 0;
-  private levelCount = 0;
   private failedRestarts = 0;
 
   constructor(
@@ -271,14 +263,10 @@ export class SpeechSession {
           sum += v * v;
         }
         const rms = Math.sqrt(sum / data.length);
+        // Drives the recording glow only. Loudness is deliberately not scored:
+        // browsers apply automatic gain control, so the level mostly reflects
+        // distance from the microphone, not how well the speaker projects.
         const level = Math.min(1, rms * 4);
-        // Accumulate loudness only while the user is actually speaking, so
-        // silences and pauses don't drag the projection score down.
-        if (level > SPEECH_FLOOR) {
-          this.levelSum += level;
-          this.levelSqSum += level * level;
-          this.levelCount++;
-        }
         this.cb.onLevel(level);
         this.levelRaf = requestAnimationFrame(loop);
       };
@@ -362,14 +350,6 @@ export class SpeechSession {
     this.audioCtx?.close().catch(() => {});
     delete (window as unknown as Record<string, unknown>).__oratoInjectSpeech;
 
-    // Need a few hundred speaking frames for a meaningful loudness read.
-    let volume: RecorderResult["volume"] = null;
-    if (this.levelCount >= 60) {
-      const mean = this.levelSum / this.levelCount;
-      const variance = Math.max(0, this.levelSqSum / this.levelCount - mean * mean);
-      volume = { mean: +mean.toFixed(3), std: +Math.sqrt(variance).toFixed(3), count: this.levelCount };
-    }
-
     const speech =
       this.firstSpeechAt !== null && this.lastSpeechAt !== null
         ? {
@@ -383,7 +363,6 @@ export class SpeechSession {
       segments: this.segments,
       pauses: this.pauses,
       durationSec: (endedAt - this.startedAt) / 1000,
-      volume,
       speech,
     };
   }

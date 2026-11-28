@@ -11,7 +11,6 @@ export interface Leg {
   segments: SpeechSegment[];
   pauses: PauseEvent[];
   durationSec: number;
-  volume: RecorderResult["volume"];
   /** Wall-clock time the user spent paused after this leg (0 on the last one). */
   pausedAfterMs: number;
   /** When words were heard within this leg (ms from its start); absent or null if none. */
@@ -22,7 +21,6 @@ export interface MergedRecording {
   segments: SpeechSegment[];
   pauses: PauseEvent[];
   durationSec: number;
-  volume: { mean: number; std: number } | null;
   /**
    * Seconds from the first word heard to the last, across all legs (pauses in
    * between included — they count as silence, like on-mic silence does).
@@ -42,9 +40,6 @@ export function mergeLegs(legs: Leg[]): MergedRecording {
   const pauses: PauseEvent[] = [];
   let offsetMs = 0;
   let durationSec = 0;
-  let weightedMean = 0;
-  let weightedSq = 0;
-  let count = 0;
   let speechStartMs: number | null = null;
   let speechEndMs: number | null = null;
 
@@ -63,25 +58,10 @@ export function mergeLegs(legs: Leg[]): MergedRecording {
 
     offsetMs += legMs + leg.pausedAfterMs;
     durationSec += leg.durationSec + leg.pausedAfterMs / 1000;
-
-    if (leg.volume) {
-      // Pooled across legs: E[X²] per leg recovered from std² + mean², so the
-      // spread between leg means survives into the combined standard deviation.
-      weightedMean += leg.volume.mean * leg.volume.count;
-      weightedSq += (leg.volume.std ** 2 + leg.volume.mean ** 2) * leg.volume.count;
-      count += leg.volume.count;
-    }
-  }
-
-  let volume: MergedRecording["volume"] = null;
-  if (count > 0) {
-    const mean = weightedMean / count;
-    const variance = Math.max(0, weightedSq / count - mean * mean);
-    volume = { mean: +mean.toFixed(3), std: +Math.sqrt(variance).toFixed(3) };
   }
 
   const speakingSec =
     speechStartMs !== null && speechEndMs !== null ? Math.max(0, (speechEndMs - speechStartMs) / 1000) : null;
 
-  return { segments, pauses, durationSec, volume, speakingSec };
+  return { segments, pauses, durationSec, speakingSec };
 }
