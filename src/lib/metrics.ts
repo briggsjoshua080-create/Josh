@@ -6,15 +6,21 @@ import type { Lang, Metrics, PauseEvent, SpeechSegment } from "./types";
  * sessions the way LLM-judged scores can.
  */
 
-const FILLERS: Record<Lang, { single: string[]; multi: string[]; segmentInitial: string[] }> = {
+/**
+ * A phrase lives in exactly one of FILLERS and HEDGES. "kind of", "sort of",
+ * "irgendwie" and "oder so" are hedges — they soften a claim — so they are
+ * charged to Confidence only. They used to be in both lists, which charged one
+ * utterance to Fluency and to Confidence at once.
+ */
+export const FILLERS: Record<Lang, { single: string[]; multi: string[]; segmentInitial: string[] }> = {
   en: {
     single: ["um", "uh", "er", "erm", "ah", "hmm", "basically", "literally", "actually"],
-    multi: ["you know", "i mean", "sort of", "kind of"],
+    multi: ["you know", "i mean"],
     segmentInitial: ["so", "well", "like"],
   },
   de: {
-    single: ["äh", "ähm", "öh", "öhm", "hm", "halt", "quasi", "sozusagen", "irgendwie", "gell", "ne"],
-    multi: ["keine ahnung", "oder so", "und so weiter", "im prinzip", "sag ich mal"],
+    single: ["äh", "ähm", "öh", "öhm", "hm", "halt", "quasi", "sozusagen", "gell", "ne"],
+    multi: ["keine ahnung", "und so weiter", "im prinzip", "sag ich mal"],
     segmentInitial: ["also", "ja", "naja"],
   },
 };
@@ -23,7 +29,7 @@ const FILLERS: Record<Lang, { single: string[]; multi: string[]; segmentInitial:
  * Hedge words and phrases that read as tentative. Counted on-device so the
  * Confidence metric has a deterministic anchor next to the AI's judgment.
  */
-const HEDGES: Record<Lang, { single: string[]; multi: string[] }> = {
+export const HEDGES: Record<Lang, { single: string[]; multi: string[] }> = {
   en: {
     single: ["maybe", "perhaps", "possibly", "probably", "hopefully", "somewhat"],
     multi: ["i think", "i guess", "i suppose", "i feel like", "kind of", "sort of", "a little bit", "i'm not sure", "im not sure", "or something"],

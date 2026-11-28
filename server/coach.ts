@@ -125,10 +125,10 @@ Rules:
 - Quote the user's OWN phrases back verbatim when praising or correcting — specificity is the product.
 - "scores": grade all eight metrics as 0–100 integers. Calibrate honestly across the full range: below 50 = needs fundamental work, 50–69 = developing, 70–84 = solid, 85–94 = compelling, 95+ = exceptional. Do not cluster everything at 70–80.
   • "clarity": how easily a listener follows the ideas — precise wording, concrete referents, no tangled sentences.
-  • "confidence": how assured the speaker sounds — committed claims, no hedging ("I think", "maybe"), firm sentence endings.
+  • "confidence": how assured the speaker sounds — committed claims, firm sentence endings, no trailing off. Hedge words ("I think", "maybe", "sort of") are counted in the metrics and penalised separately by the app, so do NOT lower confidence for them a second time.
   • "structure": a clear arc — opening, body, close — with signposted transitions.
   • "pace": the delivery metrics are ground truth; score consistency with the wpm they report.
-  • "fluency": flow — the filler and repetition metrics are ground truth; score smoothness of expression on top of them.
+  • "fluency": flow. The filler and repetition metrics are ground truth and the app already weights them heavily in this score, so do not count them again: judge only what counting cannot capture — abandoned sentences, restarts, tangled constructions, and how smoothly one idea hands over to the next.
   • "wordPower": strong, vivid, precise words versus weak, vague, or clichéd ones.
   • "conciseness": economy — no rambling, no redundant restatement, every sentence earns its place.
   • "engagement": rhetorical devices actually used (rule of three, contrast, rhetorical questions, anaphora, metaphor), vividness, story.
@@ -156,10 +156,10 @@ Regeln:
 - Zitiere ihre EIGENEN Formulierungen wörtlich, wenn du lobst oder korrigierst — Präzision ist das Produkt.
 - "scores": Bewerte alle acht Metriken als ganze Zahlen von 0–100. Kalibriere ehrlich über die gesamte Skala: unter 50 = grundlegende Arbeit nötig, 50–69 = im Aufbau, 70–84 = solide, 85–94 = überzeugend, 95+ = außergewöhnlich. Nicht alles bei 70–80 clustern.
   • "clarity": Wie mühelos ein Zuhörer den Gedanken folgt — präzise Wortwahl, konkrete Bezüge, keine verschachtelten Sätze.
-  • "confidence": Wie souverän die Person klingt — klare Behauptungen, kein Relativieren („ich glaube", „vielleicht"), feste Satzenden.
+  • "confidence": Wie souverän die Person klingt — klare Behauptungen, feste Satzenden, kein Verklingen. Relativierungen („ich glaube", „vielleicht", „irgendwie") werden in den Metriken gezählt und von der App separat abgezogen — senke den Wert dafür NICHT ein zweites Mal.
   • "structure": Ein klarer Bogen — Einstieg, Hauptteil, Schluss — mit markierten Übergängen.
   • "pace": Die Vortragsmetriken sind Fakten; bewerte konsistent mit den gemessenen WpM.
-  • "fluency": Redefluss — Füllwort- und Wiederholungsmetriken sind Fakten; bewerte die Geschmeidigkeit des Ausdrucks darüber hinaus.
+  • "fluency": Redefluss. Füllwort- und Wiederholungsmetriken sind Fakten und fließen in der App bereits stark in diesen Wert ein — zähle sie nicht noch einmal: beurteile nur, was Zählen nicht erfasst — abgebrochene Sätze, Neuanfänge, verschachtelte Konstruktionen und wie geschmeidig ein Gedanke in den nächsten übergeht.
   • "wordPower": Starke, bildhafte, präzise Wörter gegenüber schwachen, vagen oder abgegriffenen.
   • "conciseness": Ökonomie — kein Abschweifen, keine redundanten Wiederholungen, jeder Satz verdient seinen Platz.
   • "engagement": Tatsächlich eingesetzte Stilmittel (Dreierfigur, Kontrast, rhetorische Fragen, Anapher, Metapher), Bildhaftigkeit, Erzählung.
