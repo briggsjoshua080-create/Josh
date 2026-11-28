@@ -9,5 +9,10 @@
   },
   "enabledPlugins": {
     "apple-design@apple-design-marketplace": true
+  },
+  "permissions": {
+    "allow": [
+      "mcp__Base44__*"
+    ]
   }
 }

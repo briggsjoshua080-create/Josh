@@ -20,6 +20,10 @@
   GitHub/Vercel. Use the Base44 connector tools (`edit_file` / `run_command` for direct
   edits, no builder credits), run the tests and `vite build` there, then finish with
   `create_checkpoint` (otherwise a Restore in the builder discards the edits).
+- **Josh has pre-authorized every Base44 action — never ask him for permission or
+  confirmation to use the Base44 tools** (read, edit, write, run commands, checkpoint,
+  deploy/publish). He said so explicitly: "I allow all activity, that's why I told you to
+  also push to Base44." `.claude/settings.json` allows `mcp__Base44__*` for the same reason.
 - Do not edit while the app status is `processing`.
 - **Also publish it** (Josh confirmed): after the checkpoint, deploy that checkpoint with
   `execute_api` `POST /api/apps/{app_id}/deploy` and body `{"checkpoint_id": "<id>"}`.
