@@ -37,7 +37,7 @@ Composed, candid, theatrical-in-restraint. Three words: **stage, craft, candor**
   dashed ghost of the previous one) with a tap-to-reveal per-metric panel; it replaced the
   eight-bar STATS list and the separate Focus Point card.
 - Every score-driven colour derives from one band function (`lib/scoreColor.ts`); letter
-  grades from one front-loaded scale (`lib/grade.ts`, A+ only at 100).
+  grades from one scale (`lib/grade.ts`) whose edges are the coach's own rubric — below 50 needs work (D/F), 50–69 developing (C), 70–84 solid (B), 85–94 compelling (A), 95+ exceptional (A+) — so a grade never contradicts the word the coach uses.
 - AI feedback generation shows cycling coach phrases with a hard 45-second ceiling; past
   it, a retry card appears ("That took too long. Try again?"). A missing session shows a
   recovery card instead of loading forever.

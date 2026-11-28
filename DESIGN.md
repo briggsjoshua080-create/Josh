@@ -39,7 +39,7 @@ lapis `#5C87A8`.
 `scoreColorVar()` in `src/lib/scoreColor.ts`: ≥90 verdigris (`--score-excellent`) ·
 ≥75 gold (`--score-good`) · ≥60 ochre (`--score-fair`) · else bole (`--score-weak`).
 No arbitrary bar colours anywhere. Letter grades are a separate system with the same
-input: `letterGrade()` in `src/lib/grade.ts` (front-loaded 13-band scale, A+ only at 100);
+input: `letterGrade()` in `src/lib/grade.ts` (13 bands whose edges are the coach rubric's 50 / 70 / 85 / 95; A+ from 95);
 grade colour still comes from the score band — the two systems never fork.
 
 **Patina** (`--accent-patina` `#3F8F86` · `-light` `#7FC4B8` · `-dark` `#1F4D4A`) — the
