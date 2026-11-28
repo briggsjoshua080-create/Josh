@@ -2,6 +2,11 @@
 
 - Vercel deploys **Production** from the `main` branch. Any other branch only
   produces a separate Preview URL that Josh has to open manually.
+- **Josh has pre-authorized all Vercel actions** (deployments, logs, project and
+  environment settings, aliases, rollbacks — the whole `mcp__Vercel__*` toolset): do not ask
+  him for permission to use them. `.claude/settings.json` allows them for the same reason.
+  Only purchases (e.g. buying a domain) and deleting a project are things to mention first,
+  because they spend money or cannot be undone — and he has not asked for either.
 - Josh does not want to manually merge or deploy anything. Once a fix or
   change has been made, verified (build + tests pass), and committed, **merge
   it into `main` and push `main` directly** (or open a PR and merge it
