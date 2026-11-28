@@ -14,9 +14,9 @@ import type { Lang, Metrics, PauseEvent, SpeechSegment } from "./types";
  */
 export const FILLERS: Record<Lang, { single: string[]; multi: string[]; segmentInitial: string[] }> = {
   en: {
-    single: ["um", "uh", "er", "erm", "ah", "hmm", "basically", "literally", "actually"],
+    single: ["um", "uh", "er", "erm", "ah", "hmm", "basically", "literally"],
     multi: ["you know", "i mean"],
-    segmentInitial: ["so", "well", "like"],
+    segmentInitial: ["so", "well", "like", "actually"],
   },
   de: {
     single: ["äh", "ähm", "öh", "öhm", "hm", "halt", "quasi", "sozusagen", "gell", "ne"],
@@ -51,6 +51,19 @@ function tokenize(text: string): string[] {
     .filter(Boolean);
 }
 
+/** Whole-word occurrences of each multi-word phrase in `joined` (words separated by single spaces). */
+function countPhrases(joined: string, phrases: string[], bump: (phrase: string) => void) {
+  for (const phrase of phrases) {
+    let idx = 0;
+    while ((idx = joined.indexOf(phrase, idx)) !== -1) {
+      const before = idx === 0 || joined[idx - 1] === " ";
+      const after = idx + phrase.length === joined.length || joined[idx + phrase.length] === " ";
+      if (before && after) bump(phrase);
+      idx += phrase.length;
+    }
+  }
+}
+
 export function countFillers(segments: SpeechSegment[], lang: Lang) {
   const cfg = FILLERS[lang];
   const counts: Record<string, number> = {};
@@ -66,16 +79,7 @@ export function countFillers(segments: SpeechSegment[], lang: Lang) {
   const words = tokenize(segments.map((s) => s.text).join(" "));
   const joined = words.join(" ");
 
-  for (const phrase of cfg.multi) {
-    let idx = 0;
-    while ((idx = joined.indexOf(phrase, idx)) !== -1) {
-      // Whole-word boundary check on both sides of the phrase.
-      const before = idx === 0 || joined[idx - 1] === " ";
-      const after = idx + phrase.length === joined.length || joined[idx + phrase.length] === " ";
-      if (before && after) bump(phrase);
-      idx += phrase.length;
-    }
-  }
+  countPhrases(joined, cfg.multi, bump);
 
   words.forEach((w, i) => {
     if (cfg.single.includes(w)) {
@@ -103,9 +107,15 @@ export function countFillers(segments: SpeechSegment[], lang: Lang) {
  * (the recognizer rarely supplies it anyway), so this leans on conjunctions and
  * the sentence start rather than pretending to parse.
  */
+/**
+ * Words after which a new thought plausibly starts. "and", "or", "so" and
+ * "also" are deliberately absent: they chain what follows onto the clause
+ * before ("prices rose and so demand fell", "did it so well"), so a "so" or
+ * "well" behind them is ordinary grammar far more often than a filler.
+ */
 const CLAUSE_BREAKERS = new Set([
-  "and", "but", "or", "because", "so", "then", "however",
-  "und", "aber", "oder", "denn", "weil", "dann", "also",
+  "but", "because", "then", "however",
+  "aber", "denn", "weil", "dann",
 ]);
 
 function startsClause(words: string[], i: number): boolean {
@@ -150,21 +160,12 @@ export function countHedges(segments: SpeechSegment[], lang: Lang) {
     counts[w] = (counts[w] ?? 0) + 1;
   };
 
-  for (const seg of segments) {
-    const words = tokenize(seg.text);
-    const joined = words.join(" ");
-
-    for (const phrase of cfg.multi) {
-      let idx = 0;
-      while ((idx = joined.indexOf(phrase, idx)) !== -1) {
-        const before = idx === 0 || joined[idx - 1] === " ";
-        const after = idx + phrase.length === joined.length || joined[idx + phrase.length] === " ";
-        if (before && after) bump(phrase);
-        idx += phrase.length;
-      }
-    }
-    for (const w of words) if (cfg.single.includes(w)) bump(w);
-  }
+  // Over the whole transcript, not per segment, for the same reason as
+  // fillers: where the engine happens to cut the audio must not decide whether
+  // "I | think" is one hedge or none.
+  const words = tokenize(segments.map((s) => s.text).join(" "));
+  countPhrases(words.join(" "), cfg.multi, bump);
+  for (const w of words) if (cfg.single.includes(w)) bump(w);
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return { total, counts };
@@ -211,15 +212,49 @@ export function cleanSpeechSeconds(pauses: PauseEvent[], durationSec: number): n
   return Math.max(0, Math.round(longest / 1000));
 }
 
-export function countRepetitions(text: string) {
+/**
+ * Words that stutter. A stumble lands on the small connective words ("the the",
+ * "and and", "we we"); repetition of a content word ("never never never",
+ * "very very good") is almost always chosen — emphasis, or a rule of three —
+ * and counting it would mark down exactly what the coach praises.
+ */
+const STUTTER_WORDS: Record<Lang, Set<string>> = {
+  en: new Set([
+    "i", "a", "an", "the", "and", "but", "or", "so", "to", "of", "in", "on", "at", "for", "with", "as", "by", "from",
+    "is", "are", "was", "were", "be", "it", "its", "this", "that", "these", "those", "we", "you", "he", "she", "they",
+    "my", "our", "your", "his", "her", "their", "if", "when", "because", "have", "has", "had", "do", "can", "will", "would",
+    "should", "could", "not", "there", "what", "which", "who", "then", "than", "just", "also", "me", "us", "them",
+  ]),
+  de: new Set([
+    "ich", "du", "er", "sie", "es", "wir", "ihr", "und", "aber", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine",
+    "einen", "einem", "zu", "in", "im", "an", "auf", "von", "mit", "für", "bei", "nach", "aus", "ist", "sind", "war", "waren",
+    "dass", "wenn", "weil", "auch", "nicht", "so", "also", "ja", "mein", "meine", "unser", "mir", "mich", "uns", "dann", "da",
+    "hat", "habe", "haben", "kann", "wird", "wurde", "man", "was", "wie", "wo",
+  ]),
+};
+
+/**
+ * German article and pronoun forms that legitimately follow each other:
+ * "das sind die, die ich meine", "dass das das Beste ist". With no punctuation
+ * in the transcript there is no telling that from a stutter, and marking
+ * correct grammar down is the worse error, so these are not counted.
+ */
+const GRAMMATICAL_DOUBLES_DE = new Set(["der", "die", "das", "den", "dem", "sie"]);
+
+export function countRepetitions(text: string, lang: Lang = "en") {
   const words = tokenize(text);
   let count = 0;
   const examples: string[] = [];
   for (let i = 1; i < words.length; i++) {
-    if (words[i] === words[i - 1] && words[i].length > 1) {
-      count++;
-      if (examples.length < 4) examples.push(`${words[i]} ${words[i]}`);
-    }
+    const w = words[i];
+    if (w !== words[i - 1]) continue;
+    // Single letters are recognition artifacts ("a a"), except the pronoun "I":
+    // "I I think" is the commonest stutter there is.
+    if (w.length < 2 && w !== "i") continue;
+    if (!STUTTER_WORDS[lang].has(w)) continue;
+    if (lang === "de" && GRAMMATICAL_DOUBLES_DE.has(w)) continue;
+    count++;
+    if (examples.length < 4) examples.push(`${w} ${w}`);
   }
   // Immediate bigram stutters: "I went I went"
   for (let i = 3; i < words.length; i++) {
@@ -288,7 +323,7 @@ export function computeMetrics(input: {
   const fillers = countFillers(segments, lang);
   const perMin = +(fillers.total / minutes).toFixed(1);
   const hedges = countHedges(segments, lang);
-  const reps = countRepetitions(transcript);
+  const reps = countRepetitions(transcript, lang);
   const repsPer100 = wordCount > 0 ? (reps.count / wordCount) * 100 : 0;
 
   const unique = new Set(words).size;

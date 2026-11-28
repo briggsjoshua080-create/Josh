@@ -75,8 +75,10 @@ describe("countRepetitions", () => {
     expect(countRepetitions("we we went there").count).toBe(1);
   });
 
-  it("ignores single-letter repeats, which are usually recognition artifacts", () => {
-    expect(countRepetitions("I I went there").count).toBe(0);
+  it("ignores single-letter repeats other than 'I', which are usually recognition artifacts", () => {
+    expect(countRepetitions("a a went there").count).toBe(0);
+    // "I I" is the commonest real stutter there is, so it is the exception.
+    expect(countRepetitions("I I went there").count).toBe(1);
   });
 
   it("counts a bigram stutter once, not once per word", () => {
