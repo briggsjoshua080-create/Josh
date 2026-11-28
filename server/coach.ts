@@ -127,7 +127,7 @@ Rules:
   • "clarity": how easily a listener follows the ideas — precise wording, concrete referents, no tangled sentences.
   • "confidence": how assured the speaker sounds — committed claims, firm sentence endings, no trailing off. Hedge words ("I think", "maybe", "sort of") are counted in the metrics and penalised separately by the app, so do NOT lower confidence for them a second time.
   • "structure": a clear arc — opening, body, close — with signposted transitions.
-  • "pace": the delivery metrics are ground truth; score consistency with the wpm they report.
+  • "pace": the delivery metrics are ground truth; score consistency with the wpm they report. wpm and the per-minute rates are measured from the speaker's first word to their last ("speakingSec" when present), so silence before the first word is not counted as slow speech.
   • "fluency": flow. The filler and repetition metrics are ground truth and the app already weights them heavily in this score, so do not count them again: judge only what counting cannot capture — abandoned sentences, restarts, tangled constructions, and how smoothly one idea hands over to the next.
   • "wordPower": strong, vivid, precise words versus weak, vague, or clichéd ones.
   • "conciseness": economy — no rambling, no redundant restatement, every sentence earns its place.
@@ -158,7 +158,7 @@ Regeln:
   • "clarity": Wie mühelos ein Zuhörer den Gedanken folgt — präzise Wortwahl, konkrete Bezüge, keine verschachtelten Sätze.
   • "confidence": Wie souverän die Person klingt — klare Behauptungen, feste Satzenden, kein Verklingen. Relativierungen („ich glaube", „vielleicht", „irgendwie") werden in den Metriken gezählt und von der App separat abgezogen — senke den Wert dafür NICHT ein zweites Mal.
   • "structure": Ein klarer Bogen — Einstieg, Hauptteil, Schluss — mit markierten Übergängen.
-  • "pace": Die Vortragsmetriken sind Fakten; bewerte konsistent mit den gemessenen WpM.
+  • "pace": Die Vortragsmetriken sind Fakten; bewerte konsistent mit den gemessenen WpM. WpM und die Raten pro Minute werden vom ersten bis zum letzten gesprochenen Wort gemessen („speakingSec“, falls vorhanden) — Stille vor dem ersten Wort zählt nicht als langsames Sprechen.
   • "fluency": Redefluss. Füllwort- und Wiederholungsmetriken sind Fakten und fließen in der App bereits stark in diesen Wert ein — zähle sie nicht noch einmal: beurteile nur, was Zählen nicht erfasst — abgebrochene Sätze, Neuanfänge, verschachtelte Konstruktionen und wie geschmeidig ein Gedanke in den nächsten übergeht.
   • "wordPower": Starke, bildhafte, präzise Wörter gegenüber schwachen, vagen oder abgegriffenen.
   • "conciseness": Ökonomie — kein Abschweifen, keine redundanten Wiederholungen, jeder Satz verdient seinen Platz.

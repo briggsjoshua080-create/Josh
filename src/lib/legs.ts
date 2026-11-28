@@ -14,6 +14,8 @@ export interface Leg {
   volume: RecorderResult["volume"];
   /** Wall-clock time the user spent paused after this leg (0 on the last one). */
   pausedAfterMs: number;
+  /** When words were heard within this leg (ms from its start); absent or null if none. */
+  speech?: RecorderResult["speech"];
 }
 
 export interface MergedRecording {
@@ -21,6 +23,12 @@ export interface MergedRecording {
   pauses: PauseEvent[];
   durationSec: number;
   volume: { mean: number; std: number } | null;
+  /**
+   * Seconds from the first word heard to the last, across all legs (pauses in
+   * between included — they count as silence, like on-mic silence does).
+   * Null when no leg knows when speech happened.
+   */
+  speakingSec: number | null;
 }
 
 /**
@@ -37,12 +45,18 @@ export function mergeLegs(legs: Leg[]): MergedRecording {
   let weightedMean = 0;
   let weightedSq = 0;
   let count = 0;
+  let speechStartMs: number | null = null;
+  let speechEndMs: number | null = null;
 
   for (const leg of legs) {
     for (const s of leg.segments) segments.push({ ...s, t: s.t + offsetMs });
     for (const p of leg.pauses) pauses.push({ ...p, atMs: p.atMs + offsetMs });
 
     const legMs = leg.durationSec * 1000;
+    if (leg.speech) {
+      if (speechStartMs === null) speechStartMs = offsetMs + leg.speech.startMs;
+      speechEndMs = offsetMs + leg.speech.endMs;
+    }
     if (leg.pausedAfterMs >= PAUSE_THRESHOLD_MS) {
       pauses.push({ atMs: Math.round(offsetMs + legMs), durationMs: Math.round(leg.pausedAfterMs) });
     }
@@ -66,5 +80,8 @@ export function mergeLegs(legs: Leg[]): MergedRecording {
     volume = { mean: +mean.toFixed(3), std: +Math.sqrt(variance).toFixed(3) };
   }
 
-  return { segments, pauses, durationSec, volume };
+  const speakingSec =
+    speechStartMs !== null && speechEndMs !== null ? Math.max(0, (speechEndMs - speechStartMs) / 1000) : null;
+
+  return { segments, pauses, durationSec, volume, speakingSec };
 }

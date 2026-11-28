@@ -304,12 +304,17 @@ export function volumeScore(mean: number, std: number): number {
   return Math.max(20, Math.min(100, Math.round(s)));
 }
 
+/** A speaking window shorter than this is a burst, not a speaking rate. */
+const MIN_WINDOW_SEC = 5;
+
 export function computeMetrics(input: {
   segments: SpeechSegment[];
   pauses: PauseEvent[];
   durationSec: number;
   lang: Lang;
   volume?: { mean: number; std: number } | null;
+  /** First word heard to last, in seconds; the basis for wpm and per-minute rates. */
+  speakingSec?: number | null;
   /** Set when any of the transcript was typed rather than spoken. */
   typed?: boolean;
 }): Metrics {
@@ -317,7 +322,13 @@ export function computeMetrics(input: {
   const transcript = segments.map((s) => s.text).join(" ");
   const words = tokenize(transcript);
   const wordCount = words.length;
-  const minutes = Math.max(durationSec / 60, 1 / 60);
+  // Rates are per minute of speaking: from the first word to the last, so the
+  // seconds spent reading the prompt or thinking before the first word don't
+  // read as a slow speaker. Anything under MIN_WINDOW_SEC (a typed burst, a
+  // lone phrase) or longer than the recording is not a trustworthy window.
+  const spoken = input.speakingSec ?? null;
+  const useWindow = spoken !== null && spoken >= MIN_WINDOW_SEC && spoken <= durationSec;
+  const minutes = Math.max((useWindow ? spoken : durationSec) / 60, 1 / 60);
   const wpm = Math.round(wordCount / minutes);
 
   const fillers = countFillers(segments, lang);
@@ -336,6 +347,7 @@ export function computeMetrics(input: {
 
   return {
     durationSec: Math.round(durationSec),
+    ...(useWindow ? { speakingSec: Math.round(spoken) } : {}),
     wordCount,
     wpm,
     fillers: { total: fillers.total, perMin, counts: fillers.counts },

@@ -18,6 +18,12 @@ export interface PauseEvent {
 
 export interface Metrics {
   durationSec: number;
+  /**
+   * Seconds from the first word heard to the last, when that window was used
+   * for wpm and the per-minute rates (absent on older sessions, and when the
+   * window was unknown or implausibly short — the whole recording was used).
+   */
+  speakingSec?: number;
   wordCount: number;
   wpm: number;
   fillers: {

@@ -49,6 +49,13 @@ export interface RecorderResult {
   durationSec: number;
   /** Loudness stats over the speaking portions, or null if the meter never ran. */
   volume: { mean: number; std: number; count: number } | null;
+  /**
+   * When the speaker was actually heard, in ms since this recording started:
+   * the first recognised word to the last (never later than the Finish tap).
+   * Null if nothing was heard. Pace is measured over this window, so thinking
+   * time before the first word is not counted as slow speech.
+   */
+  speech: { startMs: number; endMs: number } | null;
 }
 
 /** Frames quieter than this are treated as silence and excluded from loudness. */
@@ -69,6 +76,8 @@ export class SpeechSession {
   private startedAt = 0;
   private lastActivityAt = 0;
   private pauseOpenSince: number | null = null;
+  private firstSpeechAt: number | null = null;
+  private lastSpeechAt: number | null = null;
   private running = false;
   private tickTimer: number | null = null;
   private audioCtx: AudioContext | null = null;
@@ -119,8 +128,10 @@ export class SpeechSession {
       // Recognition is working again, so don't hold earlier failures against it.
       this.failedRestarts = 0;
       let interim = "";
+      let heard = false;
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
+        if (r[0].transcript.trim()) heard = true;
         if (r.isFinal) {
           const text = r[0].transcript.trim();
           if (text) this.segments.push({ text, t: Math.round(performance.now() - this.startedAt) });
@@ -128,6 +139,7 @@ export class SpeechSession {
           interim += r[0].transcript;
         }
       }
+      if (heard) this.noteSpeech();
       this.interim = interim;
       this.emit();
     };
@@ -177,8 +189,16 @@ export class SpeechSession {
     }
   }
 
+  /** Record that words were just heard (interim or final): the edges of the speaking window. */
+  private noteSpeech() {
+    const now = performance.now();
+    if (this.firstSpeechAt === null) this.firstSpeechAt = now;
+    this.lastSpeechAt = now;
+  }
+
   private pushFinal(text: string) {
     this.markActivity();
+    if (text.trim()) this.noteSpeech();
     this.segments.push({ text: text.trim(), t: Math.round(performance.now() - this.startedAt) });
     this.interim = "";
     this.emit();
@@ -350,11 +370,21 @@ export class SpeechSession {
       volume = { mean: +mean.toFixed(3), std: +Math.sqrt(variance).toFixed(3), count: this.levelCount };
     }
 
+    const speech =
+      this.firstSpeechAt !== null && this.lastSpeechAt !== null
+        ? {
+            startMs: Math.round(this.firstSpeechAt - this.startedAt),
+            // A late final result lands after Finish was tapped; the take ended at the tap.
+            endMs: Math.round(Math.min(this.lastSpeechAt, endedAt) - this.startedAt),
+          }
+        : null;
+
     return {
       segments: this.segments,
       pauses: this.pauses,
       durationSec: (endedAt - this.startedAt) / 1000,
       volume,
+      speech,
     };
   }
 }
