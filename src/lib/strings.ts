@@ -326,6 +326,7 @@ export const strings = {
   levelUpTitle: { en: "Level up", de: "Aufgestiegen" },
   viewStats: { en: "View your stats", de: "Deine Statistik ansehen" },
   improveTitle: { en: "Two things to work on", de: "Zwei Dinge zum Üben" },
+  sinceLastTime: { en: "Since last time", de: "Seit dem letzten Mal" },
   stylisticTitle: { en: "Stylistic devices", de: "Stilmittel" },
   vocalDeliveryTitle: { en: "Vocal delivery", de: "Stimmlicher Vortrag" },
   articulationLabel: { en: "Articulation", de: "Artikulation" },

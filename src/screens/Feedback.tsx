@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { quoted, useI18n } from "@/lib/i18n";
 import { db, getSession, getProgressState, recomputeProgress, allSessions } from "@/lib/db";
-import { requestReport, deliveryCoaching, wordOfDayUsed, CoachUnavailableError } from "@/lib/feedback";
+import { requestReport, deliveryCoaching, wordOfDayUsed, buildCoachHistory, scenarioContext, CoachUnavailableError } from "@/lib/feedback";
 import { type EightScores, type Session } from "@/lib/types";
 import { computeEight, overallFromEight, unscorableMetrics, xpForScore, levelForXp, WORD_OF_DAY_BONUS, type LevelState } from "@/lib/progression";
 import { CONFIDENCE_LABEL_KEY } from "@/lib/metricMeta";
@@ -112,6 +112,7 @@ export function Feedback() {
     inFlight.current = true;
     setPhase("loading");
     try {
+      const history = buildCoachHistory(await allSessions(), s);
       const report = await requestReport({
         lang: s.lang,
         promptTitle: s.promptTitle,
@@ -119,6 +120,8 @@ export function Feedback() {
         transcript: s.transcript,
         durationSec: s.durationSec,
         wordOfDay: s.wordOfDay,
+        scenario: scenarioContext(s.refId),
+        history: history.length > 0 ? history : undefined,
         metrics: s.metrics,
       });
 
@@ -362,6 +365,14 @@ export function Feedback() {
 
       {report && phase === "ready" && (
         <>
+          {/* Did last session's top fix show up this time? */}
+          {report.progressNote?.trim() && (
+            <section className="snap-section mt-6 box p-5">
+              <h2 className="label-caps">{t("sinceLastTime")}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted">{report.progressNote}</p>
+            </section>
+          )}
+
           {/* One thing that worked */}
           {win && (
             <section className="snap-section mt-6 box p-5">

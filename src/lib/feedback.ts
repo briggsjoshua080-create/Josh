@@ -1,6 +1,7 @@
-import type { AiCategory, AiFeedback, AiReport, Lang, Metrics } from "./types";
+import type { AiCategory, AiFeedback, AiReport, Lang, Metrics, Session } from "./types";
 import { METRIC_KEYS } from "./types";
 import { coachingCopy, volumeCopy, type CoachingVariants } from "./strings";
+import { SCENARIOS } from "@/data/scenarios";
 
 export interface CoachRequest {
   lang: Lang;
@@ -9,7 +10,50 @@ export interface CoachRequest {
   transcript: string;
   durationSec: number;
   wordOfDay?: string;
+  /** Category, difficulty and target length of the scenario, when it still exists. */
+  scenario?: { category: string; difficulty: number; targetSec: [number, number] };
+  /** The last few analysed sessions, newest first, with the fixes they produced. */
+  history?: CoachHistoryItem[];
   metrics: Metrics;
+}
+
+export interface CoachHistoryItem {
+  daysAgo: number;
+  title: string;
+  overall: number | null;
+  fixes: string[];
+}
+
+/** Mirrors the ceilings in server/coach.ts LIMITS — a longer value would be rejected there. */
+const HISTORY_ITEMS = 3;
+const HISTORY_TITLE_MAX = 200;
+const HISTORY_FIX_MAX = 400;
+const DAY_MS = 86_400_000;
+
+/**
+ * What the coach is told about this speaker's recent work: the last three
+ * sessions that were actually analysed before `current`, newest first, each
+ * with the (at most two) fixes it produced. This is what lets the report say
+ * whether last time's top fix was applied. Sessions without a stored report
+ * carry no fixes and are skipped.
+ */
+export function buildCoachHistory(sessions: Session[], current: Session): CoachHistoryItem[] {
+  return sessions
+    .filter((s) => s.id !== current.id && s.startedAt < current.startedAt && (s.report?.improvements?.length ?? 0) > 0)
+    .sort((a, b) => b.startedAt - a.startedAt)
+    .slice(0, HISTORY_ITEMS)
+    .map((s) => ({
+      daysAgo: Math.max(0, Math.floor((current.startedAt - s.startedAt) / DAY_MS)),
+      title: s.promptTitle.slice(0, HISTORY_TITLE_MAX),
+      overall: s.progress?.overallScore ?? null,
+      fixes: s.report!.improvements!.slice(0, 2).map((f) => `${f.issue} ${f.action}`.slice(0, HISTORY_FIX_MAX)),
+    }));
+}
+
+/** Target length, category and difficulty for a stored session's scenario. */
+export function scenarioContext(refId: string): CoachRequest["scenario"] {
+  const s = SCENARIOS.find((x) => x.id === refId);
+  return s ? { category: s.category, difficulty: s.difficulty, targetSec: s.targetSec } : undefined;
 }
 
 export class CoachUnavailableError extends Error {}

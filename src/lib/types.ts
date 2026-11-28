@@ -114,6 +114,11 @@ export interface AiReport {
   confidenceNote: string;
   /** AI's guess; the client always prefers the on-device series from segments. */
   wpmOverTime: number[];
+  /**
+   * One sentence on whether the top fix from the previous session showed up in
+   * this one. Empty when there was no history; absent on older stored reports.
+   */
+  progressNote?: string;
 }
 
 /** Per-speech progression record, written once analysis is complete. */

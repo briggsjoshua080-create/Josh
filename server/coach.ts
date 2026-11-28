@@ -13,6 +13,10 @@ interface FeedbackRequest {
   transcript: string;
   durationSec: number;
   wordOfDay?: string;
+  /** What kind of speech this was meant to be — lets the coach judge length and standard. */
+  scenario?: { category: string; difficulty: number; targetSec: [number, number] };
+  /** The speaker's last few analysed sessions, newest first, with the fixes they were given. */
+  history?: { daysAgo: number; title: string; overall: number | null; fixes: string[] }[];
   metrics: {
     wpm: number;
     wordCount: number;
@@ -68,7 +72,7 @@ function pairList(a: string, b: string) {
   } as const;
 }
 
-const REPORT_SCHEMA = {
+export const REPORT_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: [
@@ -84,6 +88,7 @@ const REPORT_SCHEMA = {
     "confidenceLabel",
     "confidenceNote",
     "wpmOverTime",
+    "progressNote",
   ],
   properties: {
     scores: SCORES,
@@ -103,13 +108,15 @@ const REPORT_SCHEMA = {
     confidenceLabel: { type: "string" },
     confidenceNote: { type: "string" },
     wpmOverTime: { type: "array", items: { type: "number" } },
+    /** One sentence on whether last session's top fix was applied; "" with no history. */
+    progressNote: { type: "string" },
   },
 } as const;
 
-const SYSTEM_PROMPT: Record<"en" | "de", string> = {
+export const SYSTEM_PROMPT: Record<"en" | "de", string> = {
   en: `You are a world-class speech and communication coach — the kind who prepares candidates for debates, executives for keynotes, and storytellers for the stage. You are candid, specific, and respectful. You never give empty praise and never invent problems that aren't there.
 
-You will receive: the speaking prompt the user was given, the raw transcript of what they said (from speech recognition — ignore missing punctuation and likely mis-transcriptions of proper nouns), and deterministic delivery metrics computed from the recording.
+You will receive: the speaking prompt the user was given, the raw transcript of what they said (from speech recognition — ignore missing punctuation and likely mis-transcriptions of proper nouns), and deterministic delivery metrics computed from the recording. Sometimes you also receive the scenario's category, difficulty and TARGET LENGTH, and the speaker's PREVIOUS SESSIONS with the fixes they were given.
 
 Respond with ONLY a single JSON object matching the required schema — no markdown fences, no preamble, no commentary.
 
@@ -135,10 +142,12 @@ Rules:
 - "cleanSpeechSeconds": your estimate of the longest unbroken, filler-free stretch, in seconds, from the metrics.
 - "confidenceLabel": exactly one of "Tentative", "Hesitant", "Steady", "Assured", "Commanding". "confidenceNote": one sentence on how the confidence comes across and how to raise it.
 - "wpmOverTime": return [] — the app computes this on-device.
-- If the transcript addresses a different topic than the prompt, reflect it in the structure and clarity one-liners without being pedantic.`,
+- If the transcript addresses a different topic than the prompt, reflect it in the structure and clarity one-liners without being pedantic.
+- If a TARGET LENGTH is given, compare it with RECORDED. A take clearly outside the range (under about two thirds of the lower end, or over about one and a half times the upper end) must show up in the conciseness or structure score and, if it is among the two highest-impact problems, in "improvements". A take inside the range needs no comment on length. Use the SCENARIO category and difficulty to judge the speech against what that kind of speech needs, not against a generic standard.
+- "progressNote": if PREVIOUS SESSIONS are given, ONE sentence on whether the speaker acted on the top fix from their MOST RECENT previous session in THIS speech — name that fix and point to evidence in the transcript, and say plainly if it did not happen. Never credit progress the transcript does not show. A fix already applied must not come back as a new "improvements" item. If no PREVIOUS SESSIONS are given, return an empty string.`,
   de: `Du bist ein Weltklasse-Rhetorik- und Kommunikationscoach — die Sorte, die Kandidaten auf Debatten, Führungskräfte auf Keynotes und Erzähler auf die Bühne vorbereitet. Du bist offen, präzise und respektvoll. Du gibst nie leeres Lob und erfindest keine Probleme, die nicht da sind.
 
-Du erhältst: die Sprechaufgabe, das rohe Transkript (aus Spracherkennung — ignoriere fehlende Interpunktion und wahrscheinliche Fehltranskriptionen von Eigennamen) sowie deterministisch berechnete Vortragsmetriken.
+Du erhältst: die Sprechaufgabe, das rohe Transkript (aus Spracherkennung — ignoriere fehlende Interpunktion und wahrscheinliche Fehltranskriptionen von Eigennamen) sowie deterministisch berechnete Vortragsmetriken. Manchmal erhältst du zusätzlich Kategorie, Schwierigkeit und TARGET LENGTH des Szenarios sowie die PREVIOUS SESSIONS der Person mit den Korrekturen, die sie bekommen hat.
 
 Antworte NUR mit einem einzigen JSON-Objekt nach dem geforderten Schema — keine Markdown-Zäune, kein Vorspann, kein Kommentar.
 
@@ -164,7 +173,9 @@ Regeln:
 - "cleanSpeechSeconds": deine Schätzung der längsten ununterbrochenen, füllwortfreien Passage in Sekunden, aus den Metriken.
 - "confidenceLabel": genau eines von "Tentative", "Hesitant", "Steady", "Assured", "Commanding". "confidenceNote": ein Satz dazu, wie die Souveränität wirkt und wie sie steigt.
 - "wpmOverTime": gib [] zurück — die App berechnet das auf dem Gerät.
-- Behandelt das Transkript ein anderes Thema als die Aufgabe, spiegle das in den One-Linern zu structure und clarity, ohne kleinlich zu sein.`,
+- Behandelt das Transkript ein anderes Thema als die Aufgabe, spiegle das in den One-Linern zu structure und clarity, ohne kleinlich zu sein.
+- Ist eine TARGET LENGTH angegeben, vergleiche sie mit RECORDED. Eine Aufnahme deutlich außerhalb des Bereichs (unter etwa zwei Dritteln der Untergrenze oder über etwa dem Eineinhalbfachen der Obergrenze) muss sich im Wert für conciseness oder structure zeigen und, wenn sie zu den zwei wirkungsvollsten Problemen gehört, in „improvements“. Liegt die Aufnahme im Bereich, braucht die Länge keinen Kommentar. Nutze Kategorie und Schwierigkeit aus SCENARIO, um die Rede an dem zu messen, was diese Art Rede braucht — nicht an einem allgemeinen Maßstab.
+- "progressNote": Sind PREVIOUS SESSIONS angegeben, EIN Satz dazu, ob die Person die wichtigste Korrektur aus ihrer LETZTEN früheren Session in DIESER Rede umgesetzt hat — nenne diese Korrektur und belege es am Transkript; sage klar, wenn es nicht geschehen ist. Würdige nie einen Fortschritt, den das Transkript nicht zeigt. Eine bereits umgesetzte Korrektur darf nicht als neuer „improvements“-Punkt wiederkehren. Sind keine PREVIOUS SESSIONS angegeben, gib einen leeren String zurück.`,
 };
 
 /** Remove accidental markdown code fences around a JSON payload. */
@@ -233,7 +244,43 @@ const LIMITS = {
   wordOfDay: 100,
   metricsJson: 4_000,
   durationSec: 3_600,
+  scenarioCategory: 40,
+  historyItems: 3,
+  historyTitle: 200,
+  historyFixes: 2,
+  historyFixText: 400,
 } as const;
+
+function isString(v: unknown, max: number): v is string {
+  return typeof v === "string" && v.length <= max;
+}
+
+/** Optional scenario context: bounded, because it is interpolated into a paid call. */
+function validScenario(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false;
+  const s = v as Record<string, unknown>;
+  if (!isString(s.category, LIMITS.scenarioCategory)) return false;
+  if (!Number.isInteger(s.difficulty) || (s.difficulty as number) < 1 || (s.difficulty as number) > 3) return false;
+  const t = s.targetSec;
+  if (!Array.isArray(t) || t.length !== 2) return false;
+  const [lo, hi] = t as unknown[];
+  if (typeof lo !== "number" || typeof hi !== "number") return false;
+  return Number.isFinite(lo) && Number.isFinite(hi) && lo > 0 && lo <= hi && hi <= LIMITS.durationSec;
+}
+
+/** Optional history: at most three entries, each with at most two short fixes. */
+function validHistory(v: unknown): boolean {
+  if (!Array.isArray(v) || v.length > LIMITS.historyItems) return false;
+  return v.every((h) => {
+    if (typeof h !== "object" || h === null) return false;
+    const e = h as Record<string, unknown>;
+    if (typeof e.daysAgo !== "number" || !Number.isFinite(e.daysAgo) || e.daysAgo < 0 || e.daysAgo > 36_500) return false;
+    if (!isString(e.title, LIMITS.historyTitle)) return false;
+    if (e.overall !== null && (typeof e.overall !== "number" || !Number.isFinite(e.overall))) return false;
+    if (!Array.isArray(e.fixes) || e.fixes.length > LIMITS.historyFixes) return false;
+    return e.fixes.every((f) => isString(f, LIMITS.historyFixText));
+  });
+}
 
 export function validate(body: unknown): FeedbackRequest | null {
   if (typeof body !== "object" || body === null) return null;
@@ -264,7 +311,44 @@ export function validate(body: unknown): FeedbackRequest | null {
   }
   if (metricsJson.length > LIMITS.metricsJson) return null;
 
+  if (b.scenario !== undefined && !validScenario(b.scenario)) return null;
+  if (b.history !== undefined && !validHistory(b.history)) return null;
+
   return b as unknown as FeedbackRequest;
+}
+
+function ago(daysAgo: number): string {
+  const d = Math.floor(daysAgo);
+  return d <= 0 ? "earlier today" : d === 1 ? "1 day ago" : `${d} days ago`;
+}
+
+/** The user turn: everything Claude sees about this one recording. */
+export function buildUserMessage(req: FeedbackRequest): string {
+  const minutes = Math.max(req.durationSec / 60, 0.02).toFixed(1);
+  const sc = req.scenario;
+  const history = req.history ?? [];
+  return [
+    `SPEAKING PROMPT (${req.promptTitle}):\n${req.promptText}`,
+    sc
+      ? `SCENARIO: ${sc.category}, difficulty ${sc.difficulty} of 3\nTARGET LENGTH: ${sc.targetSec[0]}–${sc.targetSec[1]} s\nRECORDED: ${Math.round(req.durationSec)} s`
+      : null,
+    req.wordOfDay ? `WORD OF THE DAY TO USE: ${req.wordOfDay}` : null,
+    `DURATION: ${minutes} min`,
+    history.length > 0
+      ? `PREVIOUS SESSIONS (newest first — the fixes this speaker was given):\n${history
+          .map((h) =>
+            [
+              `- ${ago(h.daysAgo)} · "${h.title}"${h.overall !== null ? ` · overall ${Math.round(h.overall)}` : ""}`,
+              ...h.fixes.map((f) => `  fix: ${f}`),
+            ].join("\n"),
+          )
+          .join("\n")}`
+      : null,
+    `DELIVERY METRICS (deterministic, treat as ground truth):\n${JSON.stringify(req.metrics, null, 2)}`,
+    `TRANSCRIPT:\n${req.transcript}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 export async function handleFeedback(
@@ -297,16 +381,7 @@ export async function handleFeedback(
     return { status: 400, body: JSON.stringify({ error: "bad_request" }) };
   }
 
-  const minutes = Math.max(req.durationSec / 60, 0.02).toFixed(1);
-  const userMessage = [
-    `SPEAKING PROMPT (${req.promptTitle}):\n${req.promptText}`,
-    req.wordOfDay ? `WORD OF THE DAY TO USE: ${req.wordOfDay}` : null,
-    `DURATION: ${minutes} min`,
-    `DELIVERY METRICS (deterministic, treat as ground truth):\n${JSON.stringify(req.metrics, null, 2)}`,
-    `TRANSCRIPT:\n${req.transcript}`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  const userMessage = buildUserMessage(req);
 
   const client = new Anthropic({ apiKey });
   try {
