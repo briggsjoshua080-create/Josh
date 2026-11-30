@@ -253,6 +253,39 @@ export const strings = {
     de: "Das hat zu lange gedauert. Noch einmal versuchen?",
   },
   coachOfflineTitle: { en: "Couldn't reach your coach", de: "Coach nicht erreichbar" },
+  coachWhyNetwork: {
+    en: "Why: your device couldn't reach the server — check your connection and try again.",
+    de: "Grund: Dein Gerät hat den Server nicht erreicht — prüfe deine Verbindung und versuch es erneut.",
+  },
+  coachWhyNoKey: {
+    en: "Why: the server has no coach key configured. Retrying won't help until the key is set.",
+    de: "Grund: Auf dem Server ist kein Coach-Schlüssel hinterlegt. Erneut versuchen hilft erst, wenn er gesetzt ist.",
+  },
+  coachWhyUpstream: {
+    en: "Why: the AI service answered with an error (key, credit or outage). Try again in a moment.",
+    de: "Grund: Der KI-Dienst hat mit einem Fehler geantwortet (Schlüssel, Guthaben oder Ausfall). Versuch es gleich noch einmal.",
+  },
+  coachWhyReply: {
+    en: "Why: the coach's reply was incomplete or unreadable. A retry usually fixes it.",
+    de: "Grund: Die Antwort des Coaches war unvollständig oder unlesbar. Ein neuer Versuch hilft meist.",
+  },
+  coachWhyBlocked: {
+    en: "Why: the server refused the request (403/405). Reload the app to get the latest version.",
+    de: "Grund: Der Server hat die Anfrage abgelehnt (403/405). Lade die App neu, um die neueste Version zu bekommen.",
+  },
+  coachWhyRejected: {
+    en: "Why: the server rejected this recording's data as invalid or too large.",
+    de: "Grund: Der Server hat die Daten dieser Aufnahme als ungültig oder zu groß abgelehnt.",
+  },
+  coachWhyMissing: {
+    en: "Why: the coach service wasn't found at this address. Reload the app and try again.",
+    de: "Grund: Der Coach-Dienst wurde unter dieser Adresse nicht gefunden. Lade die App neu und versuch es erneut.",
+  },
+  coachWhyServer: {
+    en: "Why: the server had an internal error. Try again in a moment.",
+    de: "Grund: Auf dem Server ist ein interner Fehler aufgetreten. Versuch es gleich noch einmal.",
+  },
+  coachCodeLabel: { en: "Error code", de: "Fehlercode" },
   coachTimeoutBody: {
     en: "The analysis didn't finish in time. Your recording and metrics are saved — a retry usually goes through.",
     de: "Die Analyse wurde nicht rechtzeitig fertig. Aufnahme und Messwerte sind gespeichert — ein erneuter Versuch klappt meist.",

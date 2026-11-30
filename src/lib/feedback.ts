@@ -1,6 +1,6 @@
 import type { AiCategory, AiFeedback, AiReport, Lang, Metrics, Session } from "./types";
 import { METRIC_KEYS } from "./types";
-import { coachingCopy, type CoachingVariants } from "./strings";
+import { coachingCopy, type CoachingVariants, type StringKey } from "./strings";
 import { SCENARIOS } from "@/data/scenarios";
 
 export interface CoachRequest {
@@ -56,7 +56,36 @@ export function scenarioContext(refId: string): CoachRequest["scenario"] {
   return s ? { category: s.category, difficulty: s.difficulty, targetSec: s.targetSec } : undefined;
 }
 
-export class CoachUnavailableError extends Error {}
+export class CoachUnavailableError extends Error {
+  /** The server's own error code (e.g. "no_key", "upstream"), when it sent one. */
+  readonly detail?: string;
+  constructor(reason: string, detail?: string) {
+    super(reason);
+    this.detail = detail;
+  }
+}
+
+/**
+ * Which plain-language reason explains a failed analysis. The card used to say
+ * "couldn't reach your coach" for every cause, so a missing server key, a
+ * dropped connection and a rejected request were indistinguishable.
+ */
+export function coachFailureKey(reason: string, detail?: string): StringKey {
+  if (detail === "no_key") return "coachWhyNoKey";
+  if (detail === "upstream") return "coachWhyUpstream";
+  if (detail === "refused" || detail === "truncated" || detail === "empty") return "coachWhyReply";
+  if (reason === "bad_json" || reason === "bad_shape") return "coachWhyReply";
+  if (reason === "network") return "coachWhyNetwork";
+  if (reason === "403" || reason === "405") return "coachWhyBlocked";
+  if (reason === "400" || reason === "413") return "coachWhyRejected";
+  if (reason === "404") return "coachWhyMissing";
+  return "coachWhyServer";
+}
+
+/** "503 · no_key" — the raw code, for when the plain-language reason is not enough. */
+export function coachFailureCode(reason: string, detail?: string): string {
+  return detail ? `${reason} · ${detail}` : reason;
+}
 
 /** Hard ceiling on one analysis round-trip — the spinner must never be infinite. */
 const COACH_TIMEOUT_MS = 45_000;
@@ -92,7 +121,17 @@ export async function requestReport(req: CoachRequest): Promise<AiReport> {
     const timedOut = err instanceof DOMException && err.name === "TimeoutError";
     throw new CoachUnavailableError(timedOut ? "timeout" : "network");
   }
-  if (!res.ok) throw new CoachUnavailableError(String(res.status));
+  if (!res.ok) {
+    // The server names its failures ({"error":"no_key"}); keep that word.
+    let detail: string | undefined;
+    try {
+      const body = JSON.parse(await res.text()) as { error?: unknown };
+      if (typeof body.error === "string") detail = body.error.slice(0, 40);
+    } catch {
+      /* a platform error page, not our JSON — the status alone has to do */
+    }
+    throw new CoachUnavailableError(String(res.status), detail);
+  }
 
   let report: AiReport;
   try {

@@ -1,0 +1,73 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { coachFailureCode, coachFailureKey, CoachUnavailableError, requestReport } from "@/lib/feedback";
+import { strings } from "@/lib/strings";
+import type { Metrics } from "@/lib/types";
+
+const metrics = {
+  durationSec: 11,
+  wordCount: 25,
+  wpm: 120,
+  fillers: { total: 0, perMin: 0, counts: {} },
+  repetitions: { count: 0, examples: [] },
+  pauses: { count: 0, longestMs: 0 },
+  vocab: { unique: 20, ttr: 0.8, avgWordLen: 4 },
+  paceScore: 80,
+  fillerScore: 90,
+  fluencyScore: 80,
+} as Metrics;
+
+const req = { lang: "de" as const, promptTitle: "t", promptText: "p", transcript: "some words here", durationSec: 11, metrics };
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("coachFailureKey", () => {
+  it("names a missing server key from the server's own word", () => {
+    expect(coachFailureKey("503", "no_key")).toBe("coachWhyNoKey");
+  });
+  it("tells an upstream AI error apart from a dropped connection", () => {
+    expect(coachFailureKey("502", "upstream")).toBe("coachWhyUpstream");
+    expect(coachFailureKey("network")).toBe("coachWhyNetwork");
+  });
+  it("treats unreadable replies, rejections and blocks as their own causes", () => {
+    expect(coachFailureKey("502", "truncated")).toBe("coachWhyReply");
+    expect(coachFailureKey("bad_shape")).toBe("coachWhyReply");
+    expect(coachFailureKey("400", "bad_request")).toBe("coachWhyRejected");
+    expect(coachFailureKey("413")).toBe("coachWhyRejected");
+    expect(coachFailureKey("403")).toBe("coachWhyBlocked");
+    expect(coachFailureKey("404")).toBe("coachWhyMissing");
+  });
+  it("falls back to a server error for anything unknown", () => {
+    expect(coachFailureKey("500")).toBe("coachWhyServer");
+    expect(coachFailureKey("599", "odd")).toBe("coachWhyServer");
+  });
+  it("only returns keys that exist in both languages", () => {
+    for (const r of ["network", "403", "400", "404", "500", "bad_json"]) {
+      const s = strings[coachFailureKey(r)];
+      expect(s.en.length).toBeGreaterThan(0);
+      expect(s.de.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("coachFailureCode", () => {
+  it("shows status and server word together", () => {
+    expect(coachFailureCode("503", "no_key")).toBe("503 · no_key");
+    expect(coachFailureCode("network")).toBe("network");
+  });
+});
+
+describe("requestReport failures", () => {
+  it("carries the server's error word", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: "no_key" }), { status: 503 }));
+    const err = await requestReport(req).catch((e) => e);
+    expect(err).toBeInstanceOf(CoachUnavailableError);
+    expect(err.message).toBe("503");
+    expect(err.detail).toBe("no_key");
+  });
+  it("still reports the status when the body is not JSON", async () => {
+    vi.stubGlobal("fetch", async () => new Response("<html>Bad gateway</html>", { status: 502 }));
+    const err = await requestReport(req).catch((e) => e);
+    expect(err.message).toBe("502");
+    expect(err.detail).toBeUndefined();
+  });
+});

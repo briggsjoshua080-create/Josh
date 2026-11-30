@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { quoted, useI18n } from "@/lib/i18n";
 import { db, getSession, getProgressState, recomputeProgress, allSessions } from "@/lib/db";
-import { requestReport, deliveryCoaching, wordOfDayUsed, buildCoachHistory, scenarioContext, CoachUnavailableError } from "@/lib/feedback";
+import { requestReport, deliveryCoaching, wordOfDayUsed, buildCoachHistory, scenarioContext, CoachUnavailableError, coachFailureKey, coachFailureCode } from "@/lib/feedback";
 import { type EightScores, type Session } from "@/lib/types";
 import { computeEight, overallFromEight, unscorableMetrics, xpForScore, levelForXp, WORD_OF_DAY_BONUS, type LevelState } from "@/lib/progression";
 import { CONFIDENCE_LABEL_KEY } from "@/lib/metricMeta";
@@ -41,6 +41,8 @@ export function Feedback() {
   const [earned, setEarned] = useState<Earned | null>(null);
   /** Why the last analysis failed, so the card can say the true thing. */
   const [coachError, setCoachError] = useState<string | null>(null);
+  /** The server's own error word (e.g. "no_key"), shown with the raw code. */
+  const [coachDetail, setCoachDetail] = useState<string | undefined>(undefined);
   /** The scored session immediately before this one — the radar's dashed ghost. */
   const [previous, setPrevious] = useState<EightScores | null>(null);
   const inFlight = useRef(false);
@@ -173,6 +175,7 @@ export function Feedback() {
       // thing that cannot help — say so instead of sending them to check wifi.
       const reason = err instanceof CoachUnavailableError ? err.message : "network";
       setCoachError(reason);
+      setCoachDetail(err instanceof CoachUnavailableError ? err.detail : undefined);
       setPhase(reason === "429" ? "busy" : "offline");
     }
     inFlight.current = false;
@@ -336,6 +339,14 @@ export function Feedback() {
           <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
             {coachError === "timeout" ? t("coachTimeoutBody") : t("coachFailed")} {t("xpPendingNote")}
           </p>
+          {coachError && coachError !== "timeout" && (
+            <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
+              {t(coachFailureKey(coachError, coachDetail))}{" "}
+              <span className="whitespace-nowrap opacity-70">
+                ({t("coachCodeLabel")}: {coachFailureCode(coachError, coachDetail)})
+              </span>
+            </p>
+          )}
           <Button variant="gold" onClick={() => fetchReport(session)}>
             <Icon name="refresh" size={16} />
             {t("retryCoach")}
