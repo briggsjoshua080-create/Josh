@@ -7,6 +7,9 @@ import { handleFeedback } from "../server/coach.js";
  * mid-generation — Anthropic still bills the tokens, and the user is told the
  * coach is unavailable, so the spend is pure waste.
  */
+/** Just above handleFeedback's own 80,000-char ceiling, so it still returns 413. */
+const MAX_BODY_CHARS = 90_000;
+
 export const config = { runtime: "nodejs", maxDuration: 60 };
 
 type ResponseLike = {
@@ -40,12 +43,16 @@ export function clientIp(req: IncomingMessage): string {
   return hops.at(-1) || req.socket?.remoteAddress || "unknown";
 }
 
-function isAllowedRequest(req: IncomingMessage): boolean {
+export function isAllowedRequest(req: IncomingMessage): boolean {
   const contentType = req.headers["content-type"] ?? "";
   if (!contentType.toLowerCase().startsWith("application/json")) return false;
 
   const origin = req.headers.origin;
-  if (!origin) return true; // same-origin fetches may omit it entirely
+  // Browsers always attach Origin to a POST fetch, same-origin included, so a
+  // missing one means a script or curl. This is a speed bump, not
+  // authentication (a script can forge the header); the shared rate limit and
+  // the Anthropic spend cap are the real defence.
+  if (!origin) return false;
 
   const host = req.headers.host;
   try {
@@ -75,6 +82,12 @@ export default async function handler(req: IncomingMessage & { body?: string }, 
       let data = "";
       req.on("data", (chunk) => {
         data += chunk.toString?.() ?? chunk;
+        // Stop buffering a hostile upload; handleFeedback answers 413 for it.
+        if (data.length > MAX_BODY_CHARS) {
+          req.removeAllListeners("data");
+          resolve(data.slice(0, MAX_BODY_CHARS + 1));
+          req.resume?.();
+        }
       });
       req.on("error", reject);
       req.on("end", () => resolve(data));
@@ -87,6 +100,9 @@ export default async function handler(req: IncomingMessage & { body?: string }, 
       {
         ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
         ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
+        UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+        UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+        COACH_DAILY_LIMIT: process.env.COACH_DAILY_LIMIT,
       },
       ip,
     );
