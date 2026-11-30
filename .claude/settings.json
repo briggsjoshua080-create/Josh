@@ -12,7 +12,6 @@
   },
   "permissions": {
     "allow": [
-      "mcp__Base44__*",
       "mcp__Vercel__*"
     ]
   }
