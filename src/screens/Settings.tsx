@@ -89,6 +89,14 @@ export function Settings() {
         </section>
       )}
 
+      {/* Privacy — what leaves the device, stated plainly. */}
+      <section className="mt-10">
+        <h2 className="label-caps">{t("settingsPrivacyTitle")}</h2>
+        <div className="mt-3 box p-5">
+          <p className="text-sm leading-relaxed text-muted">{t("settingsPrivacyBody")}</p>
+        </div>
+      </section>
+
       {/* Data */}
       <section className="mt-10">
         <h2 className="label-caps">{t("settingsDataTitle")}</h2>

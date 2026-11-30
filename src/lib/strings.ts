@@ -444,6 +444,11 @@ export const strings = {
     en: "Everything Orato knows lives on this device.",
     de: "Alles, was Orato weiß, liegt auf diesem Gerät.",
   },
+  settingsPrivacyTitle: { en: "Privacy", de: "Datenschutz" },
+  settingsPrivacyBody: {
+    en: "Your sessions, scores and transcripts are stored only on this device. To write your coaching report, the text of a transcript is sent to Anthropic (the maker of Claude) and is not kept by Orato. Your browser's speech recognition may also send your audio to its own provider (Chrome uses Google) to turn it into text.",
+    de: "Deine Sessions, Scores und Transkripte werden nur auf diesem Gerät gespeichert. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Orato speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
+  },
   settingsLanguage: { en: "Language", de: "Sprache" },
   settingsDataTitle: { en: "Data", de: "Daten" },
   resetDataTitle: { en: "Reset app data", de: "App-Daten zurücksetzen" },
