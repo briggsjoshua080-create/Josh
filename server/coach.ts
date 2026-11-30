@@ -42,8 +42,13 @@ const METRIC_KEYS = [
   "engagement",
 ] as const;
 
-/** 0–100, enforced by constrained decoding rather than hoped for in the prompt. */
-const SCORE_FIELD = { type: "integer", minimum: 0, maximum: 100 } as const;
+/**
+ * 0–100 is stated in the prompt and enforced by normalizeReport(), NOT in the
+ * schema: Anthropic's structured output rejects `minimum`/`maximum` on integers
+ * ("properties maximum, minimum are not supported") and answers every request
+ * with a 400. Adding bounds back here breaks the coach for everyone.
+ */
+const SCORE_FIELD = { type: "integer" } as const;
 
 const SCORES = {
   type: "object",
@@ -103,7 +108,7 @@ export const REPORT_SCHEMA = {
       properties: { quote: { type: "string" }, rewrite: { type: "string" } },
     },
     hardToCatch: { type: "array", items: { type: "string" } },
-    cleanSpeechSeconds: { type: "integer", minimum: 0, maximum: 3600 },
+    cleanSpeechSeconds: { type: "integer" },
     articulation: SCORE_FIELD,
     confidenceLabel: { type: "string" },
     confidenceNote: { type: "string" },
@@ -177,6 +182,25 @@ Regeln:
 - Ist eine TARGET LENGTH angegeben, vergleiche sie mit RECORDED. Eine Aufnahme deutlich außerhalb des Bereichs (unter etwa zwei Dritteln der Untergrenze oder über etwa dem Eineinhalbfachen der Obergrenze) muss sich im Wert für conciseness oder structure zeigen und, wenn sie zu den zwei wirkungsvollsten Problemen gehört, in „improvements“. Liegt die Aufnahme im Bereich, braucht die Länge keinen Kommentar. Nutze Kategorie und Schwierigkeit aus SCENARIO, um die Rede an dem zu messen, was diese Art Rede braucht — nicht an einem allgemeinen Maßstab.
 - "progressNote": Sind PREVIOUS SESSIONS angegeben, EIN Satz dazu, ob die Person die wichtigste Korrektur aus ihrer LETZTEN früheren Session in DIESER Rede umgesetzt hat — nenne diese Korrektur und belege es am Transkript; sage klar, wenn es nicht geschehen ist. Würdige nie einen Fortschritt, den das Transkript nicht zeigt. Eine bereits umgesetzte Korrektur darf nicht als neuer „improvements“-Punkt wiederkehren. Sind keine PREVIOUS SESSIONS angegeben, gib einen leeren String zurück.`,
 };
+
+const clampInt = (n: unknown, max: number): unknown =>
+  typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : n;
+
+/**
+ * Hold the numeric ranges the schema can no longer express. Anything that is
+ * not the expected shape is left alone for the client's own validation.
+ */
+export function normalizeReport(report: unknown): unknown {
+  if (typeof report !== "object" || report === null) return report;
+  const r = report as Record<string, unknown>;
+  const scores = r.scores;
+  if (typeof scores === "object" && scores !== null) {
+    r.scores = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, clampInt(v, 100)]));
+  }
+  r.articulation = clampInt(r.articulation, 100);
+  r.cleanSpeechSeconds = clampInt(r.cleanSpeechSeconds, 3600);
+  return r;
+}
 
 /** Remove accidental markdown code fences around a JSON payload. */
 export function stripFences(text: string): string {
@@ -418,9 +442,8 @@ export async function handleFeedback(
     }
     // Defensive: strip accidental ``` fences, validate it parses, then relay
     // the clean JSON.
-    const clean = stripFences(text.text);
-    JSON.parse(clean);
-    return { status: 200, body: clean };
+    const report = normalizeReport(JSON.parse(stripFences(text.text)));
+    return { status: 200, body: JSON.stringify(report) };
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) {
       return { status: 429, body: JSON.stringify({ error: "rate_limited" }) };
