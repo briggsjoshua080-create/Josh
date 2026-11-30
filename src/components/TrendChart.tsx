@@ -31,11 +31,11 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
 
   const colors = useMemo(
     () => ({
-      gold: resolveToken("--orato-gold"),
-      bronze: resolveToken("--orato-bronze"),
-      obsidian: resolveToken("--orato-obsidian"),
-      wineShadow: resolveToken("--orato-wine-shadow"),
-      claretLight: resolveToken("--orato-claret-light"),
+      gold: resolveToken("--fakundiae-gold"),
+      bronze: resolveToken("--fakundiae-bronze"),
+      obsidian: resolveToken("--fakundiae-obsidian"),
+      wineShadow: resolveToken("--fakundiae-wine-shadow"),
+      claretLight: resolveToken("--fakundiae-claret-light"),
     }),
     [],
   );
@@ -51,7 +51,7 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
   // Right-aligned "avg" caption on the reference line.
   const avgLabel: Plugin<"line"> = useMemo(
     () => ({
-      id: "oratoAvgLabel",
+      id: "fakundiaeAvgLabel",
       afterDraw(chart) {
         const y = chart.scales.y.getPixelForValue(average);
         const { ctx, chartArea } = chart;

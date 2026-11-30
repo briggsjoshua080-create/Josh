@@ -1,6 +1,6 @@
-# Design — "The Cellar Label", Orato edition
+# Design — "The Cellar Label", Fakundiae edition
 
-Orato reads like a fine wine label: obsidian paper, vellum ink, wine structure, gold light.
+Fakundiae reads like a fine wine label: obsidian paper, vellum ink, wine structure, gold light.
 The user's words are the vintage; the chrome is the label around them.
 Register: **product** — the tool disappears into the rehearsal.
 
@@ -13,7 +13,7 @@ Dark UI is forced by the scene: the room is dim, the app is the stage light.
 
 All raw colour values live in `src/styles/tokens.css` and nowhere else. Two tiers:
 
-**Foundation ramp** (`--orato-*`) — the palette itself. Wine: obsidian `#170609` ·
+**Foundation ramp** (`--fakundiae-*`) — the palette itself. Wine: obsidian `#170609` ·
 deep-wine `#2E0B12` · wine-shadow `#3E1119` · wine `#4A1420` · claret `#722F37` ·
 claret-light `#8E4750`. Metals: bronze `#7A5A31` · gold `#C9A876` · champagne `#E0C795` ·
 vellum `#EFDFBB`. Semantic: verdigris `#6FA88C` · ochre `#D9954A` · bole `#C05553` ·
@@ -66,7 +66,7 @@ Pairing on a contrast axis: editorial serif for the spoken word, grotesque sans 
 - **Logotype, and nowhere else**: Bodoni Moda (variable), on the launch wordmark only
   (`--font-logotype`). The pairing above is still two fonts; this is a third face used as
   artwork, the way a logo is. A Didone earns its place there because thick/thin contrast is
-  what makes ORATO read as a mark rather than as a heading — Newsreader's moderate contrast
+  what makes FAKUNDIAE read as a mark rather than as a heading — Newsreader's moderate contrast
   reads as a title. It falls back to Newsreader, so the splash can never render invisible
   while it loads. If it ever appears in a label, button, or heading, that is a bug.
 - **Data**: Instrument Sans with `font-variant-numeric: tabular-nums` everywhere numbers align.
@@ -111,7 +111,7 @@ durations from `--dur-fast/base/slow` (180/420/900ms). The sanctioned set pieces
 8. **The launch sequence** — the one orchestrated load in the app, and the only place the
    "no page-load choreography" rule is deliberately spent. Two steps over 3.4s: the mark
    draws itself stroke by stroke (20 paths, 10 groups, 85ms apart), then shrinks and rises
-   to a crest while ORATO lands letter by letter out of a champagne spark and one sheen
+   to a crest while FAKUNDIAE lands letter by letter out of a champagne spark and one sheen
    travels across it, and `speak · review · improve` follows in wide gold. The app boots
    underneath the whole time, so the sequence costs no time the user would otherwise spend
    in the product. Colour is token-only: the ground is deep-wine → obsidian, never the

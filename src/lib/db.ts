@@ -21,6 +21,12 @@ import {
  * All user data lives here, on-device. No accounts, no server-side storage.
  * IndexedDB (not localStorage) because transcripts and history grow long.
  */
+/**
+ * The database is still named "orato" on purpose. The app was renamed to
+ * Fakundiae, but IndexedDB names and the orato.* localStorage keys are where
+ * existing users' sessions and settings live; renaming them would open an empty
+ * database and look like total data loss.
+ */
 const db = new Dexie("orato") as Dexie & {
   sessions: EntityTable<Session, "id">;
   progress: EntityTable<ProgressState, "id">;

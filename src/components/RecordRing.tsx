@@ -30,11 +30,11 @@ function visualZone(elapsed: number, ideal: [number, number], maxSec: number): V
 }
 
 const ZONE_STROKE: Record<VisualZone, string> = {
-  warmup: "var(--orato-claret-light)",
-  building: "var(--orato-gold)",
-  ideal: "var(--orato-verdigris)",
-  wrapup: "var(--orato-ochre)",
-  over: "var(--orato-bole)",
+  warmup: "var(--fakundiae-claret-light)",
+  building: "var(--fakundiae-gold)",
+  ideal: "var(--fakundiae-verdigris)",
+  wrapup: "var(--fakundiae-ochre)",
+  over: "var(--fakundiae-bole)",
 };
 
 /**
@@ -43,9 +43,9 @@ const ZONE_STROKE: Record<VisualZone, string> = {
  */
 const ZONE_TEXT: Record<VisualZone, string> = {
   warmup: "var(--text-muted)",
-  building: "var(--orato-gold)",
-  ideal: "var(--orato-verdigris)",
-  wrapup: "var(--orato-ochre)",
+  building: "var(--fakundiae-gold)",
+  ideal: "var(--fakundiae-verdigris)",
+  wrapup: "var(--fakundiae-ochre)",
   over: "var(--text-negative)",
 };
 
@@ -91,7 +91,7 @@ export function RecordRing({ elapsed, ideal, maxSec, size = 240 }: RecordRingPro
         y1={cy + inner * Math.sin(angle)}
         x2={cx + outer * Math.cos(angle)}
         y2={cy + outer * Math.sin(angle)}
-        stroke="var(--orato-bronze)"
+        stroke="var(--fakundiae-bronze)"
         strokeWidth={2}
       />
     );
@@ -113,7 +113,7 @@ export function RecordRing({ elapsed, ideal, maxSec, size = 240 }: RecordRingPro
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--orato-wine-shadow)"
+          stroke="var(--fakundiae-wine-shadow)"
           strokeWidth={strokeWidth}
         />
 

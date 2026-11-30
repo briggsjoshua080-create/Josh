@@ -10,7 +10,7 @@ import path from "node:path";
  */
 function devApi(): Plugin {
   return {
-    name: "orato-dev-api",
+    name: "fakundiae-dev-api",
     configureServer(server) {
       const mount = (route: string, handlerName: "handleFeedback") => {
         server.middlewares.use(route, async (req, res) => {
@@ -52,8 +52,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icons/*.png", "favicon-16.png", "favicon-32.png"],
       manifest: {
-        name: "Orato — Speech Training Studio",
-        short_name: "Orato",
+        name: "Fakundiae — Speech Training Studio",
+        short_name: "Fakundiae",
         description:
           "Daily speaking challenges and AI speech coaching. Train like a future politician, storyteller, and communication expert.",
         theme_color: "#170609",
@@ -61,7 +61,7 @@ export default defineConfig({
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
-        // All generated from public/icons/orato-logo-source.png by
+        // All generated from public/icons/fakundiae-logo-source.png by
         // `npm run icons` — change the logo there, not here.
         icons: [
           { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -79,7 +79,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         // The 1024px master and its fallback SVG are inputs to `npm run icons`,
         // not runtime assets — no reason to spend precache budget on them.
-        globIgnores: ["**/icons/orato-logo-source.png", "**/icons/orato-emblem.svg"],
+        globIgnores: ["**/icons/fakundiae-logo-source.png", "**/icons/fakundiae-emblem.svg"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [

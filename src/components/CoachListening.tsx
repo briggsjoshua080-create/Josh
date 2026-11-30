@@ -60,7 +60,7 @@ export function CoachListening() {
         <span aria-hidden="true" className="coach-scanline pointer-events-none absolute inset-y-3 left-0 w-full">
           <span
             className="absolute inset-y-0 left-0 w-[2px] rounded-full bg-gold"
-            style={{ boxShadow: "0 0 10px color-mix(in srgb, var(--orato-gold) 55%, transparent)" }}
+            style={{ boxShadow: "0 0 10px color-mix(in srgb, var(--fakundiae-gold) 55%, transparent)" }}
           />
         </span>
       </div>

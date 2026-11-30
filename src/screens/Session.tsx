@@ -411,7 +411,7 @@ export function Session() {
     const text = typed.trim();
     if (!text) return;
     usedTypingRef.current = true;
-    const hook = (window as unknown as Record<string, unknown>).__oratoInjectSpeech;
+    const hook = (window as unknown as Record<string, unknown>).__fakundiaeInjectSpeech;
     if (typeof hook === "function") (hook as (t: string) => void)(text);
     setTyped("");
   }

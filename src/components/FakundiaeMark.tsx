@@ -3,7 +3,7 @@ import { useReducedMotion } from "motion/react";
 
 /**
  * The orator and the lectern column as live strokes — the same 20 paths the
- * app icon is built from (public/icons/orato-emblem.svg), minus the wine disc
+ * app icon is built from (public/icons/fakundiae-emblem.svg), minus the wine disc
  * and the double gold ring. Naked on the ground, the mark can draw itself.
  *
  * The draw-on is CSS, not Motion: 20 staggered path animations are cheaper as
@@ -13,7 +13,7 @@ import { useReducedMotion } from "motion/react";
  * no getTotalLength() pass, and no first frame showing the finished mark.
  *
  * Groups draw in the order a hand would: the column top-down, then the head,
- * then the arm reaching for it, then the robe. See .orato-mark-path in
+ * then the arm reaching for it, then the robe. See .fakundiae-mark-path in
  * theme.css for the timing.
  */
 
@@ -64,7 +64,7 @@ const GROUPS: { d: string; w?: number }[][] = [
   [{ d: "M160 372 C200 392 250 390 288 372", w: 9 }],
 ];
 
-export function OratoMark({
+export function FakundiaeMark({
   className = "",
   style,
   drawing = true,
@@ -91,20 +91,20 @@ export function OratoMark({
         {/* userSpaceOnUse is load-bearing: the default objectBoundingBox
             collapses to a zero-width box on the perfectly vertical flutes and
             drops those paths from the render entirely. */}
-        <linearGradient id="orato-mark-gold" gradientUnits="userSpaceOnUse" x1="295" y1="119" x2="295" y2="439">
-          <stop offset="0%" style={{ stopColor: "var(--orato-champagne)" }} />
-          <stop offset="46%" style={{ stopColor: "var(--orato-gold)" }} />
+        <linearGradient id="fakundiae-mark-gold" gradientUnits="userSpaceOnUse" x1="295" y1="119" x2="295" y2="439">
+          <stop offset="0%" style={{ stopColor: "var(--fakundiae-champagne)" }} />
+          <stop offset="46%" style={{ stopColor: "var(--fakundiae-gold)" }} />
           {/* The artwork's metal falls off at the foot; mixed from tokens so no
               raw hex leaves tokens.css, and kept above the 3:1 non-text floor. */}
           <stop
             offset="100%"
-            style={{ stopColor: "color-mix(in srgb, var(--orato-gold) 60%, var(--orato-bronze))" }}
+            style={{ stopColor: "color-mix(in srgb, var(--fakundiae-gold) 60%, var(--fakundiae-bronze))" }}
           />
         </linearGradient>
       </defs>
 
       <g
-        stroke="url(#orato-mark-gold)"
+        stroke="url(#fakundiae-mark-gold)"
         strokeWidth={11}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -116,7 +116,7 @@ export function OratoMark({
               d={p.d}
               pathLength={1}
               strokeWidth={p.w}
-              className={animate ? "orato-mark-path" : undefined}
+              className={animate ? "fakundiae-mark-path" : undefined}
               style={animate ? ({ ["--i" as string]: g } as CSSProperties) : undefined}
             />
           )),

@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* ——— Orato semantic tokens ———
+  /* ——— Fakundiae semantic tokens ———
      Every value points into the role/foundation variables in tokens.css.
      Plain @theme (NOT inline) on purpose: utilities must reference the
      semantic variable at point of use so scoped overrides keep working. */
@@ -14,35 +14,35 @@
   --color-muted: var(--text-secondary);
   --color-faint: var(--text-muted);
   /* Claret — CTAs and primary actions */
-  --color-primary: var(--orato-claret);
-  --color-primary-bright: var(--orato-claret-light);
-  --color-primary-deep: var(--orato-wine);
+  --color-primary: var(--fakundiae-claret);
+  --color-primary-bright: var(--fakundiae-claret-light);
+  --color-primary-deep: var(--fakundiae-wine);
   --color-accent: var(--accent);
   /* Both go through a TEXT role, not the raw ramp: these two classes are only
      ever used on type, so they need the 4.5:1 step, while --border-emphasis and
      --score-weak keep the darker ramp values for lines and bars. */
   --color-accent-dim: var(--text-tertiary);
-  --color-chart: var(--orato-gold);
-  --color-accent-ink: var(--orato-obsidian);
-  --color-ok: var(--orato-verdigris);
-  --color-warn: var(--orato-ochre);
+  --color-chart: var(--fakundiae-gold);
+  --color-accent-ink: var(--fakundiae-obsidian);
+  --color-ok: var(--fakundiae-verdigris);
+  --color-warn: var(--fakundiae-ochre);
   --color-bad: var(--text-negative);
 
   /* Foundation names for new components: bg-deep-wine, text-vellum, … */
-  --color-obsidian: var(--orato-obsidian);
-  --color-deep-wine: var(--orato-deep-wine);
-  --color-wine-shadow: var(--orato-wine-shadow);
-  --color-wine: var(--orato-wine);
-  --color-claret: var(--orato-claret);
-  --color-claret-light: var(--orato-claret-light);
-  --color-bronze: var(--orato-bronze);
-  --color-gold: var(--orato-gold);
-  --color-champagne: var(--orato-champagne);
-  --color-vellum: var(--orato-vellum);
-  --color-verdigris: var(--orato-verdigris);
-  --color-ochre: var(--orato-ochre);
-  --color-bole: var(--orato-bole);
-  --color-lapis: var(--orato-lapis);
+  --color-obsidian: var(--fakundiae-obsidian);
+  --color-deep-wine: var(--fakundiae-deep-wine);
+  --color-wine-shadow: var(--fakundiae-wine-shadow);
+  --color-wine: var(--fakundiae-wine);
+  --color-claret: var(--fakundiae-claret);
+  --color-claret-light: var(--fakundiae-claret-light);
+  --color-bronze: var(--fakundiae-bronze);
+  --color-gold: var(--fakundiae-gold);
+  --color-champagne: var(--fakundiae-champagne);
+  --color-vellum: var(--fakundiae-vellum);
+  --color-verdigris: var(--fakundiae-verdigris);
+  --color-ochre: var(--fakundiae-ochre);
+  --color-bole: var(--fakundiae-bole);
+  --color-lapis: var(--fakundiae-lapis);
 
   /* Patina — function/feedback signal. bg-patina, text-patina-light, … */
   --color-patina: var(--accent-patina);
@@ -131,8 +131,8 @@ p {
 }
 
 ::selection {
-  background: var(--orato-claret);
-  color: var(--orato-vellum);
+  background: var(--fakundiae-claret);
+  color: var(--fakundiae-vellum);
 }
 
 /* The prompt gets the lectern treatment */
@@ -156,9 +156,9 @@ p {
 .spotlight-glow {
   box-shadow:
     0 0 0 calc(6px + 10px * var(--level, 0))
-      color-mix(in srgb, var(--orato-claret) 32%, transparent),
+      color-mix(in srgb, var(--fakundiae-claret) 32%, transparent),
     0 0 calc(24px + 36px * var(--level, 0))
-      color-mix(in srgb, var(--orato-claret-light) 38%, transparent);
+      color-mix(in srgb, var(--fakundiae-claret-light) 38%, transparent);
   transition: box-shadow 120ms linear;
 }
 
@@ -166,10 +166,10 @@ p {
 @keyframes ringGlowIdeal {
   0%,
   100% {
-    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--orato-verdigris) 15%, transparent));
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--fakundiae-verdigris) 15%, transparent));
   }
   50% {
-    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--orato-verdigris) 40%, transparent));
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--fakundiae-verdigris) 40%, transparent));
   }
 }
 
@@ -180,10 +180,10 @@ p {
 @keyframes ringGlowOver {
   0%,
   100% {
-    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--orato-bole) 20%, transparent));
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--fakundiae-bole) 20%, transparent));
   }
   50% {
-    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--orato-bole) 50%, transparent));
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--fakundiae-bole) 50%, transparent));
   }
 }
 
@@ -275,7 +275,7 @@ p {
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, var(--orato-vellum) 28%, transparent),
+    color-mix(in srgb, var(--fakundiae-vellum) 28%, transparent),
     transparent
   );
   transform: translateX(-120%);
@@ -293,11 +293,11 @@ p {
 .shimmer-text {
   background: linear-gradient(
     90deg,
-    var(--orato-gold) 0%,
-    var(--orato-gold) 42%,
-    var(--orato-champagne) 50%,
-    var(--orato-gold) 58%,
-    var(--orato-gold) 100%
+    var(--fakundiae-gold) 0%,
+    var(--fakundiae-gold) 42%,
+    var(--fakundiae-champagne) 50%,
+    var(--fakundiae-gold) 58%,
+    var(--fakundiae-gold) 100%
   );
   background-size: 300% 100%;
   background-position: 100% 0;
@@ -319,21 +319,21 @@ p {
 
 /* ——— Launch sequence ———
    Step one draws the mark, step two sets the name. These rules describe the
-   shapes only; every delay is owned by OratoSplash.tsx and arrives as a custom
+   shapes only; every delay is owned by FakundiaeSplash.tsx and arrives as a custom
    property, so the whole timeline reads top-to-bottom in one file.
-   OratoSplash and OratoMark both drop these classes entirely under
+   FakundiaeSplash and FakundiaeMark both drop these classes entirely under
    prefers-reduced-motion — the kill switch at the bottom of this file zeroes
    durations but not delays, which would otherwise leave the mark invisible for
    most of a second. */
 
-.orato-mark-path {
+.fakundiae-mark-path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: oratoDraw 700ms var(--ease-out-quint) both;
+  animation: fakundiaeDraw 700ms var(--ease-out-quint) both;
   animation-delay: calc(var(--i, 0) * 85ms);
 }
 
-@keyframes oratoDraw {
+@keyframes fakundiaeDraw {
   to {
     stroke-dashoffset: 0;
   }
@@ -342,18 +342,18 @@ p {
 /* Each capital carries its own metal, so the highlight travels letter by
    letter across the word instead of one band crossing a single block. Both
    ends of the sweep rest on vellum — the gold core only exists mid-pass. */
-.orato-letter {
+.fakundiae-letter {
   position: relative;
   display: inline-block;
   background: linear-gradient(
     90deg,
-    var(--orato-vellum) 0%,
-    var(--orato-vellum) 38%,
-    var(--orato-champagne) 46%,
-    var(--orato-gold) 50%,
-    var(--orato-champagne) 54%,
-    var(--orato-vellum) 62%,
-    var(--orato-vellum) 100%
+    var(--fakundiae-vellum) 0%,
+    var(--fakundiae-vellum) 38%,
+    var(--fakundiae-champagne) 46%,
+    var(--fakundiae-gold) 50%,
+    var(--fakundiae-champagne) 54%,
+    var(--fakundiae-vellum) 62%,
+    var(--fakundiae-vellum) 100%
   );
   background-size: 300% 100%;
   background-position: 100% 0;
@@ -361,15 +361,15 @@ p {
   background-clip: text;
   color: transparent;
   animation:
-    oratoLetterLand 340ms var(--ease-out-quint) both,
-    oratoSheen 420ms linear both;
+    fakundiaeLetterLand 340ms var(--ease-out-quint) both,
+    fakundiaeSheen 420ms linear both;
   animation-delay: var(--land, 0ms), var(--sheen, 0ms);
 }
 
 /* shimmerPass holds from 30% on, which is what puts the gap between passes of
    the 6s streak loop. A single pass needs the travel spread over the whole
    duration instead, so the sheen gets its own keyframe on the same mechanism. */
-@keyframes oratoSheen {
+@keyframes fakundiaeSheen {
   from {
     background-position: 100% 0;
   }
@@ -378,7 +378,7 @@ p {
   }
 }
 
-@keyframes oratoLetterLand {
+@keyframes fakundiaeLetterLand {
   from {
     opacity: 0;
     transform: translateY(0.16em);
@@ -391,7 +391,7 @@ p {
 
 /* The spark that resolves into the letter. A real box, not a text-shadow:
    under -webkit-background-clip:text a shadow gets clipped away. */
-.orato-letter::after {
+.fakundiae-letter::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -400,14 +400,14 @@ p {
   height: 0.5em;
   margin: -0.25em 0 0 -0.25em;
   border-radius: var(--radius-pill);
-  background: radial-gradient(circle, var(--orato-champagne) 0%, transparent 70%);
+  background: radial-gradient(circle, var(--fakundiae-champagne) 0%, transparent 70%);
   opacity: 0;
   pointer-events: none;
-  animation: oratoGlint 420ms var(--ease-out-quint) both;
+  animation: fakundiaeGlint 420ms var(--ease-out-quint) both;
   animation-delay: var(--land, 0ms);
 }
 
-@keyframes oratoGlint {
+@keyframes fakundiaeGlint {
   0% {
     opacity: 0;
     transform: scale(0.2);
@@ -423,14 +423,14 @@ p {
 }
 
 /* The three words: gold, wide, and a softer pass of the same sheen. */
-.orato-tagline {
+.fakundiae-tagline {
   background: linear-gradient(
     90deg,
-    var(--orato-gold) 0%,
-    var(--orato-gold) 40%,
-    var(--orato-champagne) 50%,
-    var(--orato-gold) 60%,
-    var(--orato-gold) 100%
+    var(--fakundiae-gold) 0%,
+    var(--fakundiae-gold) 40%,
+    var(--fakundiae-champagne) 50%,
+    var(--fakundiae-gold) 60%,
+    var(--fakundiae-gold) 100%
   );
   background-size: 300% 100%;
   background-position: 100% 0;
@@ -438,12 +438,12 @@ p {
   background-clip: text;
   color: transparent;
   animation:
-    oratoTaglineIn 350ms var(--ease-out-quint) both,
-    oratoSheen 450ms linear both;
+    fakundiaeTaglineIn 350ms var(--ease-out-quint) both,
+    fakundiaeSheen 450ms linear both;
   animation-delay: var(--in, 0ms), var(--sheen, 0ms);
 }
 
-@keyframes oratoTaglineIn {
+@keyframes fakundiaeTaglineIn {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -469,11 +469,11 @@ p {
   0%,
   22%,
   100% {
-    background-color: var(--orato-bronze);
+    background-color: var(--fakundiae-bronze);
     transform: scaleY(0.55);
   }
   8% {
-    background-color: var(--orato-gold);
+    background-color: var(--fakundiae-gold);
     transform: scaleY(1);
   }
 }

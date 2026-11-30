@@ -1,36 +1,36 @@
-/* ——— Orato design tokens ———
+/* ——— Fakundiae design tokens ———
    The ONLY file in src/ where raw colour values may appear. Components use
    the role variables (or the Tailwind names wired up in theme.css) — never
    the foundation ramp directly, never a hex. */
 :root {
   /* Foundation — wine ramp */
-  --orato-obsidian: #170609;
-  --orato-deep-wine: #2e0b12;
-  --orato-wine-shadow: #3e1119;
-  --orato-wine: #4a1420;
-  --orato-claret: #722f37;
-  --orato-claret-light: #8e4750;
+  --fakundiae-obsidian: #170609;
+  --fakundiae-deep-wine: #2e0b12;
+  --fakundiae-wine-shadow: #3e1119;
+  --fakundiae-wine: #4a1420;
+  --fakundiae-claret: #722f37;
+  --fakundiae-claret-light: #8e4750;
   /* One step further up the wine ramp, for small text. claret-light measures
      2.24:1 on bg-surface-raised — nowhere near the 4.5:1 this product claims —
      and it carries real content: "tap to reveal", per-row XP, source citations. */
-  --orato-claret-pale: #cc8189;
+  --fakundiae-claret-pale: #cc8189;
 
   /* Metals — gold ramp */
-  --orato-bronze: #7a5a31;
+  --fakundiae-bronze: #7a5a31;
   /* Text-safe bronze. The darker step stays for borders and icon strokes, where
      3:1 is the correct bar; this one is for type (4.75:1 on the worst surface). */
-  --orato-bronze-light: #b58a4e;
-  --orato-gold: #c9a876;
-  --orato-champagne: #e0c795;
-  --orato-vellum: #efdfbb;
+  --fakundiae-bronze-light: #b58a4e;
+  --fakundiae-gold: #c9a876;
+  --fakundiae-champagne: #e0c795;
+  --fakundiae-vellum: #efdfbb;
 
   /* Semantic */
-  --orato-verdigris: #6fa88c;
-  --orato-ochre: #d9954a;
-  --orato-bole: #c05553;
+  --fakundiae-verdigris: #6fa88c;
+  --fakundiae-ochre: #d9954a;
+  --fakundiae-bole: #c05553;
   /* Text-safe bole, for error copy and destructive labels. */
-  --orato-bole-light: #d87a77;
-  --orato-lapis: #5c87a8;
+  --fakundiae-bole-light: #d87a77;
+  --fakundiae-lapis: #5c87a8;
 
   /* Patina — oxidised bronze. The signal colour for function and feedback
      (progress, success, the reveal, the one key button per screen); gold stays
@@ -38,34 +38,34 @@
      wine — too low for type); patina-light is the text/icon step on wine and
      claret cards (4.8:1 on claret); patina-dark is the filled/pressed step and
      carries vellum text (7.2:1). */
-  --orato-patina: #3f8f86;
-  --orato-patina-light: #7fc4b8;
-  --orato-patina-dark: #1f4d4a;
+  --fakundiae-patina: #3f8f86;
+  --fakundiae-patina-light: #7fc4b8;
+  --fakundiae-patina-dark: #1f4d4a;
 
   /* Roles — components MUST use these, never the raw ramp values above */
-  --bg-page: var(--orato-obsidian);
-  --bg-surface: var(--orato-deep-wine);
-  --bg-surface-raised: var(--orato-wine);
-  --bg-chip: var(--orato-claret);
-  --border-hairline: var(--orato-wine);
-  --border-emphasis: var(--orato-bronze);
-  --text-primary: var(--orato-vellum);
-  --text-secondary: var(--orato-gold);
-  --text-muted: var(--orato-claret-pale);
+  --bg-page: var(--fakundiae-obsidian);
+  --bg-surface: var(--fakundiae-deep-wine);
+  --bg-surface-raised: var(--fakundiae-wine);
+  --bg-chip: var(--fakundiae-claret);
+  --border-hairline: var(--fakundiae-wine);
+  --border-emphasis: var(--fakundiae-bronze);
+  --text-primary: var(--fakundiae-vellum);
+  --text-secondary: var(--fakundiae-gold);
+  --text-muted: var(--fakundiae-claret-pale);
   /* Type on a wine ground; distinct from --border-emphasis, which is the same
      hue family kept dark on purpose. Splitting them is what lets both bars be
      right: 4.5:1 for text, 3:1 for a line. */
-  --text-tertiary: var(--orato-bronze-light);
-  --text-negative: var(--orato-bole-light);
-  --accent: var(--orato-gold);
-  --accent-patina: var(--orato-patina);
-  --accent-patina-light: var(--orato-patina-light);
-  --accent-patina-dark: var(--orato-patina-dark);
+  --text-tertiary: var(--fakundiae-bronze-light);
+  --text-negative: var(--fakundiae-bole-light);
+  --accent: var(--fakundiae-gold);
+  --accent-patina: var(--fakundiae-patina);
+  --accent-patina-light: var(--fakundiae-patina-light);
+  --accent-patina-dark: var(--fakundiae-patina-dark);
 
-  --score-excellent: var(--orato-verdigris);
-  --score-good: var(--orato-gold);
-  --score-fair: var(--orato-ochre);
-  --score-weak: var(--orato-bole);
+  --score-excellent: var(--fakundiae-verdigris);
+  --score-good: var(--fakundiae-gold);
+  --score-fair: var(--fakundiae-ochre);
+  --score-weak: var(--fakundiae-bole);
 
   /* Motion durations. Radii and easings live in theme.css's @theme block —
      they are Tailwind namespaces there (rounded-*, ease-*); duplicating the

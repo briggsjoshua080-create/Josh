@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <!--
-    Master artwork for every Orato icon: the orator mark in gold (#C9A876)
+    Master artwork for every Fakundiae icon: the orator mark in gold (#C9A876)
     inside a double gold ring, on a textured deep-wine (#4A1420) ground.
     The figure paths are the same ones the header and splash use, so the
     home-screen icon, the header logo and the splash are one artwork.
 
     This SVG is only the *fallback* source. scripts/generate-icons.mjs
-    renders it to public/icons/orato-logo-source.png once; after that the
+    renders it to public/icons/fakundiae-logo-source.png once; after that the
     PNG is the source of truth, so dropping a photographic logo over
-    orato-logo-source.png and re-running the script swaps the whole set.
+    fakundiae-logo-source.png and re-running the script swaps the whole set.
   -->
   <defs>
     <!-- Wine ground: lit from above-centre, falling to near-black at the rim -->

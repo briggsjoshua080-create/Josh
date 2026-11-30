@@ -5,7 +5,7 @@ import type { Lang, PauseEvent, SpeechSegment } from "./types";
  * ends recognition after silence), pause detection from result timing, and a
  * parallel AnalyserNode so the UI can breathe with the actual voice level.
  *
- * E2E hook: `window.__oratoInjectSpeech(text)` feeds synthetic segments so the
+ * E2E hook: `window.__fakundiaeInjectSpeech(text)` feeds synthetic segments so the
  * full loop is testable in headless browsers with no speech service.
  */
 
@@ -91,7 +91,7 @@ export class SpeechSession {
     this.running = true;
 
     // Expose the E2E injection hook regardless of engine support.
-    (window as unknown as Record<string, unknown>).__oratoInjectSpeech = (text: string) => {
+    (window as unknown as Record<string, unknown>).__fakundiaeInjectSpeech = (text: string) => {
       this.pushFinal(text);
     };
 
@@ -348,7 +348,7 @@ export class SpeechSession {
     }
     this.mediaStream?.getTracks().forEach((t) => t.stop());
     this.audioCtx?.close().catch(() => {});
-    delete (window as unknown as Record<string, unknown>).__oratoInjectSpeech;
+    delete (window as unknown as Record<string, unknown>).__fakundiaeInjectSpeech;
 
     const speech =
       this.firstSpeechAt !== null && this.lastSpeechAt !== null

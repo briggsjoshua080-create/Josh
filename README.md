@@ -1,4 +1,4 @@
-# Orato — Speech Training Studio
+# Fakundiae — Speech Training Studio
 
 A bilingual (English/German) PWA that trains you like a future politician,
 storyteller, and communication expert. Record yourself daily, get live
@@ -70,7 +70,7 @@ one serverless instance's memory, so it cannot survive scale-out. Two controls
 outside the code do the actual work, and both are worth setting before the app
 takes public traffic:
 
-1. **A spend cap on the API key.** Give Orato its own Anthropic workspace with a
+1. **A spend cap on the API key.** Give Fakundiae its own Anthropic workspace with a
    monthly budget. This is the only control that bounds the damage regardless of
    what gets past the code.
 2. **A platform rate limit.** A Vercel WAF/firewall rule on `/api/feedback`

@@ -396,14 +396,14 @@ function glideMarkerOnPress(e: PointerEvent<HTMLElement>, surface: "rail" | "tab
 
 /**
  * The orator mark — the same artwork as the home-screen icon and the splash,
- * generated from public/icons/orato-logo-source.png.
+ * generated from public/icons/fakundiae-logo-source.png.
  */
 function Logo({ size }: { size: number }) {
   return (
-    <Link to="/" aria-label="Orato" className="block shrink-0 leading-none">
+    <Link to="/" aria-label="Fakundiae" className="block shrink-0 leading-none">
       <img
         src="/icons/icon-192.png"
-        alt="Orato"
+        alt="Fakundiae"
         width={size}
         height={size}
         draggable={false}

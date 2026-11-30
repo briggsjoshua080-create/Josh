@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const PARTICLE_COLORS = ["var(--orato-gold)", "var(--orato-champagne)"];
+const PARTICLE_COLORS = ["var(--fakundiae-gold)", "var(--fakundiae-champagne)"];
 
 /**
  * One-shot particle burst around its child — the XP-gain moment. Fires once

@@ -27,7 +27,7 @@ export function TodayHero() {
         className="pointer-events-none absolute inset-x-0 top-0 h-full"
         style={{
           background:
-            "radial-gradient(60% 46% at 50% 40%, color-mix(in srgb, var(--orato-gold) 14%, transparent) 0%, transparent 100%)",
+            "radial-gradient(60% 46% at 50% 40%, color-mix(in srgb, var(--fakundiae-gold) 14%, transparent) 0%, transparent 100%)",
         }}
       />
       <img
@@ -37,7 +37,7 @@ export function TodayHero() {
         height={152}
         draggable={false}
         className="relative h-38 w-38 select-none rounded-full border-[0.5px] border-gold/60"
-        style={{ boxShadow: "0 0 44px color-mix(in srgb, var(--orato-gold) 22%, transparent)" }}
+        style={{ boxShadow: "0 0 44px color-mix(in srgb, var(--fakundiae-gold) 22%, transparent)" }}
       />
       <span className="lectern relative mt-5 text-sm italic text-gold/80">ars bene dicendi</span>
     </motion.div>

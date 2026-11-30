@@ -87,21 +87,21 @@ describe("text contrast (WCAG AA)", () => {
     // SURFACES does not cover — and the faded gold they used measured 2.7-4.3:1.
     const chip = tokenValue("--bg-chip");
     const halfChip = mixHex(chip, tokenValue("--bg-page"), 0.5);
-    expect(contrast(tokenValue("--orato-champagne"), chip)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(tokenValue("--orato-gold"), halfChip)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(tokenValue("--orato-vellum"), mixHex(tokenValue("--orato-gold"), chip, 0.2))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokenValue("--fakundiae-champagne"), chip)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokenValue("--fakundiae-gold"), halfChip)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokenValue("--fakundiae-vellum"), mixHex(tokenValue("--fakundiae-gold"), chip, 0.2))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("recording-ring captions clear 4.5:1 on the page", () => {
-    for (const role of ["--text-muted", "--orato-gold", "--orato-verdigris", "--orato-ochre", "--text-negative"]) {
+    for (const role of ["--text-muted", "--fakundiae-gold", "--fakundiae-verdigris", "--fakundiae-ochre", "--text-negative"]) {
       expect(contrast(tokenValue(role), tokenValue("--bg-page"))).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it("patina button states keep their label legible", () => {
     // Rest: obsidian ink on patina. Pressed: vellum ink on patina-dark.
-    expect(contrast(tokenValue("--orato-obsidian"), tokenValue("--accent-patina"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(tokenValue("--orato-vellum"), tokenValue("--accent-patina-dark"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokenValue("--fakundiae-obsidian"), tokenValue("--accent-patina"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokenValue("--fakundiae-vellum"), tokenValue("--accent-patina-dark"))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("patina fills (bars, tab marker) clear the 3:1 non-text bar on the track and page", () => {

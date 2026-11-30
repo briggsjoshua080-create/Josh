@@ -311,8 +311,8 @@ export async function isRateLimited(
   const dailyMax = Number(env.COACH_DAILY_LIMIT) > 0 ? Number(env.COACH_DAILY_LIMIT) : GLOBAL_DAILY_DEFAULT;
 
   const counts = await upstashIncr(env, [
-    { key: `orato:rl:ip:${ip}:${windowId}`, ttlSec: RATE_LIMIT_WINDOW_MS / 1000 },
-    { key: `orato:rl:day:${dayId}`, ttlSec: 86_400 },
+    { key: `fakundiae:rl:ip:${ip}:${windowId}`, ttlSec: RATE_LIMIT_WINDOW_MS / 1000 },
+    { key: `fakundiae:rl:day:${dayId}`, ttlSec: 86_400 },
   ]);
   if (!counts || counts.some((n) => !Number.isFinite(n))) return isRateLimitedLocal(ip);
   return counts[0] > RATE_LIMIT_MAX || counts[1] > dailyMax;

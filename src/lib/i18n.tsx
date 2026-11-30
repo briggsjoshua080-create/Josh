@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Lang } from "./types";
 import { strings, type StringKey } from "./strings";
 
+// Legacy key name kept after the rename to Fakundiae, so saved preferences survive.
 const LANG_KEY = "orato.lang";
 
 interface LangCtx {

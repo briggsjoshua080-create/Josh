@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import { AppShell } from "./components/AppShell";
-import OratoSplash from "./components/OratoSplash";
+import FakundiaeSplash from "./components/FakundiaeSplash";
 import { Today } from "./screens/Today";
 import { Scenarios } from "./screens/Scenarios";
 import { Library } from "./screens/Library";
@@ -11,6 +11,7 @@ import { Feedback } from "./screens/Feedback";
 import { Progress } from "./screens/Progress";
 import { Settings } from "./screens/Settings";
 
+// Legacy key name kept after the rename to Fakundiae, so returning users don't see the splash again.
 const SPLASH_SEEN_KEY = "orato.splashSeen";
 
 export default function App() {
@@ -37,7 +38,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {splash && <OratoSplash onDone={finishSplash} />}
+      {splash && <FakundiaeSplash onDone={finishSplash} />}
       <AppShell>
         <Routes>
           <Route path="/" element={<Today />} />

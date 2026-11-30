@@ -70,7 +70,7 @@ export function ScoreRing({ value, active = true, size = 208 }: ScoreRingProps) 
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--orato-wine-shadow)"
+          stroke="var(--fakundiae-wine-shadow)"
           strokeWidth={strokeWidth}
         />
         {still ? (

@@ -7,10 +7,10 @@ import sharp from "sharp";
  *
  *   npm run icons
  *
- * The source of truth is public/icons/orato-logo-source.png. To change the
+ * The source of truth is public/icons/fakundiae-logo-source.png. To change the
  * logo, overwrite that single file with the new artwork and re-run — nothing
  * else needs editing. If it is missing (fresh checkout), it is rendered once
- * from public/icons/orato-emblem.svg at 1024×1024 first.
+ * from public/icons/fakundiae-emblem.svg at 1024×1024 first.
  *
  * Sources are centre-cropped to a square before resizing, never stretched, so
  * a non-square photo keeps the circular emblem's proportions. Keep the emblem
@@ -19,8 +19,8 @@ import sharp from "sharp";
 const root = path.resolve(import.meta.dirname, "..");
 const p = (...parts) => path.join(root, ...parts);
 
-const SOURCE = p("public/icons/orato-logo-source.png");
-const FALLBACK_SVG = p("public/icons/orato-emblem.svg");
+const SOURCE = p("public/icons/fakundiae-logo-source.png");
+const FALLBACK_SVG = p("public/icons/fakundiae-emblem.svg");
 const SOURCE_SIZE = 1024;
 
 /** Wine ground, so any padding we add matches the emblem's own background. */
@@ -59,7 +59,7 @@ async function loadSource() {
   const svg = await readFile(FALLBACK_SVG);
   const png = await sharp(svg, { density: 384 }).resize(SOURCE_SIZE, SOURCE_SIZE).png().toBuffer();
   await sharp(png).toFile(SOURCE);
-  console.log(`✓ public/icons/orato-logo-source.png (${SOURCE_SIZE}×${SOURCE_SIZE}, from orato-emblem.svg)`);
+  console.log(`✓ public/icons/fakundiae-logo-source.png (${SOURCE_SIZE}×${SOURCE_SIZE}, from fakundiae-emblem.svg)`);
   return png;
 }
 

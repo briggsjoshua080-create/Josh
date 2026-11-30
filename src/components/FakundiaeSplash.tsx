@@ -1,15 +1,15 @@
 import { useEffect, type CSSProperties } from "react";
 import { motion, useReducedMotion, type Transition } from "motion/react";
-import { OratoMark } from "./OratoMark";
+import { FakundiaeMark } from "./FakundiaeMark";
 import { useI18n } from "@/lib/i18n";
 
 /**
  * Launch sequence, in two steps.
  *
  *   1. The mark draws itself — the column top-down, then the orator reaching
- *      for it — gold strokes on a deep-wine ground (see OratoMark).
+ *      for it — gold strokes on a deep-wine ground (see FakundiaeMark).
  *   2. It shrinks and rises to sit as a crest, and the name sets beneath it:
- *      ORATO lands letter by letter, each resolving out of a champagne spark,
+ *      FAKUNDIAE lands letter by letter, each resolving out of a champagne spark,
  *      then one sheen travels across the word. "speak · review · improve"
  *      follows, wide and gold.
  *
@@ -35,9 +35,11 @@ const T = {
   handoffDur: 450,
   /** Step two. Letters overlap the handoff by 150ms so it reads as one move. */
   letters: 2000,
-  letterStagger: 80,
+  /* Nine letters now, five before: the stagger is cut so the word still lands
+     in the same 320ms span and the rest of the timeline is untouched. */
+  letterStagger: 40,
   sheen: 2600,
-  sheenStagger: 60,
+  sheenStagger: 30,
   tagline: 2750,
   taglineSheen: 2900,
   fade: 3100,
@@ -49,13 +51,13 @@ const REDUCED_DONE_MS = 600;
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
-const WORD = "ORATO";
+const WORD = "FAKUNDIAE";
 
 /** How much bigger the mark is while it draws, and how far down it sits. */
 const MARK_SCALE = 2.3;
 const MARK_DROP = 52;
 
-export default function OratoSplash({ onDone }: { onDone?: () => void }) {
+export default function FakundiaeSplash({ onDone }: { onDone?: () => void }) {
   const { t } = useI18n();
   const reduced = useReducedMotion();
 
@@ -96,14 +98,14 @@ export default function OratoSplash({ onDone }: { onDone?: () => void }) {
         animate={reduced ? {} : { scale: 1, y: 0 }}
         transition={handoff}
       >
-        <OratoMark style={styles.mark} drawing={!reduced} />
+        <FakundiaeMark style={styles.mark} drawing={!reduced} />
       </motion.div>
 
       <div style={styles.word}>
         {WORD.split("").map((ch, i) => (
           <span
             key={i}
-            className={reduced ? undefined : "orato-letter"}
+            className={reduced ? undefined : "fakundiae-letter"}
             style={
               reduced
                 ? styles.letterStill
@@ -119,10 +121,10 @@ export default function OratoSplash({ onDone }: { onDone?: () => void }) {
       </div>
 
       <div
-        className={reduced ? undefined : "orato-tagline"}
+        className={reduced ? undefined : "fakundiae-tagline"}
         style={
           reduced
-            ? { ...styles.tagline, color: "var(--orato-gold)" }
+            ? { ...styles.tagline, color: "var(--fakundiae-gold)" }
             : ({
                 ...styles.tagline,
                 ["--in" as string]: `${T.tagline}ms`,
@@ -147,7 +149,7 @@ const styles: Record<
        (7.97:1 at centre, 8.76:1 at the rim) — the reference's drama without
        its neutral black. */
     background:
-      "radial-gradient(78% 64% at 50% 44%, var(--orato-deep-wine) 0%, color-mix(in srgb, var(--orato-deep-wine) 55%, var(--orato-obsidian)) 58%, var(--orato-obsidian) 100%)",
+      "radial-gradient(78% 64% at 50% 44%, var(--fakundiae-deep-wine) 0%, color-mix(in srgb, var(--fakundiae-deep-wine) 55%, var(--fakundiae-obsidian)) 58%, var(--fakundiae-obsidian) 100%)",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
@@ -156,7 +158,7 @@ const styles: Record<
   },
   markGlow: {
     /* Centred, no y-offset: functional light, not depth (DESIGN.md § Shape). */
-    filter: "drop-shadow(0 0 30px color-mix(in srgb, var(--orato-gold) 24%, transparent))",
+    filter: "drop-shadow(0 0 30px color-mix(in srgb, var(--fakundiae-gold) 24%, transparent))",
     lineHeight: 0,
     willChange: "transform",
   },
@@ -169,7 +171,9 @@ const styles: Record<
     marginTop: 20,
     fontFamily: "var(--font-logotype)",
     fontWeight: 500,
-    fontSize: "min(13.5vw, 54px)",
+    /* Sized for nine capitals: ~6.3em wide, so 11vw keeps it inside a 320px
+       phone while desktop caps at 46px. */
+    fontSize: "min(11vw, 46px)",
     lineHeight: 1,
     /* Tight-set, the way the reference sets its mark — the air goes in the
        line below, not between these capitals. */
@@ -178,7 +182,7 @@ const styles: Record<
   },
   letterStill: {
     display: "inline-block",
-    color: "var(--orato-vellum)",
+    color: "var(--fakundiae-vellum)",
   },
   tagline: {
     marginTop: 16,

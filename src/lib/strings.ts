@@ -21,7 +21,7 @@ export const strings = {
     en: "The coach couldn't finish. Your recording is saved.",
     de: "Der Coach konnte nicht fertig werden. Deine Aufnahme ist gespeichert.",
   },
-  appName: { en: "Orato", de: "Orato" },
+  appName: { en: "Fakundiae", de: "Fakundiae" },
 
   // Launch sequence — the three words under the mark. Rendered uppercase by
   // the splash; authored sentence case, like every other label.
@@ -441,13 +441,13 @@ export const strings = {
   // Settings
   settingsTitle: { en: "Settings", de: "Einstellungen" },
   settingsSub: {
-    en: "Everything Orato knows lives on this device.",
-    de: "Alles, was Orato weiß, liegt auf diesem Gerät.",
+    en: "Everything Fakundiae knows lives on this device.",
+    de: "Alles, was Fakundiae weiß, liegt auf diesem Gerät.",
   },
   settingsPrivacyTitle: { en: "Privacy", de: "Datenschutz" },
   settingsPrivacyBody: {
-    en: "Your sessions, scores and transcripts are stored only on this device. To write your coaching report, the text of a transcript is sent to Anthropic (the maker of Claude) and is not kept by Orato. Your browser's speech recognition may also send your audio to its own provider (Chrome uses Google) to turn it into text.",
-    de: "Deine Sessions, Scores und Transkripte werden nur auf diesem Gerät gespeichert. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Orato speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
+    en: "Your sessions, scores and transcripts are stored only on this device. To write your coaching report, the text of a transcript is sent to Anthropic (the maker of Claude) and is not kept by Fakundiae. Your browser's speech recognition may also send your audio to its own provider (Chrome uses Google) to turn it into text.",
+    de: "Deine Sessions, Scores und Transkripte werden nur auf diesem Gerät gespeichert. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
   },
   settingsLanguage: { en: "Language", de: "Sprache" },
   settingsDataTitle: { en: "Data", de: "Daten" },
@@ -477,8 +477,8 @@ export const strings = {
   resetConfirmCancel: { en: "Cancel", de: "Abbrechen" },
   resetWorking: { en: "Resetting…", de: "Wird zurückgesetzt…" },
   resetFailed: {
-    en: "The reset didn't complete — your data is still here. Close any other tabs with Orato open, then try again.",
-    de: "Das Zurücksetzen ist nicht durchgelaufen — deine Daten sind noch da. Schließe andere Tabs mit Orato und versuch es erneut.",
+    en: "The reset didn't complete — your data is still here. Close any other tabs with Fakundiae open, then try again.",
+    de: "Das Zurücksetzen ist nicht durchgelaufen — deine Daten sind noch da. Schließe andere Tabs mit Fakundiae und versuch es erneut.",
   },
   storageTitle: { en: "Storage", de: "Speicher" },
   storagePersisted: {

@@ -104,10 +104,10 @@ export function MetricRadar({
 
   const colors = useMemo(
     () => ({
-      gold: resolveToken("--orato-gold"),
-      bronze: resolveToken("--orato-bronze"),
-      obsidian: resolveToken("--orato-obsidian"),
-      wineShadow: resolveToken("--orato-wine-shadow"),
+      gold: resolveToken("--fakundiae-gold"),
+      bronze: resolveToken("--fakundiae-bronze"),
+      obsidian: resolveToken("--fakundiae-obsidian"),
+      wineShadow: resolveToken("--fakundiae-wine-shadow"),
     }),
     [],
   );
@@ -266,7 +266,7 @@ export function MetricRadar({
               }`}
               style={{
                 color,
-                borderColor: active ? color : "var(--orato-wine)",
+                borderColor: active ? color : "var(--fakundiae-wine)",
                 whiteSpace: "normal",
                 overflowWrap: "break-word",
               }}
