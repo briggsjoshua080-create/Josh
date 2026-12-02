@@ -266,7 +266,9 @@ export async function resetAllData(): Promise<void> {
   await db.delete();
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith("orato.")) localStorage.removeItem(key);
+      // "orato." is the legacy prefix (kept so existing settings survive the
+      // rename); "fakundiae." is for keys added since.
+      if (key.startsWith("orato.") || key.startsWith("fakundiae.")) localStorage.removeItem(key);
     }
   } catch {
     /* storage blocked — nothing persisted there to clear */

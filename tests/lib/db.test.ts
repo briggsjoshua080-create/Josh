@@ -280,6 +280,7 @@ describe("resetAllData", () => {
     await db.dailyPicks.put({ dateISO: "2026-09-20", wordIndex: 7, pickedAt: 123 });
     await db.dailyScenarioPicks.put({ dateISO: "2026-09-20", scenarioId: "imp-001", pickedAt: 123 });
     localStorage.setItem("orato.lang", "de");
+    localStorage.setItem("fakundiae.splashSeen", "1");
     localStorage.setItem("unrelated.key", "keep me");
 
     await resetAllData();
@@ -289,6 +290,7 @@ describe("resetAllData", () => {
     expect(await db.dailyPicks.get("2026-09-20")).toMatchObject({ wordIndex: 7 });
     expect(await db.dailyScenarioPicks.get("2026-09-20")).toMatchObject({ scenarioId: "imp-001" });
     expect(localStorage.getItem("orato.lang")).toBeNull();
+    expect(localStorage.getItem("fakundiae.splashSeen")).toBeNull();
     expect(localStorage.getItem("unrelated.key")).toBe("keep me");
     db.close();
   });

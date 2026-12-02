@@ -11,8 +11,9 @@ import { Feedback } from "./screens/Feedback";
 import { Progress } from "./screens/Progress";
 import { Settings } from "./screens/Settings";
 
-// Legacy key name kept after the rename to Fakundiae, so returning users don't see the splash again.
-const SPLASH_SEEN_KEY = "orato.splashSeen";
+// A new key on purpose: the app was renamed, so every device sees the new
+// Fakundiae intro once more instead of inheriting the old "already seen" flag.
+const SPLASH_SEEN_KEY = "fakundiae.splashSeen";
 
 export default function App() {
   // Launch splash: covers the app (fixed, z-9999) while it boots underneath,
