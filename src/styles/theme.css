@@ -422,38 +422,6 @@ p {
   }
 }
 
-/* The three words: gold, wide, and a softer pass of the same sheen. */
-.fakundiae-tagline {
-  background: linear-gradient(
-    90deg,
-    var(--fakundiae-gold) 0%,
-    var(--fakundiae-gold) 40%,
-    var(--fakundiae-champagne) 50%,
-    var(--fakundiae-gold) 60%,
-    var(--fakundiae-gold) 100%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation:
-    fakundiaeTaglineIn 350ms var(--ease-out-quint) both,
-    fakundiaeSheen 450ms linear both;
-  animation-delay: var(--in, 0ms), var(--sheen, 0ms);
-}
-
-@keyframes fakundiaeTaglineIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ——— Coach reviewing the audio ———
    A still waveform of the recording with a gold read-head crossing it: each
    bar lifts and warms to gold as the head reaches it, then settles back to

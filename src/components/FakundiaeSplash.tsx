@@ -1,7 +1,6 @@
 import { useEffect, type CSSProperties } from "react";
 import { motion, useReducedMotion, type Transition } from "motion/react";
 import { FakundiaeMark } from "./FakundiaeMark";
-import { useI18n } from "@/lib/i18n";
 
 /**
  * Launch sequence, in two steps.
@@ -10,8 +9,7 @@ import { useI18n } from "@/lib/i18n";
  *      for it — gold strokes on a deep-wine ground (see FakundiaeMark).
  *   2. It shrinks and rises to sit as a crest, and the name sets beneath it:
  *      FAKUNDIAE lands letter by letter, each resolving out of a champagne spark,
- *      then one sheen travels across the word. "speak · review · improve"
- *      follows, wide and gold.
+ *      then one sheen travels across the word.
  *
  * Then the overlay fades over the app, which has been booting underneath the
  * whole time. 3.4s to onDone.
@@ -40,8 +38,6 @@ const T = {
   letterStagger: 40,
   sheen: 2600,
   sheenStagger: 30,
-  tagline: 2750,
-  taglineSheen: 2900,
   fade: 3100,
   fadeDur: 300,
 } as const;
@@ -58,7 +54,6 @@ const MARK_SCALE = 2.3;
 const MARK_DROP = 52;
 
 export default function FakundiaeSplash({ onDone }: { onDone?: () => void }) {
-  const { t } = useI18n();
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -76,8 +71,6 @@ export default function FakundiaeSplash({ onDone }: { onDone?: () => void }) {
     delay: T.handoff / 1000,
     ease: EASE_OUT_EXPO,
   };
-
-  const words = [t("splashSpeak"), t("splashReview"), t("splashImprove")];
 
   return (
     <motion.div
@@ -119,27 +112,12 @@ export default function FakundiaeSplash({ onDone }: { onDone?: () => void }) {
           </span>
         ))}
       </div>
-
-      <div
-        className={reduced ? undefined : "fakundiae-tagline"}
-        style={
-          reduced
-            ? { ...styles.tagline, color: "var(--fakundiae-gold)" }
-            : ({
-                ...styles.tagline,
-                ["--in" as string]: `${T.tagline}ms`,
-                ["--sheen" as string]: `${T.taglineSheen}ms`,
-              } as CSSProperties)
-        }
-      >
-        {words.join(" · ")}
-      </div>
     </motion.div>
   );
 }
 
 const styles: Record<
-  "wrap" | "markGlow" | "mark" | "word" | "letterStill" | "tagline",
+  "wrap" | "markGlow" | "mark" | "word" | "letterStill",
   CSSProperties
 > = {
   wrap: {
@@ -183,14 +161,5 @@ const styles: Record<
   letterStill: {
     display: "inline-block",
     color: "var(--fakundiae-vellum)",
-  },
-  tagline: {
-    marginTop: 16,
-    fontFamily: "var(--font-sans)",
-    fontSize: 11,
-    fontWeight: 500,
-    letterSpacing: "0.34em",
-    paddingLeft: "0.34em",
-    textTransform: "uppercase",
   },
 };
