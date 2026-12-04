@@ -95,13 +95,9 @@ export const strings = {
   masteryPct: { en: "{n}% mastered", de: "{n}% gemeistert" },
   notPracticed: { en: "Not practiced yet", de: "Noch nicht geübt" },
   startExercise: { en: "Start exercise", de: "Übung starten" },
-  emptyLibraryTitle: {
-    en: "No exercises completed yet",
-    de: "Noch keine Übung abgeschlossen",
-  },
-  emptyLibraryBody: {
-    en: "Try this beginner-friendly scenario to get your first score on the board:",
-    de: "Starte mit diesem einsteigerfreundlichen Szenario und hol dir deinen ersten Score:",
+  emptyLibraryLead: {
+    en: "New here? Start with",
+    de: "Neu hier? Fang an mit",
   },
 
   // Session / recording
@@ -561,7 +557,6 @@ export const strings = {
   // Misc
   minutes: { en: "min", de: "Min." },
   seconds: { en: "s", de: "s" },
-  languageToggle: { en: "Sprache: Deutsch", de: "Language: English" },
   loading: { en: "Setting the stage…", de: "Die Bühne wird bereitet…" },
 } as const;
 

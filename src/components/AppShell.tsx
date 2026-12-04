@@ -35,16 +35,6 @@ function routeNameKey(pathname: string) {
 const SWIPE_MIN_PX = 56;
 const SWIPE_AXIS_RATIO = 1.4;
 
-/** Screens whose root scroller snaps per section (see html[data-snap] in theme.css). */
-function isSnapRoute(pathname: string): boolean {
-  return (
-    pathname === "/" ||
-    pathname === "/library" ||
-    pathname === "/progress" ||
-    pathname.startsWith("/feedback")
-  );
-}
-
 /**
  * True when the touch began inside something that scrolls horizontally itself
  * (filter-pill rows, carousels) — those keep their native gesture and never
@@ -62,7 +52,7 @@ function insideHorizontalScroller(start: EventTarget | null, stop: HTMLElement):
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const mainRef = useRef<HTMLElement>(null);
@@ -95,17 +85,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     e.stopPropagation();
     setPendingHref(href);
   }
-
-  useEffect(() => {
-    const root = document.documentElement;
-    // Library cards and the Feedback report (with its details open) run taller
-    // than the screen; mandatory snapping there can yank the page back or skip
-    // past content, notably in iOS Safari. Those get the gentle flavour.
-    const soft = pathname === "/library" || pathname.startsWith("/feedback");
-    if (isSnapRoute(pathname)) root.setAttribute("data-snap", soft ? "soft" : "");
-    else root.removeAttribute("data-snap");
-    return () => root.removeAttribute("data-snap");
-  }, [pathname]);
 
   // A client-side route change moves nothing a screen reader can feel: the URL
   // changes, the DOM swaps, and the user is left reading the old page's tail.
@@ -202,9 +181,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Icon name="gear" size={22} />
             <span className="font-medium">{t("navSettings")}</span>
           </NavLink>
-          <div className="px-3">
-            <LangToggle lang={lang} setLang={setLang} label={t("languageToggle")} />
-          </div>
         </div>
       </aside>
 
@@ -218,12 +194,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="lg:hidden sticky top-0 bg-bg/95 backdrop-blur-sm px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-2.5"
           style={{ zIndex: "var(--z-nav)" }}
         >
-          {/* Three equal columns keep the mark optically centred no matter how
-              wide the language toggle gets in German. */}
+          {/* Three equal columns keep the mark optically centred. The left one
+              is empty: the language switch lives in Settings only — a one-tap
+              header toggle flipped the whole app by accident, and it showed the
+              language you would switch to, not the one in use. */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-            <div className="justify-self-start">
-              <LangToggle lang={lang} setLang={setLang} label={t("languageToggle")} compact />
-            </div>
+            <div aria-hidden="true" />
             <Logo size={44} />
             <NavLink
               to="/settings"
@@ -422,25 +398,3 @@ function Logo({ size }: { size: number }) {
   );
 }
 
-function LangToggle({
-  lang,
-  setLang,
-  label,
-  compact,
-}: {
-  lang: "en" | "de";
-  setLang: (l: "en" | "de") => void;
-  label: string;
-  compact?: boolean;
-}) {
-  return (
-    <button
-      onClick={() => setLang(lang === "en" ? "de" : "en")}
-      className="relative after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-muted hover:text-ink hover:bg-surface transition-colors duration-150"
-      aria-label={label}
-    >
-      <Icon name="globe" size={16} />
-      <span className="whitespace-nowrap font-medium">{compact ? (lang === "en" ? "DE" : "EN") : label}</span>
-    </button>
-  );
-}

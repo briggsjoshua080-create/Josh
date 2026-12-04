@@ -37,30 +37,30 @@ export const LIBRARY_CARDS: LibraryCard[] = cards;
  * set.
  */
 const TAG_LABELS: Record<string, Bilingual> = {
-  public_speaking: { en: "Public Speaking", de: "Vor Publikum" },
+  public_speaking: { en: "Public speaking", de: "Vor Publikum" },
   interviews: { en: "Interviews", de: "Bewerbungsgespräche" },
-  high_stakes: { en: "High Stakes", de: "Hoher Einsatz" },
+  high_stakes: { en: "High stakes", de: "Hoher Einsatz" },
   virtual: { en: "Virtual", de: "Digital" },
   presentations: { en: "Presentations", de: "Präsentationen" },
-  small_talk: { en: "Small Talk", de: "Small Talk" },
+  small_talk: { en: "Small talk", de: "Small Talk" },
   impromptu: { en: "Impromptu", de: "Stegreif" },
-  difficult_conversations: { en: "Difficult Conversations", de: "Schwierige Gespräche" },
+  difficult_conversations: { en: "Difficult conversations", de: "Schwierige Gespräche" },
   persuasion: { en: "Persuasion", de: "Überzeugen" },
   negotiation: { en: "Negotiation", de: "Verhandeln" },
   networking: { en: "Networking", de: "Netzwerken" },
   leadership: { en: "Leadership", de: "Führung" },
-  first_impressions: { en: "First Impressions", de: "Erster Eindruck" },
+  first_impressions: { en: "First impressions", de: "Erster Eindruck" },
   dating: { en: "Dating", de: "Dating" },
   q_and_a: { en: "Q&A", de: "Fragerunde" },
-  reduces_nervousness: { en: "Reduces Nervousness", de: "Senkt Nervosität" },
-  projects_confidence: { en: "Projects Confidence", de: "Wirkt souverän" },
-  improves_clarity: { en: "Improves Clarity", de: "Schafft Klarheit" },
-  improves_memorability: { en: "Improves Memorability", de: "Bleibt hängen" },
-  increases_engagement: { en: "Increases Engagement", de: "Bindet ein" },
-  increases_trust: { en: "Increases Trust", de: "Stärkt Vertrauen" },
-  increases_persuasion: { en: "Increases Persuasion", de: "Überzeugt mehr" },
-  builds_rapport: { en: "Builds Rapport", de: "Baut Nähe auf" },
-  reduces_conflict: { en: "Reduces Conflict", de: "Entschärft Konflikte" },
+  reduces_nervousness: { en: "Reduces nervousness", de: "Senkt Nervosität" },
+  projects_confidence: { en: "Projects confidence", de: "Wirkt souverän" },
+  improves_clarity: { en: "Improves clarity", de: "Schafft Klarheit" },
+  improves_memorability: { en: "Improves memorability", de: "Bleibt hängen" },
+  increases_engagement: { en: "Increases engagement", de: "Bindet ein" },
+  increases_trust: { en: "Increases trust", de: "Stärkt Vertrauen" },
+  increases_persuasion: { en: "Increases persuasion", de: "Überzeugt mehr" },
+  builds_rapport: { en: "Builds rapport", de: "Baut Nähe auf" },
+  reduces_conflict: { en: "Reduces conflict", de: "Entschärft Konflikte" },
 };
 
 /**
@@ -110,16 +110,14 @@ function fold(s: string): string {
     .replace(/[̀-ͯ]/g, "");
 }
 
-/** "public_speaking" → "Public Speaking" / "Vor Publikum". */
+/** "public_speaking" → "Public speaking" / "Vor Publikum". */
 export function tagLabel(tag: string, lang: Lang = "en"): string {
   const known = TAG_LABELS[tag];
   if (known) return known[lang];
-  // Unknown slug (a card added without a label): fall back to title-casing
+  // Unknown slug (a card added without a label): fall back to sentence case
   // rather than rendering a raw slug.
-  return tag
-    .split("_")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+  const words = tag.split("_").join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** Every context/effect tag that appears in the data, in first-seen order. */

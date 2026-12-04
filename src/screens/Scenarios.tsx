@@ -163,15 +163,21 @@ export function Scenarios() {
       {/* Recommended next / first-run empty state */}
       {recommended &&
         (masteryById.size === 0 ? (
-          <section className="mt-6 box p-5">
-            <h2 className="font-medium text-ink">{t("emptyLibraryTitle")}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">{t("emptyLibraryBody")}</p>
-            <p className="lectern mt-2 text-lg text-ink">{recommended.scenario.title[lang]}</p>
-            <Button variant="patina" className="mt-4" onClick={() => start(recommended.scenario)}>
-              <Icon name="mic" size={17} />
-              {t("startExercise")}
-            </Button>
-          </section>
+          // First run: one line pointing at a beginner scenario, not a whole
+          // card stacked above the search, filters and the deck.
+          <button
+            type="button"
+            onClick={() => start(recommended.scenario)}
+            className="group mt-4 flex w-full items-center gap-2 text-left text-sm text-muted transition-colors hover:text-ink"
+          >
+            <span className="min-w-0">
+              {t("emptyLibraryLead")}{" "}
+              <span className="font-medium text-patina-light underline-offset-4 group-hover:underline">
+                {recommended.scenario.title[lang]}
+              </span>
+            </span>
+            <Icon name="arrowRight" size={16} className="shrink-0 text-patina-light" />
+          </button>
         ) : (
           <section
             className="mt-6 box p-5"
@@ -205,17 +211,27 @@ export function Scenarios() {
         ))}
 
       {/* Search + skill filter */}
-      <div className="relative mt-6">
+      <div className="mt-6 flex gap-2">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchScenarios")}
           aria-label={t("searchScenarios")}
-          className="box-control h-11 w-full px-4 text-base"
+          className="box-control h-11 min-w-0 flex-1 px-4 text-base"
         />
+        {/* Same height as the search box, on its row — it used to be a
+            full-width box of its own between the filters and the scenarios. */}
+        <button
+          type="button"
+          onClick={surprise}
+          className="box-control flex h-11 shrink-0 items-center gap-2 px-4 text-sm font-medium text-ink transition-colors hover:bg-card/70"
+        >
+          <Icon name="dice" size={18} className="text-gold/70" />
+          {t("surpriseMe")}
+        </button>
       </div>
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
+      <div className="scroll-fade-x mt-3 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
         <FilterPill active={filter === null} onClick={() => setFilter(null)}>
           {t("allCategories")}
         </FilterPill>
@@ -226,14 +242,6 @@ export function Scenarios() {
           </FilterPill>
         ))}
       </div>
-
-      <button
-        onClick={surprise}
-        className="box-control mt-4 flex w-full items-center justify-center gap-2 py-3 text-base font-medium transition-colors hover:bg-card/70"
-      >
-        <Icon name="dice" size={18} className="text-gold/70" />
-        {t("surpriseMe")}
-      </button>
 
       {list.length === 0 ? (
         <p className="mt-10 text-center text-sm text-muted">{t("noResults")}</p>
@@ -270,7 +278,7 @@ export function Scenarios() {
                         {mastery !== undefined ? t("masteryPct", { n: mastery }) : t("notPracticed")}
                       </span>
                     </div>
-                    <MasteryBar pct={mastery ?? 0} />
+                    {mastery !== undefined && <MasteryBar pct={mastery} />}
                   </div>
                 </div>
               );
@@ -319,9 +327,13 @@ export function Scenarios() {
                               {mastery !== undefined ? t("masteryPct", { n: mastery }) : t("notPracticed")}
                             </span>
                           </span>
-                          <span className="mt-2 block max-w-56">
-                            <MasteryBar pct={mastery ?? 0} />
-                          </span>
+                          {/* "Not practiced yet" already says it; an empty bar
+                              under it only repeated the point. */}
+                          {mastery !== undefined && (
+                            <span className="mt-2 block max-w-56">
+                              <MasteryBar pct={mastery} />
+                            </span>
+                          )}
                         </span>
                         <Icon
                           name="arrowRight"
@@ -356,7 +368,6 @@ function ScenariosSkeleton({ title }: { title: string }) {
     <div className="pt-2 lg:pt-0" aria-busy="true">
       <h1 className="text-2xl font-semibold text-ink">{title}</h1>
       <div className="mt-1 h-4 w-52 animate-pulse rounded bg-surface-2" />
-      <div className="mt-6 h-40 animate-pulse rounded-(--radius-card) bg-surface" />
       <div className="mt-6 h-11 animate-pulse rounded-(--radius-control) bg-surface" />
       <div className="mt-3 flex gap-2">
         {Array.from({ length: 4 }, (_, i) => (

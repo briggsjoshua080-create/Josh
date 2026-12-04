@@ -1,24 +1,13 @@
-import { useRef, type HTMLAttributes, type MouseEvent } from "react";
-
-/** Anything already interactive keeps its own tap — we only claim dead space. */
-const INTERACTIVE = "a,button,input,textarea,select,summary,label,[role='tab']";
+import type { HTMLAttributes } from "react";
 
 /**
- * A snap-scroll section: flicking the page lands it flush at the top of the
- * screen (see html[data-snap] in theme.css), and tapping anywhere inside that
- * isn't a control scrolls it fully into view — no half-visible boxes.
+ * A screen section. It used to snap the page and scroll itself into view on
+ * any tap in dead space; both moved the page under the user's finger, so it
+ * is a plain <section> now. The class only sets scroll-margin (theme.css).
  */
 export function SnapSection({ children, className = "", ...rest }: HTMLAttributes<HTMLElement>) {
-  const ref = useRef<HTMLElement>(null);
-
-  function onClick(e: MouseEvent<HTMLElement>) {
-    if ((e.target as HTMLElement).closest(INTERACTIVE)) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ref.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  }
-
   return (
-    <section ref={ref} className={`snap-section ${className}`} onClick={onClick} {...rest}>
+    <section className={`snap-section ${className}`} {...rest}>
       {children}
     </section>
   );

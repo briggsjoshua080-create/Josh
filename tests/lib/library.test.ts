@@ -78,7 +78,7 @@ describe("library data", () => {
 
 describe("tagLabel", () => {
   it("title-cases slugs and keeps special cases readable", () => {
-    expect(tagLabel("public_speaking")).toBe("Public Speaking");
+    expect(tagLabel("public_speaking")).toBe("Public speaking");
     expect(tagLabel("q_and_a")).toBe("Q&A");
   });
 
@@ -88,7 +88,7 @@ describe("tagLabel", () => {
   });
 
   it("falls back to title-casing an unknown slug rather than showing a raw one", () => {
-    expect(tagLabel("some_new_tag", "de")).toBe("Some New Tag");
+    expect(tagLabel("some_new_tag", "de")).toBe("Some new tag");
   });
 });
 

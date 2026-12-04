@@ -601,7 +601,7 @@ export function Feedback() {
         </div>
       </details>
 
-      <div className="snap-end mt-10 flex flex-col gap-3 pb-6">
+      <div className="mt-10 flex flex-col gap-3 pb-6">
         <Link to="/progress" className={`w-full ${buttonClass("patina")}`}>
           {t("viewStats")}
           <Icon name="arrowRight" size={16} />

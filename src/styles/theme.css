@@ -515,45 +515,24 @@ p {
   }
 }
 
-/* ——— Premium snap scrolling ———
-   The four main screens flag the root scroller with data-snap; every content
-   box carries .snap-section so a flick lands it flush at the top of the
-   screen — no half-visible boxes. Desktop pointers get the gentler proximity
-   flavour; reduced motion falls back to plain scrolling entirely. */
-/* Height of the sticky mobile header (logo row + streak/XP row). Snapped
-   sections clear it instead of sliding underneath. */
+/* Sections used to snap the page under the user's thumb (scroll-snap
+   mandatory). That fought every slow scroll, so the page now scrolls freely.
+   .snap-section only keeps anchored scrolls (scrollIntoView) clear of the
+   sticky mobile header. */
 :root {
   --header-h: 96px;
 }
-
-html[data-snap] {
-  scroll-snap-type: y mandatory;
-  scroll-padding-top: calc(env(safe-area-inset-top) + var(--header-h) + 10px);
-}
-
-html[data-snap="soft"] {
-  scroll-snap-type: y proximity;
-}
-
 @media (min-width: 1024px) {
-  html[data-snap] {
-    scroll-snap-type: y proximity;
-  }
-  /* Desktop uses the side rail — there is no sticky top header to clear. */
   :root {
     --header-h: 0px;
   }
 }
 
 .snap-section {
-  scroll-snap-align: start;
-  scroll-margin-top: calc(env(safe-area-inset-top) + 10px);
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--header-h) + 10px);
 }
 
 /* The page must stay reachable past the last box */
-.snap-end {
-  scroll-snap-align: end;
-}
 
 /* Vertical card deck: one card per swipe, scrollbar hidden */
 .deck-scroller {
@@ -580,9 +559,13 @@ html[data-snap="soft"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
 
-  /* Snap becomes plain scrolling — position is never animated for you */
-  html[data-snap] {
-    scroll-snap-type: none;
+/* Sideways-scrolling chip rows: fade the right edge so a clipped chip reads
+   as "there is more this way" instead of a layout bug. Wrapping rows on
+   desktop show everything and need no fade. */
+@media (max-width: 1023.98px) {
+  .scroll-fade-x {
+    mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
   }
 }

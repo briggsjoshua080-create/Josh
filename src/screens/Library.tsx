@@ -90,7 +90,7 @@ export function Library() {
       {list.length === 0 ? (
         <p className="mt-10 text-center text-sm text-muted">{t("noResults")}</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3" data-testid="library-list">
+        <ul className="mt-6 flex flex-col gap-2" data-testid="library-list">
           {list.map((card) => (
             <TechniqueCard
               key={card.id}
@@ -124,7 +124,7 @@ function FilterRow({
   return (
     <div className="mt-3">
       <span className="label-caps">{label}</span>
-      <div className="mt-1.5 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
+      <div className="scroll-fade-x mt-1.5 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
         {tags.map((tag) => (
           <FilterPill key={tag} active={active === tag} onClick={() => onPick(tag)}>
             {tagLabel(tag, lang)}
@@ -182,7 +182,7 @@ function TechniqueCard({
         <button
           onClick={onToggle}
           aria-expanded={open}
-          aria-controls={regionId}
+          aria-controls={open ? regionId : undefined}
           className="flex w-full items-start justify-between gap-3 p-5 text-left text-base font-medium text-ink transition-colors hover:bg-surface-2/40"
         >
           {card.title[lang]}
@@ -194,41 +194,30 @@ function TechniqueCard({
         </button>
       </h3>
 
-      <div id={regionId} className="px-5 pb-5">
-        {open ? (
-          <>
-            <p className="text-sm leading-relaxed text-ink/85">{card.technique[lang]}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {card.context_tags.map((tag) => (
-                <TagChip key={tag} tag={tag} lang={lang} />
-              ))}
-              {card.effect_tags.map((tag) => (
-                <TagChip key={tag} tag={tag} effect lang={lang} />
-              ))}
-            </div>
-            {card.caveat && (
-              <p className="mt-3 text-xs leading-relaxed text-warn">
-                {caveatLabel}: {card.caveat[lang]}
-              </p>
-            )}
-            <p className="mt-3 text-xs leading-relaxed text-faint">
-              {sourceLabel}: {card.source}
+      {/* Closed, a card is just its title. It used to show the first line
+          and every tag even when closed, which made 29 cards a nine-screen
+          wall — and the tags only repeated the filters above. */}
+      {open && (
+        <div id={regionId} className="px-5 pb-5">
+          <p className="max-w-prose text-sm leading-relaxed text-ink/85">{card.technique[lang]}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {card.context_tags.map((tag) => (
+              <TagChip key={tag} tag={tag} lang={lang} />
+            ))}
+            {card.effect_tags.map((tag) => (
+              <TagChip key={tag} tag={tag} effect lang={lang} />
+            ))}
+          </div>
+          {card.caveat && (
+            <p className="mt-3 text-xs leading-relaxed text-warn">
+              {caveatLabel}: {card.caveat[lang]}
             </p>
-          </>
-        ) : (
-          <>
-            <p className="truncate text-sm text-muted">{card.technique[lang]}</p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {card.context_tags.map((tag) => (
-                <TagChip key={tag} tag={tag} lang={lang} />
-              ))}
-              {card.effect_tags.map((tag) => (
-                <TagChip key={tag} tag={tag} effect lang={lang} />
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+          )}
+          <p className="mt-3 text-xs leading-relaxed text-faint">
+            {sourceLabel}: {card.source}
+          </p>
+        </div>
+      )}
     </li>
   );
 }
