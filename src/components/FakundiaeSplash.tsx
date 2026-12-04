@@ -75,8 +75,8 @@ const styles: Record<"wrap" | "markGlow" | "mark", CSSProperties> = {
     zIndex: 9999,
   },
   markGlow: {
-    /* Centred, no y-offset: functional light, not depth (DESIGN.md § Shape). */
-    filter: "drop-shadow(0 0 30px color-mix(in srgb, var(--fakundiae-gold) 24%, transparent))",
+    /* No glow filter: a drop-shadow is clipped to the element's box and read
+       as a rectangle standing off the ground. Only the strokes show. */
     lineHeight: 0,
   },
   mark: {
