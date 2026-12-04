@@ -184,7 +184,7 @@ export function Scenarios() {
             data-testid="recommended-next"
           >
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-medium text-muted">{t("recommendedNext")}</h2>
+              <h2 className="label-caps">{t("recommendedNext")}</h2>
               <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-ink">
                 {t("recommendedBadge")}
               </span>

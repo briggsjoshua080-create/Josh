@@ -122,7 +122,7 @@ export function Today() {
 
       {/* Word of the day — definition hidden until tapped */}
       <SnapSection className="mt-10">
-        <h2 className="text-sm font-medium text-accent">
+        <h2 className="label-caps">
           {t("wordOfDay")}
         </h2>
         <WordOfDay key={`${state.wordIndex}:${lang}`} word={word} />
@@ -130,7 +130,7 @@ export function Today() {
 
       {/* Daily communication tips — three rotate with the calendar */}
       <SnapSection className="mt-10 pb-4">
-        <h2 className="text-sm font-medium text-accent">
+        <h2 className="label-caps">
           {t("dailyTipsTitle")}
         </h2>
         <div className="mt-3" data-testid="daily-tips">

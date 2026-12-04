@@ -399,6 +399,10 @@ export const strings = {
   // Progress / progression
   statsLabel: { en: "Stats", de: "Statistik" },
   xpTotal: { en: "{n} XP total", de: "{n} XP gesamt" },
+  levelLabel: { en: "Level {n}", de: "Stufe {n}" },
+  dateToday: { en: "Today", de: "Heute" },
+  radarTapHint: { en: "Tap a skill on the chart for the coach's note", de: "Tippe auf eine Fähigkeit im Diagramm für die Notiz des Coaches" },
+  dateYesterday: { en: "Yesterday", de: "Gestern" },
   xpToNext: { en: "{n} XP to {rank}", de: "{n} XP bis {rank}" },
   maxRank: { en: "Max rank", de: "Höchster Rang" },
   levelWord: { en: "Level {n}", de: "Level {n}" },
@@ -412,7 +416,6 @@ export const strings = {
   sessionsCount: { en: "Sessions", de: "Sessions" },
   avgScore: { en: "Avg. score", de: "Ø-Score" },
   bestScore: { en: "Best", de: "Bestwert" },
-  statStreak: { en: "Day streak", de: "Tage-Serie" },
   trendTitle: { en: "Score trend", de: "Score-Verlauf" },
   historyTitle: { en: "History", de: "Verlauf" },
   focusTitle: { en: "Focus point", de: "Fokus-Punkt" },

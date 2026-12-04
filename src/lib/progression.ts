@@ -14,8 +14,11 @@ export interface Rank {
 }
 
 export const RANKS: readonly Rank[] = [
-  { level: 1, name: { en: "Finding Your Voice", de: "Stimme finden" }, xp: 0 },
-  { level: 2, name: { en: "Beginner", de: "Anfänger" }, xp: 500 },
+  // Every name must read as a step up from the one before. Level 2 used to be
+  // "Beginner", so the first goal shown was "310 XP to Beginner" — as if the
+  // user were currently below a beginner.
+  { level: 1, name: { en: "First words", de: "Erste Worte" }, xp: 0 },
+  { level: 2, name: { en: "Finding your voice", de: "Stimme finden" }, xp: 500 },
   { level: 3, name: { en: "Developing", de: "Im Aufbau" }, xp: 1_250 },
   { level: 4, name: { en: "Competent", de: "Solide" }, xp: 2_375 },
   { level: 5, name: { en: "Proficient", de: "Sicher" }, xp: 4_065 },

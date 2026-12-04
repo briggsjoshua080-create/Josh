@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type MouseEvent } from "react";
+import type { Plugin } from "chart.js";
 import { Radar } from "react-chartjs-2";
 import type { Chart as ChartJS, ChartOptions } from "chart.js";
 import { useReducedMotion } from "motion/react";
@@ -102,12 +103,43 @@ export function MetricRadar({
   }, [primary]);
   const [selected, setSelected] = useState<MetricKey>(lowest);
 
+  /*
+   * Where Chart.js drew each axis label, in canvas pixels. The labels are the
+   * controls: an invisible button sits on each one. There used to be a second
+   * row of eight pill buttons under the chart repeating the same names — the
+   * profile showed every metric three times (label, pill, detail card).
+   */
+  const [labelBoxes, setLabelBoxes] = useState<{ x: number; y: number; w: number; h: number }[]>([]);
+  const labelPlugin = useMemo<Plugin<"radar">>(
+    () => ({
+      id: "labelHitboxes",
+      afterDraw(chart) {
+        const scale = chart.scales.r as unknown as {
+          getPointLabelPosition?: (i: number) => { left: number; top: number; right: number; bottom: number };
+        };
+        if (!scale.getPointLabelPosition) return;
+        const next = METRIC_KEYS.map((_, i) => {
+          const b = scale.getPointLabelPosition!(i);
+          return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, w: b.right - b.left, h: b.bottom - b.top };
+        });
+        setLabelBoxes((prev) =>
+          prev.length === next.length &&
+          prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5)
+            ? prev
+            : next,
+        );
+      },
+    }),
+    [],
+  );
+
   const colors = useMemo(
     () => ({
       gold: resolveToken("--fakundiae-gold"),
       bronze: resolveToken("--fakundiae-bronze"),
       obsidian: resolveToken("--fakundiae-obsidian"),
       wineShadow: resolveToken("--fakundiae-wine-shadow"),
+      vellum: resolveToken("--fakundiae-vellum"),
     }),
     [],
   );
@@ -198,8 +230,10 @@ export function MetricRadar({
         angleLines: { color: colors.wineShadow },
         pointLabels: {
           padding: 10,
-          color: colors.gold,
-          font: { size: 10 },
+          // The selected axis reads brighter and bolder: it is the one the
+          // detail card below is about.
+          color: (ctx) => (METRIC_KEYS[ctx.index] === selected ? colors.vellum : colors.gold),
+          font: (ctx) => ({ size: 11, weight: METRIC_KEYS[ctx.index] === selected ? "bold" : "normal" }),
           callback: (_label, index) => [shortNames[index], String(primary[METRIC_KEYS[index]] ?? "–")],
         },
       },
@@ -236,57 +270,47 @@ export function MetricRadar({
         <div className="relative aspect-square w-full">
           {/* The canvas carries role="img" from react-chartjs-2 and is opaque to
               screen readers, so it needs a name that states the actual scores.
-              The pills below are the keyboard-operable path to the same data. */}
+              The label buttons below are the keyboard-operable path to the same data. */}
           <Radar
             ref={chartRef}
             data={{ labels: shortNames, datasets }}
             options={options}
+            plugins={[labelPlugin]}
             onClick={handleClick}
             aria-label={`${primaryLabel}: ${METRIC_KEYS.map((key) => {
               const v = primary[key];
               return `${t(METRIC_META[key].nameKey)} ${v === null ? t("radarUnscored") : v}`;
             }).join(", ")}`}
           />
+          {/* Tap targets over the axis labels: the keyboard and screen-reader
+              path to each metric, and at least 44px for a thumb. */}
+          {labelBoxes.map((box, i) => {
+            const key = METRIC_KEYS[i];
+            const v = primary[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setSelected(key)}
+                aria-pressed={selected === key}
+                aria-label={`${t(METRIC_META[key].nameKey)} ${v === null ? t("radarUnscored") : v}`}
+                className="absolute rounded-(--radius-control) bg-transparent"
+                style={{
+                  left: box.x,
+                  top: box.y,
+                  width: Math.max(44, box.w + 12),
+                  height: Math.max(44, box.h + 8),
+                  transform: "translate(-50%, -50%)",
+                }}
+              />
+            );
+          })}
         </div>
       </div>
 
-      {/* Metric pills — wrap, never overflow horizontally */}
-      <div className="flex flex-wrap justify-center gap-2">
-        {METRIC_KEYS.map((key) => {
-          const score = primary[key];
-          const color = score !== null ? scoreColorVar(score) : "var(--text-muted)";
-          const active = selected === key;
-          return (
-            <button
-              key={key}
-              onClick={() => setSelected(key)}
-              aria-pressed={active}
-              className={`box-border min-h-11 rounded-(--radius-pill) border px-3 py-1.5 text-sm transition-colors duration-150 ${
-                active ? "bg-wine" : "bg-transparent"
-              }`}
-              style={{
-                color,
-                borderColor: active ? color : "var(--fakundiae-wine)",
-                whiteSpace: "normal",
-                overflowWrap: "break-word",
-              }}
-            >
-              {t(METRIC_META[key].shortKey)}
-            </button>
-          );
-        })}
-      </div>
+      <p className="-mt-2 mb-2 text-center text-xs text-muted">{t("radarTapHint")}</p>
 
-      {/* Detail card, and its own snap point.
-          The radar section (label + legend + chart + pills + this card) runs
-          ~677px. On a notched phone the safe-area insets take the usable height
-          below that — 585px on a 390×740 test viewport — so the section is
-          taller than the screen. Snapping only ever rests at a section's *top*,
-          which put this card 24px above the fold with no way to stop on it: you
-          had to hold a finger down to read it. Its own snap point is what makes
-          the scroll below the chart land here flush instead.
-          (A `proximity` root scroller was tried first and measured as a no-op —
-          Chrome's proximity threshold snaps just as hard at these distances.) */}
+      {/* Detail card for the selected axis */}
       <div
         className="snap-section mt-3 box-border rounded-(--radius-control) border border-wine bg-deep-wine p-4"
         style={{ minHeight: 96 }}

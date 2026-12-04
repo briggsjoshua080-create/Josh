@@ -470,9 +470,12 @@ export function Feedback() {
                 {fixes.map((item, i) => (
                   <li key={item.issue} className="flex items-start gap-3">
                     <span className="tnum shrink-0 text-base font-semibold text-accent-dim">{i + 1}.</span>
-                    <span className="text-sm leading-relaxed">
-                      <span className="text-ink">{item.issue}</span>{" "}
-                      <span className="text-muted">{item.action}</span>
+                    {/* The problem, then the fix on its own line. Run together
+                        they read as one broken sentence: "Fillers at the
+                        start Take a breath…" */}
+                    <span className="min-w-0 text-sm leading-relaxed">
+                      <span className="block font-medium text-ink">{item.issue}</span>
+                      <span className="mt-0.5 block text-muted">{item.action}</span>
                     </span>
                   </li>
                 ))}

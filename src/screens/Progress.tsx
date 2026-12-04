@@ -2,12 +2,13 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { useI18n } from "@/lib/i18n";
-import { allSessions, currentStreak, recomputeProgress } from "@/lib/db";
+import { allSessions, recomputeProgress } from "@/lib/db";
 import type { Session } from "@/lib/types";
 import { averageEight, levelForXp, type ProgressState } from "@/lib/progression";
 import { scoreColorVar } from "@/lib/scoreColor";
 import { buttonClass } from "@/components/Button";
 import { Icon } from "@/components/Icon";
+import { friendlyDate, historyTitle } from "@/lib/historyLabel";
 import { LoadError } from "@/components/LoadError";
 import { TrendChart } from "@/components/TrendChart";
 import { MetricRadar } from "@/components/progress/MetricRadar";
@@ -15,7 +16,6 @@ import { MetricRadar } from "@/components/progress/MetricRadar";
 export function Progress() {
   const { t, lang } = useI18n();
   const [sessions, setSessions] = useState<Session[] | null>(null);
-  const [streak, setStreak] = useState(0);
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -24,15 +24,13 @@ export function Progress() {
     let alive = true;
     (async () => {
       try {
-        const [loaded, streakDays, state] = await Promise.all([
+        const [loaded, state] = await Promise.all([
           allSessions(),
-          currentStreak(),
           // Recompute on entry: cheap, and self-heals after retries or old data.
           recomputeProgress(),
         ]);
         if (!alive) return;
         setSessions(loaded);
-        setStreak(streakDays);
         setProgress(state);
       } catch (err) {
         console.error("Progress: failed to load", err);
@@ -89,18 +87,11 @@ export function Progress() {
     <div className="pt-2 lg:pt-0">
       {/* ——— Level hero ——— */}
       <section className="snap-section">
-      <div className="mt-2 flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-baseline gap-3">
-            <span className="lectern tnum text-[3.5rem] leading-none font-semibold text-ink">{level.level}</span>
-            <span className="lectern text-2xl text-ink/90">{level.rank.name[lang]}</span>
-          </div>
-          <p className="tnum mt-2 text-sm text-muted">{t("xpTotal", { n: progress.cumulativeXp })}</p>
-        </div>
-        <div className="flex items-center gap-1.5 pt-2 text-accent" aria-label={t("statStreak")}>
-          <Icon name="flame" size={20} />
-          <span className="tnum text-lg font-semibold">{streak}</span>
-        </div>
+      {/* The streak and total XP live in the header on every screen; this
+          block used to repeat both (streak three times on one screen). */}
+      <div className="mt-2">
+        <p className="text-sm text-muted">{t("levelLabel", { n: level.level })}</p>
+        <h1 className="lectern mt-1 text-3xl text-ink">{level.rank.name[lang]}</h1>
       </div>
 
       <div className="mt-4">
@@ -114,11 +105,10 @@ export function Progress() {
       </section>
 
       {/* ——— Headline aggregates across all sessions ——— */}
-      <section className="snap-section mt-8 grid grid-cols-4 gap-2" data-testid="progress-stats">
+      <section className="snap-section mt-8 grid grid-cols-3 gap-4" data-testid="progress-stats">
         <StatTile label={t("sessionsCount")} value={sessions.length} />
         <StatTile label={t("avgScore")} value={avgScore} />
         <StatTile label={t("bestScore")} value={bestScore} />
-        <StatTile label={t("statStreak")} value={streak} />
       </section>
 
       {/* ——— Speaking profile radar (replaces the eight-bar list + Focus Point) ——— */}
@@ -140,7 +130,7 @@ export function Progress() {
       {/* Trend */}
       {sessions.length >= 2 && (
         <section className="snap-section mt-10 border-t hairline pt-6">
-          <h2 className="text-sm font-medium text-muted">{t("trendTitle")}</h2>
+          <h2 className="label-caps">{t("trendTitle")}</h2>
           <div className="mt-3">
             <TrendChart
               points={sessions.map((s) => ({
@@ -156,7 +146,7 @@ export function Progress() {
 
       {/* History */}
       <section className="snap-section mt-8">
-        <h2 className="text-sm font-medium text-muted">{t("historyTitle")}</h2>
+        <h2 className="label-caps">{t("historyTitle")}</h2>
         <ul className="mt-3 flex flex-col">
           {[...sessions].reverse().map((s) => (
             <li key={s.id} className="border-b hairline">
@@ -168,10 +158,10 @@ export function Progress() {
                   {s.progress?.overallScore ?? s.scores.overall}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base text-ink">{s.promptTitle}</span>
+                  <span className="block truncate text-base text-ink">{historyTitle(s.promptTitle)}</span>
                   <span className="text-xs text-muted">
                     {s.kind === "daily" ? `${t("dayLabel", { n: s.day ?? 0 })} · ` : ""}
-                    {s.dateISO}
+                    {friendlyDate(s.dateISO, lang, { today: t("dateToday"), yesterday: t("dateYesterday") })}
                     {s.progress && s.progress.xpPending === false && (
                       <span className="tnum text-faint"> · +{s.progress.xpEarned} XP</span>
                     )}
@@ -194,8 +184,8 @@ export function Progress() {
 
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
-    <div className="box px-2 py-3 text-center">
-      <p className="lectern tnum text-xl font-semibold text-ink">{value}</p>
+    <div>
+      <p className="lectern tnum text-2xl font-semibold text-ink">{value}</p>
       <p className="mt-0.5 text-xs text-muted">{label}</p>
     </div>
   );

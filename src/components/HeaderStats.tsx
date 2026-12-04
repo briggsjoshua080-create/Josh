@@ -70,12 +70,12 @@ export function HeaderStats() {
       <span
         className="flex items-center gap-1.5 rounded-full border border-gold/45 bg-card/70 px-2.5 py-0.5"
         role="status"
-        aria-label={streakLabel}
         data-testid="streak-pin"
       >
         <Icon name="flame" size={13} className="text-gold" />
+        {/* Spelled out: a bare flame and "0" meant nothing to a new user. */}
         <span className={`tnum text-xs font-semibold text-gold ${streak !== null && streak >= 3 ? "shimmer-text" : ""}`}>
-          {streak ?? "—"}
+          {streak === null ? "—" : streakLabel}
         </span>
       </span>
       <span
