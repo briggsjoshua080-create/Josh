@@ -196,7 +196,7 @@ function DailyTips() {
                 aria-label={t("tipCheckLabel", { title: tip.title[lang] })}
                 onClick={() => toggle(i)}
                 data-testid={`tip-check-${i}`}
-                className="group -my-2 -ml-2.5 flex h-11 w-11 shrink-0 items-center justify-center"
+                className="group -mt-3 -mb-2 -ml-2.5 flex h-11 w-11 shrink-0 items-center justify-center"
               >
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-(--radius-control) border transition-colors ${
