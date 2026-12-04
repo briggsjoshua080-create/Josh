@@ -225,10 +225,14 @@ export function Scenarios() {
         <button
           type="button"
           onClick={surprise}
-          className="box-control flex h-11 shrink-0 items-center gap-2 px-4 text-sm font-medium text-ink transition-colors hover:bg-card/70"
+          aria-label={t("surpriseMe")}
+          title={t("surpriseMe")}
+          className="box-control flex h-11 w-11 shrink-0 items-center justify-center gap-2 text-sm font-medium text-ink transition-colors hover:bg-card/70 sm:w-auto sm:px-4"
         >
           <Icon name="dice" size={18} className="text-gold/70" />
-          {t("surpriseMe")}
+          {/* On a phone the dice alone: the label squeezed the search box
+              until its German placeholder was cut off mid-word. */}
+          <span className="hidden sm:inline">{t("surpriseMe")}</span>
         </button>
       </div>
       <div className="scroll-fade-x mt-3 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">

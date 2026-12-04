@@ -28,7 +28,7 @@ export const strings = {
   streakDays: { en: "{n}-day streak", de: "{n} Tage in Serie" },
   streakOneDay: { en: "1-day streak", de: "1 Tag in Serie" },
   streakNone: { en: "Start your streak today", de: "Starte heute deine Serie" },
-  todayChallenge: { en: "Today's challenge", de: "Heutige Challenge" },
+  todayChallenge: { en: "Today's challenge", de: "Heutige Aufgabe" },
   wordOfDay: { en: "Word of the day", de: "Wort des Tages" },
   wordOfDayHint: {
     en: "Work it into today's recording.",
@@ -39,11 +39,11 @@ export const strings = {
   doneToday: { en: "Day {n} complete", de: "Tag {n} geschafft" },
   doneTodaySub: {
     en: "The next challenge unlocks tomorrow. Keep sharp with a scenario.",
-    de: "Die nächste Challenge wartet morgen. Bleib scharf – in den Szenarien.",
+    de: "Die nächste Aufgabe wartet morgen. Bleib scharf – in den Szenarien.",
   },
   reviewFeedback: { en: "Review today's feedback", de: "Heutiges Feedback ansehen" },
   practiceScenario: { en: "Practice a scenario", de: "Ein Szenario üben" },
-  newChallenge: { en: "New challenge", de: "Neue Challenge" },
+  newChallenge: { en: "New challenge", de: "Neue Aufgabe" },
   difficulty: { en: "Difficulty", de: "Schwierigkeit" },
   targetLength: { en: "Aim for {a}–{b}", de: "Ziel: {a}–{b}" },
   rerollFailed: {
@@ -65,7 +65,7 @@ export const strings = {
   tipsCaveatLabel: { en: "Caveat", de: "Einordnung" },
 
   // Scenarios
-  libraryTitle: { en: "Scenario library", de: "Szenario-Bibliothek" },
+  libraryTitle: { en: "Scenarios", de: "Szenarien" },
   librarySub: {
     en: "{n} scenarios to practice.",
     de: "{n} Szenarien zum Üben.",
@@ -245,20 +245,20 @@ export const strings = {
 
   // Speaking profile radar (Progress)
   radarTitle: { en: "Speaking profile", de: "Sprechprofil" },
-  radarTitleFeedback: { en: "This session's profile", de: "Profil dieser Session" },
-  radarLegendCurrent: { en: "This session", de: "Diese Session" },
+  radarTitleFeedback: { en: "This session's profile", de: "Profil dieser Übung" },
+  radarLegendCurrent: { en: "This session", de: "Diese Übung" },
   radarLegendPrev: { en: "Previous", de: "Davor" },
   radarLegendAverage: { en: "Your average", de: "Dein Durchschnitt" },
-  radarLegendLast: { en: "Last session", de: "Letzte Session" },
+  radarLegendLast: { en: "Last session", de: "Letzte Übung" },
   radarEmpty: {
     en: "Record your first session to see your speaking profile",
-    de: "Nimm deine erste Session auf, um dein Sprechprofil zu sehen",
+    de: "Nimm deine erste Übung auf, um dein Sprechprofil zu sehen",
   },
   metricNoNote: {
     en: "No feedback recorded for this metric.",
     de: "Für diese Metrik ist kein Feedback gespeichert.",
   },
-  metricDeltaVs: { en: "vs last session", de: "ggü. letzter Session" },
+  metricDeltaVs: { en: "vs last session", de: "ggü. letzter Übung" },
   metricDeltaVsAvg: { en: "vs your average", de: "ggü. deinem Durchschnitt" },
   trendAvgLabel: { en: "avg", de: "Ø" },
 
@@ -316,7 +316,7 @@ export const strings = {
   },
   sessionMissing: {
     en: "Session not found — it may have been removed from this device.",
-    de: "Session nicht gefunden — sie wurde vielleicht von diesem Gerät entfernt.",
+    de: "Übung nicht gefunden — sie wurde vielleicht von diesem Gerät entfernt.",
   },
 
   // Recording screen
@@ -411,17 +411,17 @@ export const strings = {
   progressTitle: { en: "Your journey", de: "Deine Reise" },
   progressSub: {
     en: "Every session, scored and remembered — on this device only.",
-    de: "Jede Session, bewertet und gespeichert — nur auf diesem Gerät.",
+    de: "Jede Übung, bewertet und gespeichert — nur auf diesem Gerät.",
   },
-  sessionsCount: { en: "Sessions", de: "Sessions" },
-  avgScore: { en: "Avg. score", de: "Ø-Score" },
+  sessionsCount: { en: "Sessions", de: "Übungen" },
+  avgScore: { en: "Avg. score", de: "Ø-Punkte" },
   bestScore: { en: "Best", de: "Bestwert" },
-  trendTitle: { en: "Score trend", de: "Score-Verlauf" },
+  trendTitle: { en: "Score trend", de: "Punkteverlauf" },
   historyTitle: { en: "History", de: "Verlauf" },
   focusTitle: { en: "Focus point", de: "Fokus-Punkt" },
   focusBody: {
     en: "Your lowest metric over the last {n} sessions — train this first.",
-    de: "Deine schwächste Metrik der letzten {n} Sessions — trainiere zuerst das.",
+    de: "Deine schwächste Metrik der letzten {n} Übungen — trainiere zuerst das.",
   },
   focusClarity: {
     en: "Before you speak, name your point in one sentence — then say that sentence first.",
@@ -457,9 +457,9 @@ export const strings = {
   },
   emptyProgress: {
     en: "No sessions yet. Your first recording starts the record.",
-    de: "Noch keine Sessions. Deine erste Aufnahme eröffnet die Chronik.",
+    de: "Noch keine Übungen. Deine erste Aufnahme eröffnet die Chronik.",
   },
-  emptyProgressCta: { en: "Record your first session", de: "Nimm deine erste Session auf" },
+  emptyProgressCta: { en: "Record your first session", de: "Nimm deine erste Übung auf" },
 
   // Settings
   settingsTitle: { en: "Settings", de: "Einstellungen" },
@@ -470,7 +470,7 @@ export const strings = {
   settingsPrivacyTitle: { en: "Privacy", de: "Datenschutz" },
   settingsPrivacyBody: {
     en: "Your sessions, scores and transcripts are stored only on this device. To write your coaching report, the text of a transcript is sent to Anthropic (the maker of Claude) and is not kept by Fakundiae. Your browser's speech recognition may also send your audio to its own provider (Chrome uses Google) to turn it into text.",
-    de: "Deine Sessions, Scores und Transkripte werden nur auf diesem Gerät gespeichert. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
+    de: "Deine Übungen, Bewertungen und Transkripte werden nur auf diesem Gerät gespeichert. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
   },
   settingsLanguage: { en: "Language", de: "Sprache" },
   settingsDataTitle: { en: "Data", de: "Daten" },
@@ -487,7 +487,7 @@ export const strings = {
   },
   resetItemXp: { en: "Your XP and level", de: "Deine XP und dein Level" },
   resetItemStreak: { en: "Your streaks", de: "Deine Serien" },
-  resetItemHistory: { en: "Your practice history and scores", de: "Dein Übungsverlauf und deine Scores" },
+  resetItemHistory: { en: "Your practice history and scores", de: "Dein Übungsverlauf und deine Bewertungen" },
   resetItemRecordings: {
     en: "Saved recordings and transcripts",
     de: "Gespeicherte Aufnahmen und Transkripte",
@@ -505,8 +505,8 @@ export const strings = {
   },
   storageTitle: { en: "Storage", de: "Speicher" },
   installNudgeTitle: {
-    en: "Add Fakundiae to your Home Screen to keep your history safe",
-    de: "Leg Fakundiae auf deinen Home-Bildschirm, damit dein Verlauf sicher bleibt",
+    en: "Install the app to keep your history safe",
+    de: "Installier die App, damit dein Verlauf sicher bleibt",
   },
   installNudgeBody: {
     en: "Your practice history lives only on this device. In a browser tab, the browser may delete it, for example after a week without a visit.",
@@ -521,6 +521,7 @@ export const strings = {
     de: "Nutze „App installieren“ im Menü deines Browsers und öffne die App von dort.",
   },
   installNudgeLater: { en: "Remind me later", de: "Später erinnern" },
+  installNudgeHow: { en: "How?", de: "Wie?" },
   storagePersisted: {
     en: "Your practice history is marked as persistent, so the browser won't evict it to reclaim space.",
     de: "Dein Übungsverlauf ist als dauerhaft markiert — der Browser löscht ihn nicht, um Platz zu schaffen.",
@@ -544,12 +545,12 @@ export const strings = {
   scoreRingLabel: { en: "{n} out of 100, grade {g}", de: "{n} von 100, Note {g}" },
   trendChartLabel: {
     en: "Score trend across {n} sessions, from {lo} to {hi}, averaging {avg}.",
-    de: "Score-Verlauf über {n} Sessions, von {lo} bis {hi}, im Schnitt {avg}.",
+    de: "Punkteverlauf über {n} Übungen, von {lo} bis {hi}, im Schnitt {avg}.",
   },
   coachBusyTitle: { en: "Too many requests", de: "Zu viele Anfragen" },
   coachBusyBody: {
     en: "The coach is rate-limited right now. Your recording and score are saved — wait a few minutes, then fetch the full feedback.",
-    de: "Der Coach ist gerade ausgebremst. Deine Aufnahme und dein Score sind gespeichert — warte ein paar Minuten und hol dann das vollständige Feedback.",
+    de: "Der Coach ist gerade ausgebremst. Deine Aufnahme und deine Bewertung sind gespeichert — warte ein paar Minuten und hol dann das vollständige Feedback.",
   },
   saveFailedTitle: { en: "Couldn't save this recording", de: "Aufnahme konnte nicht gespeichert werden" },
   saveFailedBody: {

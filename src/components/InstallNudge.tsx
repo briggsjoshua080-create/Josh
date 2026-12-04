@@ -12,6 +12,7 @@ import { Icon } from "./Icon";
 export function InstallNudge() {
   const { t } = useI18n();
   const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -36,25 +37,40 @@ export function InstallNudge() {
 
   if (!show) return null;
 
+  // One line, not a six-line box above the day's challenge: the risk is real,
+  // but it should not be the first thing read every morning. "How" opens the
+  // explanation; the cross snoozes it like "Remind me later" did.
   return (
-    <div className="snap-section box mb-6 flex items-start gap-3 p-4" role="note" data-testid="install-nudge">
-      <Icon name="info" size={16} className="mt-0.5 shrink-0 text-accent" />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-ink">{t("installNudgeTitle")}</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">
-          {t("installNudgeBody")} {isAppleMobile() ? t("installNudgeHowIos") : t("installNudgeHowOther")}
-        </p>
+    <div className="snap-section mb-6 border-b hairline pb-3" role="note" data-testid="install-nudge">
+      <div className="flex items-center gap-2">
+        <Icon name="info" size={16} className="shrink-0 text-accent" />
+        <p className="min-w-0 flex-1 text-sm text-ink">{t("installNudgeTitle")}</p>
         <button
           type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="flex min-h-11 shrink-0 items-center px-2 text-sm text-accent underline underline-offset-4 hover:text-ink"
+        >
+          {t("installNudgeHow")}
+        </button>
+        <button
+          type="button"
+          aria-label={t("installNudgeLater")}
+          title={t("installNudgeLater")}
           onClick={() => {
             snoozeNudge();
             setShow(false);
           }}
-          className="mt-2 flex min-h-11 items-center text-xs text-muted underline underline-offset-4 hover:text-ink"
+          className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-muted hover:text-ink"
         >
-          {t("installNudgeLater")}
+          <Icon name="x" size={16} />
         </button>
       </div>
+      {open && (
+        <p className="mt-1 max-w-prose pl-6 text-sm leading-relaxed text-muted">
+          {t("installNudgeBody")} {isAppleMobile() ? t("installNudgeHowIos") : t("installNudgeHowOther")}
+        </p>
+      )}
     </div>
   );
 }

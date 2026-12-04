@@ -10,7 +10,7 @@ import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { LoadError } from "@/components/LoadError";
 import { SnapSection } from "@/components/SnapSection";
-import { FlipCard } from "@/components/kokonut/FlipCard";
+import { AnimatePresence, motion } from "motion/react";
 import { useToday } from "@/lib/useToday";
 import { InstallNudge } from "@/components/InstallNudge";
 import type { Scenario, Session, WordEntry } from "@/lib/types";
@@ -224,51 +224,63 @@ function ChallengeCard({
 }
 
 /**
- * The daily word card. Collapsed it shows only the word; tapping flips it in
- * place to reveal the pronunciation, definition and an example sentence.
+ * The daily word. Closed it is one line — the word, its pronunciation and a
+ * hint — and tapping opens the definition and an example underneath. It used
+ * to be a flip card, and because both faces share one grid cell the closed
+ * face was as tall as the open one: a big, mostly empty box holding one word.
  * Purely informational — using the word during a recording still earns its
  * own bonus (see wordOfDayUsed / WORD_OF_DAY_BONUS), tracked separately.
  */
 function WordOfDay({ word }: { word: WordEntry }) {
   const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
+  const regionId = "word-of-day-detail";
 
   return (
-    <div className="mt-3">
-      <FlipCard
-        flipped={open}
-        onFlip={() => setOpen(!open)}
-        testId="word-of-day-toggle"
-        front={
-          <span className="flex w-full items-center gap-3">
-            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
-              <span className="lectern text-2xl text-ink" style={{ overflowWrap: "break-word" }}>
-                {word.word}
-              </span>
-              {/* Dictionary-style IPA, always visible next to the word */}
-              <span className="text-sm text-champagne">{word.pronunciation}</span>
-            </span>
-            <span className="ml-auto shrink-0 text-xs font-medium text-patina-light">{t("wordRevealHint")}</span>
+    <div className="box box-raised mt-3">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={regionId}
+        data-testid="word-of-day-toggle"
+        className="flex w-full items-center gap-3 p-5 text-left"
+      >
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
+          <span className="lectern text-2xl text-ink" style={{ overflowWrap: "break-word" }}>
+            {word.word}
           </span>
-        }
-        back={
-          <span className="block">
-            <span className="flex items-baseline gap-2.5">
-              <span className="lectern text-xl text-ink" style={{ overflowWrap: "break-word" }}>
-                {word.word}
-              </span>
-              <span className="text-sm text-muted italic">{word.pos}</span>
-            </span>
-            <span className="mt-2 block text-base text-ink/90" style={{ overflowWrap: "break-word" }}>
-              {word.definition}
-            </span>
-            <span className="lectern mt-3 block text-base italic text-muted" style={{ overflowWrap: "break-word" }}>
-              {quoted(word.example, lang)}
-            </span>
-            <span className="mt-3 block text-sm text-accent-dim">{t("wordOfDayHint")}</span>
-          </span>
-        }
-      />
+          <span className="text-sm text-champagne">{word.pronunciation}</span>
+        </span>
+        <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-medium text-patina-light">
+          {!open && t("wordRevealHint")}
+          <Icon name="chevronDown" size={16} className={`transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={regionId}
+            key="detail"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="max-w-prose px-5 pb-5">
+              <p className="text-sm italic text-muted">{word.pos}</p>
+              <p className="mt-1 text-base text-ink/90" style={{ overflowWrap: "break-word" }}>
+                {word.definition}
+              </p>
+              <p className="lectern mt-3 text-base text-muted" style={{ overflowWrap: "break-word" }}>
+                {quoted(word.example, lang)}
+              </p>
+              <p className="mt-3 text-sm text-accent-dim">{t("wordOfDayHint")}</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

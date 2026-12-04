@@ -201,6 +201,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <div aria-hidden="true" />
             <Logo size={44} />
+            {/* While a take is live the header goes quiet: no settings, no
+                streak or XP — just the prompt and the speaker. */}
+            {recording ? (
+              <div aria-hidden="true" />
+            ) : (
             <NavLink
               to="/settings"
               aria-label={t("navSettings")}
@@ -212,10 +217,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Icon name="gear" size={20} />
             </NavLink>
+            )}
           </div>
-          <div className="mt-2">
-            <HeaderStats />
-          </div>
+          {!recording && (
+            <div className="mt-2">
+              <HeaderStats />
+            </div>
+          )}
         </header>
 
         {/* Navigation announcement. Outside <main> so replacing its contents

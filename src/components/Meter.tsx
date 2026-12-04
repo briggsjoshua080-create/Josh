@@ -11,17 +11,30 @@ interface MeterProps {
   ariaLabel: string;
 }
 
-/** Horizontal scale (Tentative → Commanding, Slow → Fast) with one amber marker. */
+/**
+ * Horizontal scale (Tentative → Commanding, Slow → Fast) with one amber mark.
+ * Read-only, so it must not look like a slider: a thin upright needle over a
+ * ruled track, not a round thumb you would try to drag.
+ */
 export function Meter({ value, band, leftLabel, rightLabel, ariaLabel }: MeterProps) {
   const reduced = useReducedMotion();
   const pos = Math.max(0, Math.min(1, value));
 
   return (
     <div role="img" aria-label={ariaLabel}>
-      <div className="relative h-1.5 rounded-full bg-surface-2">
+      <div className="relative h-1 bg-surface-2">
+        {/* Quarter rules: a scale you read, not a control you move */}
+        {[0.25, 0.5, 0.75].map((f) => (
+          <span
+            key={f}
+            aria-hidden="true"
+            className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-bronze"
+            style={{ left: `${f * 100}%` }}
+          />
+        ))}
         {band && (
           <div
-            className="absolute inset-y-0 rounded-full bg-ink/10"
+            className="absolute inset-y-0 bg-ink/15"
             style={{
               left: `${Math.max(0, band[0]) * 100}%`,
               width: `${(Math.min(1, band[1]) - Math.max(0, band[0])) * 100}%`,
@@ -29,7 +42,7 @@ export function Meter({ value, band, leftLabel, rightLabel, ariaLabel }: MeterPr
           />
         )}
         <motion.div
-          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
+          className="absolute top-1/2 h-4 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-accent"
           initial={reduced ? { left: `${pos * 100}%` } : { left: "0%" }}
           animate={{ left: `${pos * 100}%` }}
           transition={{ type: "spring", stiffness: 120, damping: 18 }}

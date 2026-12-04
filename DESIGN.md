@@ -95,7 +95,9 @@ durations from `--dur-fast/base/slow` (180/420/900ms). The sanctioned set pieces
 1. **Score reveal** — the overall score sits inside a ring that sweeps 0 → score on one
    spring; the arc's colour and the count-up's colour walk the score bands together, off
    the same spring, so they can never disagree mid-flight. One particle burst on the XP pill.
-2. **Card flip** — the word of the day turns over in 500ms (cross-fade under reduced motion).
+2. **Word of the day** — a one-line card that opens downward (300ms height + fade, instant under
+   reduced motion). It was a flip card; sharing one grid cell made the closed face as tall as the
+   open one, a large empty box around a single word.
 3. **Recording state** — the spotlight glow breathes with detected speech; the gauge arc
    steps zone colours over 600ms; the recording dot pulses 2s (state, not decoration).
 4. **Earned-state flourishes** — one champagne sheen across the XP pill per gain (never a
@@ -141,8 +143,7 @@ work on. Everything else lives behind one disclosure. The cut is made in the coa
 history reads the same way.
 
 Text containment is a standing rule, not polish: text boxes use `border-box` +
-`overflow-wrap`; dynamic-text containers use `min-height`, never `height`; the flip card
-stacks both faces on one grid cell so it is always as tall as its tallest face.
+`overflow-wrap`; dynamic-text containers use `min-height`, never `height`.
 
 ## Layout
 

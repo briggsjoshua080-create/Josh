@@ -16,7 +16,7 @@ export const DIFFICULTY_LABEL: Record<Scenario["difficulty"], StringKey> = {
 };
 
 export const CATEGORIES: Category[] = [
-  { id: "business", label: { en: "Business & Pitches", de: "Business & Pitches" }, icon: "briefcase" },
+  { id: "business", label: { en: "Business & Pitches", de: "Beruf & Pitch" }, icon: "briefcase" },
   { id: "interview", label: { en: "Job Interviews", de: "Vorstellungsgespräche" }, icon: "handshake" },
   { id: "storytelling", label: { en: "Storytelling", de: "Storytelling" }, icon: "book" },
   { id: "occasions", label: { en: "Toasts & Occasions", de: "Reden & Anlässe" }, icon: "glass" },
