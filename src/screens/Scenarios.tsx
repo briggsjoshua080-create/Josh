@@ -276,7 +276,7 @@ export function Scenarios() {
               );
             }}
             renderAction={(s) => (
-              <Button variant="gold" className="mt-4 w-full" onClick={() => start(s)}>
+              <Button variant="patina" className="mt-4 w-full" onClick={() => start(s)}>
                 <Icon name="mic" size={18} />
                 {t("startExercise")}
               </Button>

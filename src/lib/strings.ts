@@ -25,7 +25,6 @@ export const strings = {
 
   // Today screen
   dayLabel: { en: "Day {n}", de: "Tag {n}" },
-  dayOfPath: { en: "Day {n} of your speaking journey", de: "Tag {n} deiner Rede-Reise" },
   streakDays: { en: "{n}-day streak", de: "{n} Tage in Serie" },
   streakOneDay: { en: "1-day streak", de: "1 Tag in Serie" },
   streakNone: { en: "Start your streak today", de: "Starte heute deine Serie" },

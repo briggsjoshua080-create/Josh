@@ -10,7 +10,6 @@ import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { LoadError } from "@/components/LoadError";
 import { SnapSection } from "@/components/SnapSection";
-import { TodayHero } from "@/components/TodayHero";
 import { FlipCard } from "@/components/kokonut/FlipCard";
 import { useToday } from "@/lib/useToday";
 import { InstallNudge } from "@/components/InstallNudge";
@@ -85,25 +84,10 @@ export function Today() {
       {/* The streak now lives in the shared header (see HeaderStats), next to XP */}
       <InstallNudge />
 
-      {/* Hero collage + day heading */}
-      <SnapSection>
-        <TodayHero />
-        <h1 className="mt-4 text-2xl font-semibold text-ink">{t("dayLabel", { n: state.day })}</h1>
-        <p className="mt-1 text-sm text-muted">{t("dayOfPath", { n: state.day })}</p>
-      </SnapSection>
-
-      {/* Word of the day — definition hidden until tapped */}
-      <SnapSection className="mt-8">
-        <h2 className="flex items-center gap-2 text-sm font-medium text-accent">
-          <Icon name="sparkle" size={16} />
-          {t("wordOfDay")}
-        </h2>
-        <WordOfDay key={`${state.wordIndex}:${lang}`} word={word} />
-      </SnapSection>
-
       {/* Challenge */}
-      <SnapSection className="mt-10">
-        <h2 className="text-sm font-medium text-muted">{t("todayChallenge")}</h2>
+      <SnapSection>
+        <h1 className="text-2xl font-semibold text-ink">{t("dayLabel", { n: state.day })}</h1>
+        <p className="mt-1 text-sm text-muted">{t("todayChallenge")}</p>
         {state.doneToday ? (
           <div className="mt-3">
             <div className="box flex items-center gap-3 p-5">
@@ -136,14 +120,21 @@ export function Today() {
         )}
       </SnapSection>
 
+      {/* Word of the day — definition hidden until tapped */}
+      <SnapSection className="mt-10">
+        <h2 className="text-sm font-medium text-accent">
+          {t("wordOfDay")}
+        </h2>
+        <WordOfDay key={`${state.wordIndex}:${lang}`} word={word} />
+      </SnapSection>
+
       {/* Daily communication tips — three rotate with the calendar */}
       <SnapSection className="mt-10 pb-4">
-        <h2 className="flex items-center gap-2 text-sm font-medium text-accent">
-          <Icon name="sparkle" size={16} />
+        <h2 className="text-sm font-medium text-accent">
           {t("dailyTipsTitle")}
         </h2>
-        <div className="box mt-3 p-5" data-testid="daily-tips">
-          <ul className="flex flex-col gap-4">
+        <div className="mt-3" data-testid="daily-tips">
+          <ul className="flex max-w-prose flex-col gap-5">
             {tipsForToday().map((tip) => (
               <li key={tip.title.en}>
                 <p className="text-sm font-medium text-accent-dim">{tip.title[lang]}</p>

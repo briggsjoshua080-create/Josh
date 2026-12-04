@@ -25,7 +25,7 @@ export function FlipCard({
   const reduced = useReducedMotion();
 
   const faceBase =
-    "box-border w-full rounded-(--radius-card) border border-bronze p-5 text-left";
+    "box-border flex w-full flex-col justify-center rounded-(--radius-card) border border-bronze p-5 text-left";
 
   if (reduced) {
     return (

@@ -209,7 +209,7 @@ p {
   color: var(--text-primary);
 }
 
-/* Emphasis cards: Today hero, active challenge */
+/* Emphasis cards: active challenge */
 .box-raised {
   background: var(--bg-surface-raised);
   border-color: var(--border-emphasis);

@@ -26,7 +26,7 @@ lapis `#5C87A8`.
 |---|---|---|
 | `--bg-page` | obsidian | the page itself |
 | `--bg-surface` | deep-wine | cards, inputs, skeletons |
-| `--bg-surface-raised` | wine | emphasis cards (Today hero, active challenge) |
+| `--bg-surface-raised` | wine | emphasis cards (active challenge) |
 | `--bg-chip` | claret | streak / XP / language pills |
 | `--border-hairline` | wine | the 0.5px line every card wears |
 | `--border-emphasis` | bronze | the line on raised cards |
@@ -83,8 +83,8 @@ Pairing on a contrast axis: editorial serif for the spoken word, grotesque sans 
 - Borders are **0.5px** everywhere (`--default-border-width` makes the Tailwind `border`
   utility hairline by default).
 - Depth comes from the surface ramp (page → surface → raised), never from shadows.
-  Three sanctioned glows survive because they are functional light, not depth: focus rings,
-  the mic-level spotlight glow (input-driven), and the Today-hero emblem wash. Heuristic:
+  Two sanctioned glows survive because they are functional light, not depth: focus rings,
+  and the mic-level spotlight glow (input-driven). Heuristic:
   a shadow with a y-offset is banned; a centred `0 0 X` token-based glow can be justified.
 
 ## Motion

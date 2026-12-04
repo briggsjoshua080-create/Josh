@@ -440,7 +440,7 @@ function LangToggle({
       aria-label={label}
     >
       <Icon name="globe" size={16} />
-      <span className="font-medium uppercase">{compact ? (lang === "en" ? "DE" : "EN") : label}</span>
+      <span className="whitespace-nowrap font-medium">{compact ? (lang === "en" ? "DE" : "EN") : label}</span>
     </button>
   );
 }

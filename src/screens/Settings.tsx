@@ -81,20 +81,16 @@ export function Settings() {
       {persisted !== null && (
         <section className="mt-10">
           <h2 className="label-caps">{t("storageTitle")}</h2>
-          <div className="mt-3 box p-5">
-            <p className="text-sm leading-relaxed text-muted">
-              {persisted ? t("storagePersisted") : t("storageBestEffort")}
-            </p>
-          </div>
+          <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
+            {persisted ? t("storagePersisted") : t("storageBestEffort")}
+          </p>
         </section>
       )}
 
       {/* Privacy — what leaves the device, stated plainly. */}
       <section className="mt-10">
         <h2 className="label-caps">{t("settingsPrivacyTitle")}</h2>
-        <div className="mt-3 box p-5">
-          <p className="text-sm leading-relaxed text-muted">{t("settingsPrivacyBody")}</p>
-        </div>
+        <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">{t("settingsPrivacyBody")}</p>
       </section>
 
       {/* Data */}
