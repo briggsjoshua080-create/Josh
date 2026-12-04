@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, currentStreak } from "@/lib/db";
+import { db, currentStreak, tipCheckXp } from "@/lib/db";
 import { progressFromSessions } from "@/lib/progression";
 import { useI18n } from "@/lib/i18n";
 import { Icon } from "./Icon";
@@ -43,7 +43,7 @@ export function HeaderStats() {
   );
   const xp = useLiveQuery(async () => {
     try {
-      return progressFromSessions(await db.sessions.toArray()).cumulativeXp;
+      return progressFromSessions(await db.sessions.toArray(), await tipCheckXp()).cumulativeXp;
     } catch (err) {
       console.error("HeaderStats: xp failed", err);
       return undefined;

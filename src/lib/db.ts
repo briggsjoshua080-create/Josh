@@ -1,11 +1,12 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { DailyPick, DailyScenarioPick, Session } from "./types";
+import type { DailyPick, DailyScenarioPick, Session, TipCheck } from "./types";
 import {
   overallFromEight,
   progressFromSessions,
   unscorableMetrics,
   xpForScore,
   WORD_OF_DAY_BONUS,
+  TIP_CHECK_XP,
   type ProgressState,
 } from "./progression";
 import {
@@ -32,6 +33,7 @@ const db = new Dexie("orato") as Dexie & {
   progress: EntityTable<ProgressState, "id">;
   dailyPicks: EntityTable<DailyPick, "dateISO">;
   dailyScenarioPicks: EntityTable<DailyScenarioPick, "dateISO">;
+  tipChecks: EntityTable<TipCheck, "id">;
 };
 
 db.version(1).stores({
@@ -71,6 +73,17 @@ db.version(5).stores({
   wordBonuses: null,
   dailyPicks: "dateISO",
   dailyScenarioPicks: "dateISO",
+});
+
+// v6: ticked-off daily communication insights (10 XP each). Only adds a table;
+// the sessions index string is untouched.
+db.version(6).stores({
+  sessions: "++id, dateISO, kind, startedAt, day",
+  progress: "id",
+  wordBonuses: null,
+  dailyPicks: "dateISO",
+  dailyScenarioPicks: "dateISO",
+  tipChecks: "id, dateISO",
 });
 
 /**
@@ -152,10 +165,34 @@ export async function allSessions(): Promise<Session[]> {
  * retry or a re-opened report can never double-award.
  */
 export async function recomputeProgress(): Promise<ProgressState> {
-  const sessions = await db.sessions.toArray();
-  const state = progressFromSessions(sessions);
+  const [sessions, tipCount] = await Promise.all([db.sessions.toArray(), db.tipChecks.count()]);
+  const state = progressFromSessions(sessions, tipCount * TIP_CHECK_XP);
   await db.progress.put(state);
   return state;
+}
+
+/** Total XP from ticked-off insights; add to progressFromSessions' bonusXp. */
+export async function tipCheckXp(): Promise<number> {
+  return (await db.tipChecks.count()) * TIP_CHECK_XP;
+}
+
+/** Tip indices (position in today's list of three) ticked off on a date. */
+export async function checkedTipsFor(dateISO = todayISO()): Promise<number[]> {
+  const rows = await db.tipChecks.where("dateISO").equals(dateISO).toArray();
+  return rows.map((r) => Number(r.id.split("|")[1]));
+}
+
+/**
+ * Tick (or untick) one of a date's insights, then refresh the stored XP.
+ * The row is the XP, so ticking twice can never award twice. Returns the new
+ * checked state.
+ */
+export async function setTipChecked(index: number, checked: boolean, dateISO = todayISO()): Promise<boolean> {
+  const id = `${dateISO}|${index}`;
+  if (checked) await db.tipChecks.put({ id, dateISO, checkedAt: Date.now() });
+  else await db.tipChecks.delete(id);
+  await recomputeProgress();
+  return checked;
 }
 
 /**

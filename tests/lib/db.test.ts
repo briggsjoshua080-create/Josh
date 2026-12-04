@@ -108,7 +108,7 @@ describe("schema migrations", () => {
   };
 
   for (const version of [1, 2, 3, 4] as const) {
-    it(`carries a session and its transcript from v${version} through to v5`, async () => {
+    it(`carries a session and its transcript from v${version} through to v6`, async () => {
       // Build the store at the old version and seed it.
       const old = new Dexie(DB_NAME);
       old.version(version).stores(legacySchemas[version]);
@@ -134,6 +134,7 @@ describe("schema migrations", () => {
         "dailyScenarioPicks",
         "progress",
         "sessions",
+        "tipChecks",
       ]);
 
       if (version >= 4) {
@@ -415,6 +416,22 @@ describe("repairTypedSessions", () => {
     expect(fixed?.progress?.overallScore).toBe(80);
     expect(fixed?.progress?.xpEarned).toBe(640);
     expect(await repairTypedSessions()).toBe(0);
+    db.close();
+  });
+});
+
+describe("daily insight ticks", () => {
+  it("awards 10 XP per ticked insight, idempotently, and unticking takes it back", async () => {
+    const { db, setTipChecked, checkedTipsFor, recomputeProgress } = await freshDb();
+    await setTipChecked(0, true, "2026-12-04");
+    await setTipChecked(0, true, "2026-12-04"); // double tick must not double-award
+    await setTipChecked(2, true, "2026-12-04");
+    expect((await recomputeProgress()).cumulativeXp).toBe(20);
+    expect((await checkedTipsFor("2026-12-04")).sort()).toEqual([0, 2]);
+    expect(await checkedTipsFor("2026-12-05")).toEqual([]);
+
+    await setTipChecked(0, false, "2026-12-04");
+    expect((await recomputeProgress()).cumulativeXp).toBe(10);
     db.close();
   });
 });

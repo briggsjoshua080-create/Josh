@@ -239,6 +239,17 @@ export interface DailyPick {
  * mirroring DailyPick. Keeps Today.tsx and Session.tsx in agreement on the
  * same scenario for the same date (reload, relaunch, language switch).
  */
+/**
+ * A "communication insight" the user ticked off as read/practised on the Today
+ * screen. One row per tip per calendar day (id = `${dateISO}|${tipIndex}`);
+ * the row's presence is the 10 XP — it is summed in, never stored as a total.
+ */
+export interface TipCheck {
+  id: string;
+  dateISO: string;
+  checkedAt: number;
+}
+
 export interface DailyScenarioPick {
   dateISO: string;
   scenarioId: string;

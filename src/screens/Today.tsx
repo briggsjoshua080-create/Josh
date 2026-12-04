@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { quoted, useI18n } from "@/lib/i18n";
 import { wordAtIndex } from "@/lib/daily";
 import { tipsForToday } from "@/data/tips";
-import { dailyPathState, dailyWordIndex, dailyScenarioId, rerollDailyScenario, db } from "@/lib/db";
+import { dailyPathState, dailyWordIndex, dailyScenarioId, rerollDailyScenario, db, checkedTipsFor, setTipChecked } from "@/lib/db";
 import { SCENARIOS } from "@/data/scenarios";
 import { DIFFICULTY_LABEL } from "@/data/categories";
 import { Button } from "@/components/Button";
@@ -134,17 +134,92 @@ export function Today() {
           {t("dailyTipsTitle")}
         </h2>
         <div className="mt-3" data-testid="daily-tips">
-          <ul className="flex max-w-prose flex-col gap-5">
-            {tipsForToday().map((tip) => (
-              <li key={tip.title.en}>
-                <p className="text-sm font-medium text-accent-dim">{tip.title[lang]}</p>
-                <p className="mt-1 text-sm leading-relaxed text-ink/85">{tip.body[lang]}</p>
-              </li>
-            ))}
-          </ul>
+          <DailyTips />
         </div>
       </SnapSection>
     </div>
+  );
+}
+
+/**
+ * Today's three insights, each with a tick box worth TIP_CHECK_XP. The tick is
+ * a stored row (see setTipChecked), so XP can't be awarded twice for one tip
+ * and unticking takes it back.
+ */
+function DailyTips() {
+  const { t, lang } = useI18n();
+  const today = useToday();
+  const tips = tipsForToday();
+  const [checked, setChecked] = useState<Set<number>>(new Set());
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    checkedTipsFor(today)
+      .then((idx) => alive && setChecked(new Set(idx)))
+      .catch((err) => console.error("Today: failed to load ticked tips", err));
+    return () => {
+      alive = false;
+    };
+  }, [today]);
+
+  async function toggle(i: number) {
+    const next = !checked.has(i);
+    setFailed(false);
+    try {
+      await setTipChecked(i, next, today);
+      setChecked((prev) => {
+        const s = new Set(prev);
+        if (next) s.add(i);
+        else s.delete(i);
+        return s;
+      });
+    } catch (err) {
+      console.error("Today: tip tick failed", err);
+      setFailed(true);
+    }
+  }
+
+  return (
+    <>
+      <p className="text-xs text-muted">{t("tipDoneXp")}</p>
+      <ul className="mt-3 flex max-w-prose flex-col gap-5">
+        {tips.map((tip, i) => {
+          const done = checked.has(i);
+          return (
+            <li key={tip.title.en} className="flex items-start gap-3">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={done}
+                aria-label={t("tipCheckLabel", { title: tip.title[lang] })}
+                onClick={() => toggle(i)}
+                data-testid={`tip-check-${i}`}
+                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                  done ? "border-patina bg-patina/20 text-patina-light" : "border-line text-transparent hover:border-patina"
+                }`}
+              >
+                <Icon name="check" size={16} />
+              </button>
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-accent-dim">
+                  {tip.title[lang]}
+                  <span className={`rounded-full border px-1.5 text-[11px] ${done ? "border-patina/50 text-patina-light" : "border-line text-muted"}`}>
+                    {t("tipXpBadge")}
+                  </span>
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-ink/85">{tip.body[lang]}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {failed && (
+        <p role="alert" className="mt-3 text-sm text-bad">
+          {t("tipSaveFailed")}
+        </p>
+      )}
+    </>
   );
 }
 
