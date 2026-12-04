@@ -28,7 +28,8 @@
 # Design checklist (standing rule from Josh)
 
 Josh asked that this list be applied **every time anything new is created or changed
-in the UI**: new screens, components, copy, states. Check the work against it before
+in the UI**: new screens, components, copy, states. The full list, word for word, is in
+`docs/UNSLOP_CHECKLIST.md`; read it before starting UI work. Check the work against it before
 calling it done, and include a screenshot pass at phone width in **both English and
 German** (German labels run 20–35% longer; that is where layouts break).
 
