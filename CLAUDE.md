@@ -24,3 +24,44 @@
   and do not deploy or checkpoint there. This replaces the earlier rule that every
   change had to be synced to Base44.
 - GitHub + Vercel (`main` → Production) is the only place changes go.
+
+# Design checklist (standing rule from Josh)
+
+Josh asked that this list be applied **every time anything new is created or changed
+in the UI**: new screens, components, copy, states. Check the work against it before
+calling it done, and include a screenshot pass at phone width in **both English and
+German** (German labels run 20–35% longer; that is where layouts break).
+
+**Typography & copy** — every word intentional; cut labels no one reads; no random
+italics; mono fonts only for code; headlines that say something; no awkward headline
+breaks; secondary text visibly secondary; few font sizes; readable paragraph width
+(`max-w-prose`); few font weights; real copy, never placeholder text.
+
+**Colour & visual style** — no generic AI aesthetic; one accent colour; dark enough,
+readable text; no gradients everywhere; no shadows without a purpose; don't round
+everything to 20px; inner corners smaller than outer; consistent border thickness;
+fix contrast before adding colours.
+
+**Layout & spacing** — group with space, not boxes; one spacing scale; don't centre
+everything; give sections room; don't wrap everything in cards; consistent padding;
+align by eye; right-align/tabular numbers in tables; remove unnecessary dividers.
+
+**Components** — one design system; one icon style and consistent icon sizes; buttons
+the same height; buttons obvious; clickable things look clickable (and read-only
+things must not look draggable/clickable); consistent hover and focus states.
+
+**Branding & content** — no fake badges; no decoration for its own sake; real
+screenshots; the main feature biggest and first; real data, not fake metrics; no
+generic AI illustrations; sections should not all look identical; no giant hero
+sections.
+
+**Navigation & usability** — navigation stupidly simple; don't hide important
+features behind menus; mobile feels intentional; useful empty states; error messages
+say what went wrong and what to do.
+
+**Interactions & polish** — loading states; animate only what helps (no scroll
+snapping/jacking); delete anything that doesn't improve usability.
+
+Lessons from the audits so far: don't show the same number twice on one screen
+(streak/XP live in the header only); one heading style (`.label-caps`) for sections;
+German copy is native German (Aufgabe, Übung, Punkte), not English loanwords.
