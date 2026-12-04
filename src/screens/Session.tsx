@@ -18,6 +18,7 @@ import {
   type DraftInput,
 } from "@/lib/draft";
 import { useWakeLock } from "@/lib/useWakeLock";
+import { useToday } from "@/lib/useToday";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -52,13 +53,22 @@ export function Session() {
   const [wordIndex, setWordIndex] = useState<number | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // The recorder left open overnight (idle) used to keep yesterday's challenge
+  // and word, and save today's take against them. The date is re-checked on
+  // return to the foreground and at midnight.
+  const today = useToday();
+  /** Mirrors `phase` (declared below) for the loader, which must never swap
+   *  the prompt out from under a take that has already begun. */
+  const phaseRef = useRef<string>("idle");
   useEffect(() => {
     if (kind !== "daily") return;
+    if (phaseRef.current !== "idle") return;
     let live = true;
     (async () => {
       try {
         const { day } = await dailyPathState();
-        const [id, index] = await Promise.all([dailyScenarioId(day), dailyWordIndex()]);
+        const [id, index] = await Promise.all([dailyScenarioId(day, today), dailyWordIndex(today)]);
+        if (phaseRef.current !== "idle") return;
         if (!live) return;
         setDaily({ day, scenario: SCENARIOS.find((s) => s.id === id) ?? null });
         setWordIndex(index);
@@ -71,7 +81,7 @@ export function Session() {
     return () => {
       live = false;
     };
-  }, [kind, attempt]);
+  }, [kind, attempt, today]);
   const dailyScenario = daily?.scenario ?? null;
   const day = daily?.day ?? 1;
   const word = wordIndex === null ? undefined : wordAtIndex(wordIndex, lang);
@@ -82,6 +92,9 @@ export function Session() {
   const targetSec = active?.targetSec ?? [45, 90];
 
   const [phase, setPhase] = useState<Phase>("idle");
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
   const [finalText, setFinalText] = useState("");
   const [interim, setInterim] = useState("");
   const [elapsed, setElapsed] = useState(0);

@@ -68,12 +68,17 @@ export interface RecorderResult {
  */
 const MAX_FAILED_RESTARTS = 3;
 
+/** Wall time running this far ahead of the monotonic clock means the device slept. */
+const SLEEP_GAP_SEC = 5;
+
 export class SpeechSession {
   private recognition: SpeechRecognitionLike | null = null;
   private segments: SpeechSegment[] = [];
   private pauses: PauseEvent[] = [];
   private interim = "";
   private startedAt = 0;
+  /** Wall-clock twin of startedAt; see legDurationSec(). */
+  private wallStartedAt = 0;
   private lastActivityAt = 0;
   private pauseOpenSince: number | null = null;
   private firstSpeechAt: number | null = null;
@@ -92,6 +97,7 @@ export class SpeechSession {
 
   async start(): Promise<void> {
     this.startedAt = performance.now();
+    this.wallStartedAt = Date.now();
     this.lastActivityAt = this.startedAt;
     this.running = true;
 
@@ -320,6 +326,7 @@ export class SpeechSession {
    */
   async finalize(graceMs = 1200): Promise<RecorderResult> {
     const endedAt = performance.now();
+    const wallEndedAt = Date.now();
     const rec = this.recognition;
     if (rec && this.running) {
       this.running = false; // no auto-restart from onend
@@ -341,7 +348,20 @@ export class SpeechSession {
         }
       });
     }
-    return this.stop(endedAt);
+    return this.stop(endedAt, wallEndedAt);
+  }
+
+  /**
+   * How long this leg ran. performance.now() is the right clock (immune to the
+   * wall clock being adjusted), except that on Apple devices it can stand still
+   * while the phone sleeps: a leg that spanned a lock came out shorter than
+   * the timer the user watched, skewing pace. When the wall clock says
+   * markedly more time passed, the device slept, and the wall clock is right.
+   */
+  private legDurationSec(endedAt: number, wallEndedAt: number): number {
+    const mono = (endedAt - this.startedAt) / 1000;
+    const wall = (wallEndedAt - this.wallStartedAt) / 1000;
+    return wall - mono > SLEEP_GAP_SEC ? wall : mono;
   }
 
   /**
@@ -362,10 +382,10 @@ export class SpeechSession {
             endMs: Math.round(this.lastSpeechAt - this.startedAt),
           }
         : null;
-    return { segments, pauses: [...this.pauses], durationSec: (now - this.startedAt) / 1000, speech };
+    return { segments, pauses: [...this.pauses], durationSec: this.legDurationSec(now, Date.now()), speech };
   }
 
-  stop(endedAt = performance.now()): RecorderResult {
+  stop(endedAt = performance.now(), wallEndedAt = Date.now()): RecorderResult {
     this.running = false;
 
     // Keep the sentence still in flight. Recognition finalizes a phrase 1–3s
@@ -415,7 +435,7 @@ export class SpeechSession {
     return {
       segments: this.segments,
       pauses: this.pauses,
-      durationSec: (endedAt - this.startedAt) / 1000,
+      durationSec: this.legDurationSec(endedAt, wallEndedAt),
       speech,
     };
   }

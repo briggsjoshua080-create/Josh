@@ -164,3 +164,26 @@ describe("SpeechSession under interruption", () => {
     expect(onInterrupted).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("SpeechSession leg duration across device sleep", () => {
+  it("uses the wall clock when the monotonic clock stood still while the phone slept", async () => {
+    const session = await freshSession();
+    // 60 s of wall time pass, but performance.now() barely moves: a lock.
+    const realNow = Date.now;
+    const t0 = realNow();
+    vi.spyOn(Date, "now").mockImplementation(() => t0 + 60_000);
+    const result = session.stop();
+    vi.restoreAllMocks();
+    expect(result.durationSec).toBeGreaterThanOrEqual(59);
+  });
+
+  it("keeps the monotonic clock when no sleep happened", async () => {
+    const session = await freshSession();
+    // A small wall-clock adjustment (NTP) must not change the duration.
+    const t0 = Date.now();
+    vi.spyOn(Date, "now").mockImplementation(() => t0 + 2_000);
+    const result = session.stop();
+    vi.restoreAllMocks();
+    expect(result.durationSec).toBeLessThan(1);
+  });
+});

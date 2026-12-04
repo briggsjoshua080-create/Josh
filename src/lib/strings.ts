@@ -506,6 +506,23 @@ export const strings = {
     de: "Das Zurücksetzen ist nicht durchgelaufen — deine Daten sind noch da. Schließe andere Tabs mit Fakundiae und versuch es erneut.",
   },
   storageTitle: { en: "Storage", de: "Speicher" },
+  installNudgeTitle: {
+    en: "Add Fakundiae to your Home Screen to keep your history safe",
+    de: "Leg Fakundiae auf deinen Home-Bildschirm, damit dein Verlauf sicher bleibt",
+  },
+  installNudgeBody: {
+    en: "Your practice history lives only on this device. In a browser tab, the browser may delete it, for example after a week without a visit.",
+    de: "Dein Übungsverlauf ist nur auf diesem Gerät gespeichert. In einem Browser-Tab kann der Browser ihn löschen, etwa nach einer Woche ohne Besuch.",
+  },
+  installNudgeHowIos: {
+    en: "In Safari, tap Share, then “Add to Home Screen”, and open the app from there.",
+    de: "Tippe in Safari auf Teilen, dann auf „Zum Home-Bildschirm“, und öffne die App von dort.",
+  },
+  installNudgeHowOther: {
+    en: "Use “Install app” in your browser's menu, and open the app from there.",
+    de: "Nutze „App installieren“ im Menü deines Browsers und öffne die App von dort.",
+  },
+  installNudgeLater: { en: "Remind me later", de: "Später erinnern" },
   storagePersisted: {
     en: "Your practice history is marked as persistent, so the browser won't evict it to reclaim space.",
     de: "Dein Übungsverlauf ist als dauerhaft markiert — der Browser löscht ihn nicht, um Platz zu schaffen.",

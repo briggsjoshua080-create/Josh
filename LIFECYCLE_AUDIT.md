@@ -897,7 +897,25 @@ Approved by Josh and implemented. Time away from the app counts as a pause, the 
 
 Verified: 282 unit tests (16 new), lint and production build pass, plus a 12-step
 headless-browser run of the real app (kill → banner → resume → finish; back
-button mid-take; app hidden mid-take; confirmed discard). Still open from the
-audit (not part of the five): the recorder's daily pick not refreshing at
-midnight while idle (Test 13), and the endless streak shimmer (Test 7). The
-items marked NEEDS DEVICE TEST still need the iPhone script above.
+button mid-take; app hidden mid-take; confirmed discard).
+
+## Update 2026-12-04 (later): remaining flaws fixed
+
+| Flaw (test) | Fix | Where |
+|---|---|---|
+| Idle recorder kept yesterday's challenge past midnight (13) | Re-reads the daily pick on date change, only while idle, never mid-take | `src/screens/Session.tsx` |
+| Safari-tab users can lose all history after 7 days away (13) | "Add to Home Screen" nudge on Today when there's history, no persistent storage and not installed; snoozes 14 days | `src/lib/install.ts`, `src/components/InstallNudge.tsx`, `src/screens/Today.tsx` |
+| Streak shimmer looped forever on every screen (7) | Two passes, then rests on gold | `src/styles/theme.css` |
+| Saved leg length could shrink while the phone slept (20) | Wall clock used when it runs > 5 s ahead of the monotonic clock | `src/lib/speech.ts` |
+| Newer schema in another tab left saves failing forever (22) | Reload at once; the take survives as a draft | `src/lib/db.ts` |
+| Kill between report write and XP recompute left XP stale (2) | One IndexedDB transaction for both | `src/screens/Feedback.tsx` |
+| "Out of space" retry paid for a second analysis (15) | The undelivered report is kept and only the write is retried | `src/screens/Feedback.tsx` |
+
+Verified: 288 unit tests (6 new), lint and production build, the 12 earlier
+browser checks plus 7 new ones (midnight refresh while idle and not mid-take,
+nudge shown/hidden/snoozed, finite shimmer).
+
+What's left can only be confirmed on a real phone: the NEEDS DEVICE TEST items
+(Control Center, iPad Split View, Android notification links) and the
+device-only behaviour behind the fixes (calls, Siri, AirPods, Low Power Mode,
+wake lock). Run the 15-minute script above.

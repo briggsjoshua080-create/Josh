@@ -13,6 +13,7 @@ import { SnapSection } from "@/components/SnapSection";
 import { TodayHero } from "@/components/TodayHero";
 import { FlipCard } from "@/components/kokonut/FlipCard";
 import { useToday } from "@/lib/useToday";
+import { InstallNudge } from "@/components/InstallNudge";
 import type { Scenario, Session, WordEntry } from "@/lib/types";
 
 export function Today() {
@@ -82,6 +83,7 @@ export function Today() {
   return (
     <div className="pt-2 lg:pt-0">
       {/* The streak now lives in the shared header (see HeaderStats), next to XP */}
+      <InstallNudge />
 
       {/* Hero collage + day heading */}
       <SnapSection>

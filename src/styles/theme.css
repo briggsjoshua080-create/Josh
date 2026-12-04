@@ -289,7 +289,10 @@ p {
   }
 }
 
-/* Streak shimmer — one champagne-over-gold pass every 6s, only at streak ≥ 3 */
+/* Streak shimmer — two champagne-over-gold passes when the streak pill
+   appears (streak ≥ 3), then it rests on plain gold. It used to loop every 6s
+   forever on every screen: a continuous repaint for no new information, and
+   against the "motion fires on state, never on a loop" rule in PRODUCT.md. */
 .shimmer-text {
   background: linear-gradient(
     90deg,
@@ -304,7 +307,7 @@ p {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmerPass 6s linear infinite;
+  animation: shimmerPass 6s linear 2 forwards;
 }
 
 @keyframes shimmerPass {

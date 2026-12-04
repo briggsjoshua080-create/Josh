@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { quoted, useI18n } from "@/lib/i18n";
 import { db, getSession, getProgressState, recomputeProgress, allSessions } from "@/lib/db";
 import { requestReportOnce, deliveryCoaching, wordOfDayUsed, buildCoachHistory, scenarioContext, CoachUnavailableError, coachFailureKey, coachFailureCode } from "@/lib/feedback";
-import { type EightScores, type Session } from "@/lib/types";
+import { type AiReport, type EightScores, type Session } from "@/lib/types";
 import { computeEight, overallFromEight, unscorableMetrics, xpForScore, levelForXp, WORD_OF_DAY_BONUS, type LevelState } from "@/lib/progression";
 import { CONFIDENCE_LABEL_KEY } from "@/lib/metricMeta";
 import { setHoldsNetworkWork } from "@/lib/appUpdate";
@@ -47,6 +47,11 @@ export function Feedback() {
   /** The scored session immediately before this one — the radar's dashed ghost. */
   const [previous, setPrevious] = useState<EightScores | null>(null);
   const inFlight = useRef(false);
+  /**
+   * A report that arrived but could not be stored (phone full). Retry writes
+   * this one instead of paying for a second analysis of the same take.
+   */
+  const unsavedReport = useRef<{ id: number; report: AiReport } | null>(null);
 
   // The coach can take the better part of a minute. CoachListening announces
   // the start of that wait and nothing announced the end of it, so a
@@ -118,7 +123,9 @@ export function Feedback() {
     setHoldsNetworkWork(true);
     try {
       const history = buildCoachHistory(await allSessions(), s);
-      const report = await requestReportOnce(s.id!, {
+      const held = unsavedReport.current;
+      const kept = held && held.id === s.id ? held.report : null;
+      const report = kept ?? await requestReportOnce(s.id!, {
         lang: s.lang,
         promptTitle: s.promptTitle,
         promptText: s.promptText,
@@ -154,9 +161,15 @@ export function Feedback() {
       const legacyScores = { ...s.scores, overall: overallScore };
       let after;
       try {
-        await db.sessions.update(s.id!, { report, progress, scores: legacyScores });
-        after = await recomputeProgress();
+        // One transaction: the report and the XP total land together or not
+        // at all. Separately, a kill in between left the header's XP stale.
+        after = await db.transaction("rw", db.sessions, db.progress, async () => {
+          await db.sessions.update(s.id!, { report, progress, scores: legacyScores });
+          return recomputeProgress();
+        });
+        unsavedReport.current = null;
       } catch (err) {
+        unsavedReport.current = { id: s.id!, report };
         // A full phone, not a lost connection: saying "offline" sent people to
         // check their wifi, and every retry paid for another analysis.
         console.error("Feedback: could not store the report", err);

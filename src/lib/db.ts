@@ -97,11 +97,22 @@ db.open().catch((err) => {
   console.error("IndexedDB failed to open:", err);
 });
 
-// Another tab upgraded the schema: close this connection so it doesn't block
-// them, and let the screens' error paths ask the user to reload.
+// Another tab upgraded the schema (or reset all data): close this connection
+// so it doesn't block them, then reload onto the current code.
+//
+// Closing alone left this page with a database it could never reopen: every
+// read showed the error card and every Finish failed with "couldn't save",
+// with a reload the only way out — which used to destroy the take. The take
+// now survives a reload (the recorder writes its draft on pagehide and puts it
+// back on the same screen), so reloading straight away is the safe exit.
 db.on("versionchange", () => {
-  console.warn("IndexedDB version changed in another tab; closing this connection.");
+  console.warn("IndexedDB version changed in another tab; reloading.");
   db.close();
+  try {
+    window.location.reload();
+  } catch {
+    /* not in a browser (tests): closing is all there is to do */
+  }
   return false;
 });
 
