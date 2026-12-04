@@ -11,35 +11,14 @@ import { Feedback } from "./screens/Feedback";
 import { Progress } from "./screens/Progress";
 import { Settings } from "./screens/Settings";
 
-// A new key on purpose: the app was renamed, so every device sees the new
-// Fakundiae intro once more instead of inheriting the old "already seen" flag.
-const SPLASH_SEEN_KEY = "fakundiae.splashSeen";
-
 export default function App() {
-  // Launch splash: covers the app (fixed, z-9999) while it boots underneath,
-  // so there is never a white flash. The full orchestrated sequence is worth
-  // seeing once — showing it again on every daily open would just be 3.4s of
-  // dead time for a habit app, so it's skipped once the device has seen it.
-  const [splash, setSplash] = useState(() => {
-    try {
-      return !localStorage.getItem(SPLASH_SEEN_KEY);
-    } catch {
-      return true;
-    }
-  });
-
-  function finishSplash() {
-    try {
-      localStorage.setItem(SPLASH_SEEN_KEY, "1");
-    } catch {
-      /* private browsing / storage disabled — just don't persist the flag */
-    }
-    setSplash(false);
-  }
+  // Launch splash: the mark draws itself on every launch. It covers the app
+  // (fixed, z-9999) while it boots underneath, so there is never a white flash.
+  const [splash, setSplash] = useState(true);
 
   return (
     <MotionConfig reducedMotion="user">
-      {splash && <FakundiaeSplash onDone={finishSplash} />}
+      {splash && <FakundiaeSplash onDone={() => setSplash(false)} />}
       <AppShell>
         <Routes>
           <Route path="/" element={<Today />} />

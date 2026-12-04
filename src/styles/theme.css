@@ -321,10 +321,9 @@ p {
 }
 
 /* ——— Launch sequence ———
-   Step one draws the mark, step two sets the name. These rules describe the
-   shapes only; every delay is owned by FakundiaeSplash.tsx and arrives as a custom
-   property, so the whole timeline reads top-to-bottom in one file.
-   FakundiaeSplash and FakundiaeMark both drop these classes entirely under
+   The mark draws itself. These rules describe the shapes only; the overlay
+   timing is owned by FakundiaeSplash.tsx, so the timeline reads top-to-bottom
+   in one file. FakundiaeMark drops these classes entirely under
    prefers-reduced-motion — the kill switch at the bottom of this file zeroes
    durations but not delays, which would otherwise leave the mark invisible for
    most of a second. */
@@ -339,89 +338,6 @@ p {
 @keyframes fakundiaeDraw {
   to {
     stroke-dashoffset: 0;
-  }
-}
-
-/* Each capital carries its own metal, so the highlight travels letter by
-   letter across the word instead of one band crossing a single block. Both
-   ends of the sweep rest on vellum — the gold core only exists mid-pass. */
-.fakundiae-letter {
-  position: relative;
-  display: inline-block;
-  background: linear-gradient(
-    90deg,
-    var(--fakundiae-vellum) 0%,
-    var(--fakundiae-vellum) 38%,
-    var(--fakundiae-champagne) 46%,
-    var(--fakundiae-gold) 50%,
-    var(--fakundiae-champagne) 54%,
-    var(--fakundiae-vellum) 62%,
-    var(--fakundiae-vellum) 100%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation:
-    fakundiaeLetterLand 340ms var(--ease-out-quint) both,
-    fakundiaeSheen 420ms linear both;
-  animation-delay: var(--land, 0ms), var(--sheen, 0ms);
-}
-
-/* shimmerPass holds from 30% on, which is what puts the gap between passes of
-   the 6s streak loop. A single pass needs the travel spread over the whole
-   duration instead, so the sheen gets its own keyframe on the same mechanism. */
-@keyframes fakundiaeSheen {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0% 0;
-  }
-}
-
-@keyframes fakundiaeLetterLand {
-  from {
-    opacity: 0;
-    transform: translateY(0.16em);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* The spark that resolves into the letter. A real box, not a text-shadow:
-   under -webkit-background-clip:text a shadow gets clipped away. */
-.fakundiae-letter::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: 0.5em;
-  height: 0.5em;
-  margin: -0.25em 0 0 -0.25em;
-  border-radius: var(--radius-pill);
-  background: radial-gradient(circle, var(--fakundiae-champagne) 0%, transparent 70%);
-  opacity: 0;
-  pointer-events: none;
-  animation: fakundiaeGlint 420ms var(--ease-out-quint) both;
-  animation-delay: var(--land, 0ms);
-}
-
-@keyframes fakundiaeGlint {
-  0% {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  35% {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.9);
   }
 }
 
