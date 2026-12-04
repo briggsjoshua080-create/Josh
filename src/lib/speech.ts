@@ -41,6 +41,11 @@ export interface RecorderCallbacks {
   onTranscript: (finalText: string, interim: string) => void;
   onLevel: (level: number) => void;
   onError: (code: "not-allowed" | "no-speech" | "unsupported" | "unknown") => void;
+  /**
+   * The system took the microphone away: a call, Siri, an alarm, a headset
+   * that disconnected, or a screen lock. The screen should pause the take.
+   */
+  onInterrupted?: () => void;
 }
 
 export interface RecorderResult {
@@ -158,6 +163,17 @@ export class SpeechSession {
     };
 
     rec.onend = () => {
+      // Keep the phrase that was still interim. When recognition ends without
+      // finalising it (a call or alarm took the mic, the screen locked), the
+      // restarted engine's first result overwrote `interim` and those words
+      // were gone. No result can arrive from this instance after onend, so
+      // this can never duplicate a final.
+      const pending = this.interim.trim();
+      if (pending) {
+        this.segments.push({ text: pending, t: Math.round(performance.now() - this.startedAt) });
+        this.interim = "";
+        this.emit();
+      }
       // Chrome stops after ~8s of silence and iOS Safari ends each utterance
       // outright (it ignores `continuous`); keep the session alive until the
       // user explicitly stops. A short delay avoids the InvalidStateError iOS
@@ -238,6 +254,16 @@ export class SpeechSession {
       }
       this.mediaStream = stream;
 
+      // A call or Siri mutes the track; a headset that disconnects (or a
+      // revoked permission) ends it. Nothing listened before, so the screen
+      // kept saying "Recording" while nothing was captured.
+      const interrupted = () => {
+        if (this.running) this.cb.onInterrupted?.();
+      };
+      const track = stream.getAudioTracks?.()[0];
+      track?.addEventListener?.("mute", interrupted);
+      track?.addEventListener?.("ended", interrupted);
+
       const ctx = new AudioContext();
       // iOS/Safari starts the context suspended until a user gesture resumes it.
       if (ctx.state === "suspended") await ctx.resume().catch(() => {});
@@ -248,6 +274,12 @@ export class SpeechSession {
         return;
       }
       this.audioCtx = ctx;
+      // Safari reports "interrupted" while a call or alarm holds the audio
+      // session. ("suspended" is deliberately not treated as one: iOS also
+      // uses it for an idle context, which would pause a healthy take.)
+      ctx.addEventListener?.("statechange", () => {
+        if ((ctx.state as string) === "interrupted") interrupted();
+      });
 
       const source = this.audioCtx.createMediaStreamSource(this.mediaStream);
       const analyser = this.audioCtx.createAnalyser();
@@ -310,6 +342,27 @@ export class SpeechSession {
       });
     }
     return this.stop(endedAt);
+  }
+
+  /**
+   * The live leg as it stands, without stopping anything: what a draft save
+   * needs while the take is still being recorded. Interim words are included,
+   * as stop() would include them.
+   */
+  snapshot(): RecorderResult {
+    const now = performance.now();
+    const pending = this.interim.trim();
+    const segments = pending
+      ? [...this.segments, { text: pending, t: Math.round(now - this.startedAt) }]
+      : [...this.segments];
+    const speech =
+      this.firstSpeechAt !== null && this.lastSpeechAt !== null
+        ? {
+            startMs: Math.round(this.firstSpeechAt - this.startedAt),
+            endMs: Math.round(this.lastSpeechAt - this.startedAt),
+          }
+        : null;
+    return { segments, pauses: [...this.pauses], durationSec: (now - this.startedAt) / 1000, speech };
   }
 
   stop(endedAt = performance.now()): RecorderResult {

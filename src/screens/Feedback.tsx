@@ -3,10 +3,11 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { quoted, useI18n } from "@/lib/i18n";
 import { db, getSession, getProgressState, recomputeProgress, allSessions } from "@/lib/db";
-import { requestReport, deliveryCoaching, wordOfDayUsed, buildCoachHistory, scenarioContext, CoachUnavailableError, coachFailureKey, coachFailureCode } from "@/lib/feedback";
+import { requestReportOnce, deliveryCoaching, wordOfDayUsed, buildCoachHistory, scenarioContext, CoachUnavailableError, coachFailureKey, coachFailureCode } from "@/lib/feedback";
 import { type EightScores, type Session } from "@/lib/types";
 import { computeEight, overallFromEight, unscorableMetrics, xpForScore, levelForXp, WORD_OF_DAY_BONUS, type LevelState } from "@/lib/progression";
 import { CONFIDENCE_LABEL_KEY } from "@/lib/metricMeta";
+import { setHoldsNetworkWork } from "@/lib/appUpdate";
 import { PACE_BAND, wpmSeries } from "@/lib/metrics";
 import { Button, buttonClass } from "@/components/Button";
 import { Icon } from "@/components/Icon";
@@ -113,9 +114,11 @@ export function Feedback() {
     if (inFlight.current) return;
     inFlight.current = true;
     setPhase("loading");
+    // A pending app-update reload must not kill a paid request mid-flight.
+    setHoldsNetworkWork(true);
     try {
       const history = buildCoachHistory(await allSessions(), s);
-      const report = await requestReport({
+      const report = await requestReportOnce(s.id!, {
         lang: s.lang,
         promptTitle: s.promptTitle,
         promptText: s.promptText,
@@ -149,8 +152,21 @@ export function Feedback() {
       // incompatible scales: an unanalysed session could out-rank an analysed
       // one purely by having decent pace.
       const legacyScores = { ...s.scores, overall: overallScore };
-      await db.sessions.update(s.id!, { report, progress, scores: legacyScores });
-      const after = await recomputeProgress();
+      let after;
+      try {
+        await db.sessions.update(s.id!, { report, progress, scores: legacyScores });
+        after = await recomputeProgress();
+      } catch (err) {
+        // A full phone, not a lost connection: saying "offline" sent people to
+        // check their wifi, and every retry paid for another analysis.
+        console.error("Feedback: could not store the report", err);
+        if (isAlive()) {
+          setCoachError("storage");
+          setCoachDetail(undefined);
+          setPhase("offline");
+        }
+        return;
+      }
 
       // The report is saved either way; the screen is only updated if it is
       // still the one the user is looking at.
@@ -177,9 +193,37 @@ export function Feedback() {
       setCoachError(reason);
       setCoachDetail(err instanceof CoachUnavailableError ? err.detail : undefined);
       setPhase(reason === "429" ? "busy" : "offline");
+    } finally {
+      inFlight.current = false;
+      setHoldsNetworkWork(false);
     }
-    inFlight.current = false;
   }
+
+  // Leaving the app mid-analysis (iOS suspends it within seconds) or a Wi-Fi
+  // to cellular hand-over kills the request, and the screen said "offline" to
+  // someone who wasn't. Try once more by itself when the app is back in front
+  // or the connection returns; after that the Retry button is the user's.
+  const autoRetried = useRef(false);
+  useEffect(() => {
+    autoRetried.current = false;
+  }, [id]);
+  useEffect(() => {
+    if (phase !== "offline" || !session || autoRetried.current) return;
+    if (coachError !== "network" && coachError !== "timeout") return;
+    const retry = () => {
+      if (document.visibilityState !== "visible" || autoRetried.current) return;
+      autoRetried.current = true;
+      void fetchReport(session);
+    };
+    document.addEventListener("visibilitychange", retry);
+    window.addEventListener("online", retry);
+    return () => {
+      document.removeEventListener("visibilitychange", retry);
+      window.removeEventListener("online", retry);
+    };
+    // fetchReport is re-created each render; these are the real inputs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, coachError, session]);
 
   if (phase === "failed") {
     return (
@@ -337,9 +381,14 @@ export function Feedback() {
             </p>
           </div>
           <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
-            {coachError === "timeout" ? t("coachTimeoutBody") : t("coachFailed")} {t("xpPendingNote")}
+            {coachError === "timeout"
+              ? t("coachTimeoutBody")
+              : coachError === "storage"
+                ? t("coachStorageFull")
+                : t("coachFailed")}{" "}
+            {t("xpPendingNote")}
           </p>
-          {coachError && coachError !== "timeout" && (
+          {coachError && coachError !== "timeout" && coachError !== "storage" && (
             <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
               {t(coachFailureKey(coachError, coachDetail))}{" "}
               <span className="whitespace-nowrap opacity-70">

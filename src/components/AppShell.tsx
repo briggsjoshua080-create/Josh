@@ -6,6 +6,8 @@ import { HeaderStats } from "./HeaderStats";
 import { useI18n } from "@/lib/i18n";
 import { getHoldsUnsavedWork, subscribeUnsavedWork } from "@/lib/appUpdate";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { DraftBanner } from "./DraftBanner";
+import { markDiscardOnUnmount } from "@/lib/draft";
 
 const NAV = [
   { to: "/", icon: "stage", key: "navToday" as const },
@@ -260,6 +262,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
+            {/* An unfinished take, offered back wherever the user lands. The
+                recorder restores its own, so not there. */}
+            {!recording && pathname !== "/session" && <DraftBanner />}
             {children}
           </motion.div>
         </main>
@@ -286,6 +291,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         onConfirm={() => {
           const to = pendingHref;
           setPendingHref(null);
+          // The user chose to throw the take away: the recorder must not keep
+          // it as a draft as it unmounts.
+          markDiscardOnUnmount();
           // Leaving unmounts the recorder, whose cleanup stops the microphone.
           if (to) navigate(to);
         }}

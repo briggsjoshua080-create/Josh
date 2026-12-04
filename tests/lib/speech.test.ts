@@ -77,3 +77,90 @@ describe("SpeechSession.finalize", () => {
     expect(result.segments).toEqual([]);
   });
 });
+
+describe("SpeechSession under interruption", () => {
+  const interimResult = (text: string) => ({
+    resultIndex: 0,
+    results: [{ isFinal: false, 0: { transcript: text } }],
+  });
+
+  it("keeps the phrase that was still interim when recognition ends", async () => {
+    // A call, an alarm or a screen lock ends recognition without finalising
+    // the last phrase; the restarted engine's first result used to overwrite it.
+    const session = await freshSession();
+    const rec = FakeRecognition.last!;
+    rec.onresult!(interimResult("the words right before the call"));
+    rec.onend!();
+    rec.onresult!(interimResult("after the call"));
+    const result = session.stop();
+    expect(result.segments.map((s) => s.text)).toEqual(["the words right before the call", "after the call"]);
+  });
+
+  it("does not duplicate a phrase that was already final", async () => {
+    const session = await freshSession();
+    const rec = FakeRecognition.last!;
+    rec.onresult!({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "already final" } }] });
+    rec.onend!();
+    expect(session.stop().segments.map((s) => s.text)).toEqual(["already final"]);
+  });
+
+  it("snapshot() includes interim words without stopping the take", async () => {
+    const session = await freshSession();
+    const rec = FakeRecognition.last!;
+    rec.onresult!({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "first" } }] });
+    rec.onresult!(interimResult("second"));
+    const snap = session.snapshot();
+    expect(snap.segments.map((s) => s.text)).toEqual(["first", "second"]);
+    // Still recording: more words keep arriving and stop() still sees them.
+    rec.onresult!({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "second third" } }] });
+    expect(session.stop().segments.map((s) => s.text)).toEqual(["first", "second third"]);
+  });
+
+  it("reports an interruption when the system mutes the microphone", async () => {
+    vi.resetModules();
+    const trackListeners: Record<string, () => void> = {};
+    const track = {
+      addEventListener: (ev: string, fn: () => void) => (trackListeners[ev] = fn),
+      stop: () => {},
+    };
+    class FakeAudioContext {
+      state = "running";
+      listeners: Record<string, () => void> = {};
+      addEventListener(ev: string, fn: () => void) {
+        this.listeners[ev] = fn;
+      }
+      createMediaStreamSource() {
+        return { connect: () => {} };
+      }
+      createAnalyser() {
+        return { fftSize: 0, frequencyBinCount: 4, getByteTimeDomainData: () => {} };
+      }
+      resume() {
+        return Promise.resolve();
+      }
+      close() {
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal("window", { SpeechRecognition: FakeRecognition, setTimeout, clearTimeout, setInterval, clearInterval });
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    vi.stubGlobal("navigator", {
+      mediaDevices: {
+        getUserMedia: async () => ({ getAudioTracks: () => [track], getTracks: () => [track] }),
+      },
+    });
+    const { SpeechSession } = await import("@/lib/speech");
+    const onInterrupted = vi.fn();
+    const session = new SpeechSession("en", { onTranscript: () => {}, onLevel: () => {}, onError: () => {}, onInterrupted });
+    await session.start();
+    await vi.waitFor(() => expect(trackListeners.mute).toBeTypeOf("function"));
+    trackListeners.mute();
+    expect(onInterrupted).toHaveBeenCalledTimes(1);
+    // Not after the take is stopped.
+    session.stop();
+    trackListeners.ended();
+    expect(onInterrupted).toHaveBeenCalledTimes(1);
+  });
+});

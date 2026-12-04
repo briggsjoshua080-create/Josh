@@ -71,3 +71,28 @@ describe("requestReport failures", () => {
     expect(err.detail).toBeUndefined();
   });
 });
+
+describe("requestReportOnce", () => {
+  it("never pays for two analyses of the same take at once", async () => {
+    const { requestReportOnce } = await import("@/lib/feedback");
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const fetchMock = vi.fn(async () => {
+      await gate;
+      return new Response(JSON.stringify({ error: "overloaded" }), { status: 503 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    // Leave the Feedback screen mid-analysis and come back: a second call.
+    const a = requestReportOnce(7, req).catch((e) => e);
+    const b = requestReportOnce(7, req).catch((e) => e);
+    release();
+    const [ea, eb] = await Promise.all([a, b]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(ea).toBe(eb);
+
+    // Once settled, a deliberate retry is a new request.
+    await requestReportOnce(7, req).catch(() => {});
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

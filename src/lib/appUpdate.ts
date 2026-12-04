@@ -21,6 +21,18 @@
 let listening = false;
 let holdsUnsavedWork = false;
 let reloadPending = false;
+/**
+ * A paid coach analysis is in flight. Not unsaved work (the take is stored),
+ * so it doesn't hide the tab bar, but a reload would kill the request and the
+ * reloaded screen would pay for a second one.
+ */
+let holdsNetworkWork = false;
+
+/** Tell the updater a coach request is running; a pending reload waits for it. */
+export function setHoldsNetworkWork(holds: boolean): void {
+  holdsNetworkWork = holds;
+  if (!holds && reloadPending && !holdsUnsavedWork) reload();
+}
 
 /**
  * Tell the updater whether the screen is holding work that a reload would
@@ -32,7 +44,7 @@ export function setHoldsUnsavedWork(holds: boolean): void {
     holdsUnsavedWork = holds;
     unsavedListeners.forEach((fn) => fn());
   }
-  if (!holds && reloadPending) reload();
+  if (!holds && reloadPending && !holdsNetworkWork) reload();
 }
 
 /**
@@ -74,7 +86,7 @@ export function watchForAppUpdates(): void {
       hasController = true;
       return;
     }
-    if (holdsUnsavedWork) {
+    if (holdsUnsavedWork || holdsNetworkWork) {
       reloadPending = true;
       return;
     }

@@ -175,6 +175,11 @@ export function Progress() {
                     {s.progress && s.progress.xpPending === false && (
                       <span className="tnum text-faint"> · +{s.progress.xpEarned} XP</span>
                     )}
+                    {/* A take whose analysis never landed (killed app, lost
+                        signal): it fetches coaching when opened, so say so. */}
+                    {s.progress?.xpPending !== false && !s.report && (
+                      <span className="text-warn"> · {t("notAnalysedYet")}</span>
+                    )}
                   </span>
                 </span>
                 <Icon name="arrowRight" size={16} className="shrink-0 text-faint" />

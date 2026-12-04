@@ -5,19 +5,19 @@ import { wordAtIndex } from "@/lib/daily";
 import { SCENARIOS } from "@/data/scenarios";
 import { SpeechSession, speechSupported } from "@/lib/speech";
 import { mergeLegs, type Leg } from "@/lib/legs";
-import { setHoldsUnsavedWork } from "@/lib/appUpdate";
-import { computeMetrics } from "@/lib/metrics";
-import { blendScores, type Scenario } from "@/lib/types";
-import { computeEight } from "@/lib/progression";
-import { wordOfDayUsed } from "@/lib/feedback";
+import { getHoldsUnsavedWork, setHoldsUnsavedWork } from "@/lib/appUpdate";
+import { type Scenario } from "@/lib/types";
+import { dailyPathState, dailyWordIndex, dailyScenarioId, requestPersistentStorage } from "@/lib/db";
+import { saveTake } from "@/lib/take";
 import {
-  dailyPathState,
-  dailyWordIndex,
-  dailyScenarioId,
-  requestPersistentStorage,
-  saveSession,
-  sessionDateISO,
-} from "@/lib/db";
+  clearDraft,
+  draftResumable,
+  loadDraft,
+  saveDraft,
+  takeDiscardOnUnmount,
+  type DraftInput,
+} from "@/lib/draft";
+import { useWakeLock } from "@/lib/useWakeLock";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -86,7 +86,7 @@ export function Session() {
   const [interim, setInterim] = useState("");
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<
-    "mic" | "unsupported" | "saveFailed" | "recognition" | null
+    "mic" | "unsupported" | "saveFailed" | "recognition" | "interrupted" | "restored" | null
   >(null);
   const [typed, setTyped] = useState("");
   const [showType, setShowType] = useState(false);
@@ -164,12 +164,137 @@ export function Session() {
   // unsaved take with it. Exactly the case the hold exists to prevent.
   useEffect(() => () => setHoldsUnsavedWork(false), []);
 
+  // ——— Draft: the take on disk while it is being recorded ———
+  //
+  // Before this the take lived only in memory until Finish, so a dead battery,
+  // iOS reclaiming the app, or one swipe back lost the whole speech.
+
+  /** Set once the take is saved or discarded: nothing may write a draft for it after that. */
+  const takeClosedRef = useRef(false);
+
+  /** The take as it stands, or null when there is nothing worth keeping. */
+  function currentDraft(): DraftInput | null {
+    if (takeClosedRef.current) return null;
+    const live = speechRef.current?.snapshot();
+    const legs: Leg[] = live
+      ? [...legsRef.current, { ...live, pausedAfterMs: 0 }]
+      : legsRef.current;
+    if (!legs.some((l) => l.segments.some((s) => s.text.trim()))) return null;
+    const refId = kind === "daily" ? dailyScenario?.id : (scenarioId ?? undefined);
+    if (!refId) return null;
+    return {
+      kind,
+      refId,
+      day: kind === "daily" ? day : undefined,
+      lang,
+      promptTitle,
+      promptText,
+      wordOfDay: word?.word,
+      legs,
+      usedTyping: usedTypingRef.current,
+    };
+  }
+  // Listeners are registered once; they must call the latest closure.
+  const persistRef = useRef<() => void>(() => {});
+  persistRef.current = () => {
+    const d = currentDraft();
+    if (d) saveDraft(d);
+  };
+
+  // While recording, write at most once a second as the words arrive.
+  const draftTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (phase !== "recording" && phase !== "paused") return;
+    if (draftTimerRef.current !== null) return;
+    draftTimerRef.current = window.setTimeout(() => {
+      draftTimerRef.current = null;
+      persistRef.current();
+    }, 1000);
+  }, [finalText, interim, phase]);
+
+  // And immediately whenever the page may be about to be frozen or killed.
+  useEffect(() => {
+    const flush = () => {
+      if (getHoldsUnsavedWork()) persistRef.current();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, []);
+
+  // Leaving the screen by any route (an edge swipe back, the Android back
+  // button) used to stop the recorder and drop the take. Now it is kept as a
+  // draft, which the banner offers back. Only the shell's own "discard and
+  // leave" confirm really throws it away.
   useEffect(
     () => () => {
+      if (draftTimerRef.current !== null) window.clearTimeout(draftTimerRef.current);
+      // Unconditional on purpose: the cleanup above that releases the
+      // unsaved-work hold runs first, so that flag is already false here.
+      // currentDraft() itself returns nothing once the take is saved or
+      // discarded, or when nothing was said.
+      if (takeDiscardOnUnmount()) clearDraft();
+      else persistRef.current();
       speechRef.current?.stop();
     },
     [],
   );
+
+  // ——— Interruptions ———
+  //
+  // A call, Siri, an alarm, a lock or a dropped headset takes the microphone.
+  // The screen used to keep pulsing "Recording" through it, drop the phrase in
+  // flight, and count the call as speaking time. Now the take pauses (the time
+  // away counts as a pause, exactly like tapping Pause) and says so.
+  const interruptRef = useRef<() => void>(() => {});
+  interruptRef.current = () => {
+    if (!speechRef.current || finishingRef.current) return;
+    pause();
+    persistRef.current();
+    setError("interrupted");
+  };
+  useEffect(() => {
+    if (phase !== "recording") return;
+    // visibilitychange only, never blur: pulling down Control Center or
+    // Notification Center must not pause a take.
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") interruptRef.current();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [phase]);
+
+  // Keep the screen on while speaking: hands-free takes outlast a 30 s auto-lock.
+  useWakeLock(phase === "recording");
+
+  // ——— Restore an unfinished take for this same challenge ———
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (restoredRef.current || phase !== "idle") return;
+    const refId = kind === "daily" ? dailyScenario?.id : scenarioId;
+    if (!refId) return;
+    restoredRef.current = true;
+    const d = loadDraft();
+    if (!d || d.kind !== kind || d.refId !== refId || d.lang !== lang || !draftResumable(d)) return;
+    legsRef.current = d.legs;
+    usedTypingRef.current = d.usedTyping;
+    takeClosedRef.current = false;
+    const merged = mergeLegs(d.legs);
+    // The time the app was gone is not part of the take: the paused clock
+    // restarts from now, at the length the take had reached.
+    recordingStartedAtRef.current = Date.now() - Math.round(merged.durationSec * 1000);
+    legEndedAtRef.current = Date.now();
+    setFinalText(merged.segments.map((s) => s.text).join(" "));
+    setElapsed(Math.floor(merged.durationSec));
+    setPhase("paused");
+    setError("restored");
+  }, [kind, scenarioId, dailyScenario, lang, phase]);
 
   // The daily scenario resolves from IndexedDB (same draw Today.tsx made) —
   // usually near-instant, but the recording UI must wait for the real prompt
@@ -218,6 +343,7 @@ export function Session() {
   async function start(resume = false) {
     setError(supported ? null : "unsupported");
     if (!resume) {
+      takeClosedRef.current = false;
       legsRef.current = [];
       legEndedAtRef.current = null;
       usedTypingRef.current = false;
@@ -263,6 +389,7 @@ export function Session() {
           setError("recognition");
         }
       },
+      onInterrupted: () => interruptRef.current(),
     });
     speechRef.current = session;
     setPhase("recording");
@@ -302,6 +429,8 @@ export function Session() {
   }
 
   function discardNow() {
+    takeClosedRef.current = true;
+    clearDraft();
     speechRef.current?.stop();
     speechRef.current = null;
     legsRef.current = [];
@@ -340,7 +469,7 @@ export function Session() {
 
       setPhase("analyzing");
       try {
-        await saveAndGo(merged, transcript);
+        await saveAndGo();
       } catch (err) {
         // A failed write used to leave the user on an animation with no button
         // and no message, and reloading destroyed the take. The legs are still
@@ -355,49 +484,22 @@ export function Session() {
     }
   }
 
-  async function saveAndGo(merged: ReturnType<typeof mergeLegs>, transcript: string) {
-    const metrics = computeMetrics({
-      segments: merged.segments,
-      pauses: merged.pauses,
-      durationSec: merged.durationSec,
-      lang,
-      speakingSec: merged.speakingSec,
-      typed: usedTypingRef.current,
-    });
-
-    // Both the date and the timestamp derive from the same instant: the start
-    // of the recording. Stamping the date at save time would credit a take
-    // that crossed midnight to the wrong day and break the streak.
-    const startedAt = Date.now() - Math.round(merged.durationSec * 1000);
-
-    const id = await saveSession({
+  async function saveAndGo() {
+    const id = await saveTake({
       kind,
       refId: kind === "daily" ? dailyScenario!.id : scenarioId!,
       day: kind === "daily" ? day : undefined,
       lang,
-      dateISO: sessionDateISO(startedAt),
-      startedAt,
-      tzOffset: new Date(startedAt).getTimezoneOffset(),
-      durationSec: Math.round(merged.durationSec),
-      transcript,
-      segments: merged.segments,
-      metrics,
-      ai: null,
-      scores: blendScores(metrics, null),
-      report: null,
-      // XP stays pending until the full AI analysis lands (no partial awards).
-      progress: {
-        scores: computeEight(metrics, null),
-        overallScore: null,
-        xpEarned: 0,
-        wordOfDayUsed: word ? wordOfDayUsed(transcript, word.word) : false,
-        wpm: metrics.wpm,
-        xpPending: true,
-      },
       promptTitle,
       promptText,
       wordOfDay: word?.word,
+      legs: legsRef.current,
+      usedTyping: usedTypingRef.current,
     });
+    // Saved for real: the draft has done its job, and must never be offered
+    // back (that would store the same take twice).
+    takeClosedRef.current = true;
+    clearDraft();
 
     // Now that there is something worth keeping, ask the browser not to evict
     // it. Deliberately after the first successful save: any prompt then arrives
@@ -437,6 +539,8 @@ export function Session() {
       {error === "unsupported" && <Notice tone="warn">{t("speechUnsupported")}</Notice>}
       {error === "saveFailed" && <Notice tone="bad">{`${t("saveFailedTitle")} ${t("saveFailedBody")}`}</Notice>}
       {error === "recognition" && <Notice tone="bad">{t("recognitionLost")}</Notice>}
+      {error === "interrupted" && <Notice tone="warn">{t("takeInterrupted")}</Notice>}
+      {error === "restored" && <Notice tone="warn">{t("takeRestored")}</Notice>}
 
       {/* Body */}
       {phase === "idle" && (

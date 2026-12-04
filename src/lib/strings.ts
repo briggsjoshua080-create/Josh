@@ -140,6 +140,37 @@ export const strings = {
     en: "Speech recognition stopped — check your microphone or headset, then start again. Anything already transcribed is kept.",
     de: "Die Spracherkennung ist abgebrochen — prüfe Mikrofon oder Headset und starte neu. Bereits Erkanntes bleibt erhalten.",
   },
+  takeInterrupted: {
+    en: "Paused because you left the app or something took the microphone. Your words so far are kept.",
+    de: "Pausiert, weil du die App verlassen hast oder etwas das Mikrofon übernommen hat. Deine bisherigen Worte sind gesichert.",
+  },
+  takeRestored: {
+    en: "We kept your unfinished take. Tap Resume to keep going, or Finish to get your feedback.",
+    de: "Wir haben deine unfertige Aufnahme behalten. Tippe auf Fortsetzen, um weiterzumachen, oder auf Fertig für dein Feedback.",
+  },
+  draftFound: {
+    en: "You have an unfinished take ({n} words). It's safe.",
+    de: "Du hast eine unfertige Aufnahme ({n} Wörter). Sie ist gesichert.",
+  },
+  draftFoundOne: {
+    en: "You have an unfinished take (1 word). It's safe.",
+    de: "Du hast eine unfertige Aufnahme (1 Wort). Sie ist gesichert.",
+  },
+  draftResume: { en: "Resume", de: "Fortsetzen" },
+  draftAnalyse: { en: "Get feedback", de: "Auswerten" },
+  draftTooShort: {
+    en: "Too short for feedback (the coach needs at least 10 words). Resume it or discard it.",
+    de: "Zu kurz für Feedback (der Coach braucht mindestens 10 Wörter). Setz sie fort oder verwirf sie.",
+  },
+  draftSaveFailed: {
+    en: "Couldn't save it right now. It's still kept here; try again in a moment.",
+    de: "Konnte gerade nicht gespeichert werden. Sie bleibt hier erhalten; versuch es gleich noch mal.",
+  },
+  notAnalysedYet: { en: "Tap to get feedback", de: "Tippen für Feedback" },
+  coachStorageFull: {
+    en: "Your phone is out of space, so the feedback couldn't be saved. Free up some space and tap “Get AI coaching” again.",
+    de: "Dein Handy hat keinen Speicher mehr, daher konnte das Feedback nicht gespeichert werden. Schaff etwas Platz und tippe noch mal auf „KI-Coaching holen“.",
+  },
   useWord: { en: "Bonus: use “{w}”", de: "Bonus: Verwende „{w}“" },
   idealRange: { en: "Ideal: {a}–{b}", de: "Ideal: {a}–{b}" },
   maxTime: { en: "Max: {t}", de: "Max.: {t}" },

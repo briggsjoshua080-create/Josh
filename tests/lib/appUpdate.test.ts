@@ -123,3 +123,35 @@ describe("watchForAppUpdates", () => {
     expect(() => watchForAppUpdates()).not.toThrow();
   });
 });
+
+describe("holding an update for a coach request", () => {
+  it("waits for a paid analysis to finish before reloading", async () => {
+    const { fireControllerChange, reload } = mockServiceWorker(true);
+    const { watchForAppUpdates, setHoldsNetworkWork } = await freshModule();
+
+    watchForAppUpdates();
+    setHoldsNetworkWork(true);
+    fireControllerChange();
+    expect(reload).not.toHaveBeenCalled();
+
+    setHoldsNetworkWork(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaving the recorder mid-analysis does not release the hold", async () => {
+    // Saving navigates to Feedback, which unmounts the recorder (unsaved work
+    // false) at the moment the coach request starts: the reload must wait.
+    const { fireControllerChange, reload } = mockServiceWorker(true);
+    const { watchForAppUpdates, setHoldsUnsavedWork, setHoldsNetworkWork } = await freshModule();
+
+    watchForAppUpdates();
+    setHoldsUnsavedWork(true);
+    fireControllerChange();
+    setHoldsNetworkWork(true);
+    setHoldsUnsavedWork(false);
+    expect(reload).not.toHaveBeenCalled();
+
+    setHoldsNetworkWork(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+});

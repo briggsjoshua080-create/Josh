@@ -143,6 +143,22 @@ export async function requestReport(req: CoachRequest): Promise<AiReport> {
   return report;
 }
 
+/** Coach requests still running, by session id. */
+const inflight = new Map<number, Promise<AiReport>>();
+
+/**
+ * requestReport, but at most one at a time per session. Every analysis is a
+ * paid model call: leaving the Feedback screen mid-analysis and coming back
+ * used to start a second one while the first was still running.
+ */
+export function requestReportOnce(sessionId: number, req: CoachRequest): Promise<AiReport> {
+  const existing = inflight.get(sessionId);
+  if (existing) return existing;
+  const p = requestReport(req).finally(() => inflight.delete(sessionId));
+  inflight.set(sessionId, p);
+  return p;
+}
+
 /**
  * Validate the fields the UI actually dereferences, not just `scores`.
  *

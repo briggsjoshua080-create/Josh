@@ -880,3 +880,24 @@ export function requestReportOnce(sessionId: number, req: CoachRequest): Promise
 
 Write down the time and step number of anything that fails and send it to me;
 that's enough for me to reproduce it.
+
+---
+
+## Update 2026-12-04: fixes 1–5 shipped
+
+Approved by Josh and implemented. Time away from the app counts as a pause, the same rule as tapping Pause.
+
+| Fix | Where |
+|---|---|
+| 1. Draft saved continuously (≤ 1 s) and on hide/pagehide; "unfinished take" banner with Resume / Get feedback / Discard | `src/lib/draft.ts`, `src/lib/take.ts`, `src/components/DraftBanner.tsx`, `src/screens/Session.tsx` |
+| 2. Auto-pause when the app is hidden or the mic is muted/ended/interrupted; interim words kept on `onend` | `src/lib/speech.ts`, `src/screens/Session.tsx` |
+| 3. Screen Wake Lock while recording | `src/lib/useWakeLock.ts` |
+| 4. Leaving the recorder by any route keeps the draft; only a confirmed discard drops it | `src/screens/Session.tsx`, `src/components/AppShell.tsx` |
+| 5. One coach request per take, one automatic retry on return/online, honest "out of space" message, no app-update reload mid-analysis, unanalysed takes marked in history | `src/lib/feedback.ts`, `src/screens/Feedback.tsx`, `src/lib/appUpdate.ts`, `src/screens/Progress.tsx` |
+
+Verified: 282 unit tests (16 new), lint and production build pass, plus a 12-step
+headless-browser run of the real app (kill → banner → resume → finish; back
+button mid-take; app hidden mid-take; confirmed discard). Still open from the
+audit (not part of the five): the recorder's daily pick not refreshing at
+midnight while idle (Test 13), and the endless streak shimmer (Test 7). The
+items marked NEEDS DEVICE TEST still need the iPhone script above.
