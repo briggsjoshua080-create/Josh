@@ -53,7 +53,6 @@ export const strings = {
   dailyTipsTitle: { en: "Today's communication insights", de: "Kommunikations-Impulse des Tages" },
   tipDoneXp: { en: "Tick off an insight: +10 XP each", de: "Impuls abhaken: je +10 XP" },
   tipCheckLabel: { en: "Mark as done: {title}", de: "Als erledigt markieren: {title}" },
-  tipXpBadge: { en: "+10 XP", de: "+10 XP" },
   tipSaveFailed: { en: "Couldn't save that tick. Try again.", de: "Haken konnte nicht gespeichert werden. Versuch es erneut." },
 
   // Library (speaking & communication techniques)

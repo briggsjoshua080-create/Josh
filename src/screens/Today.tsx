@@ -187,7 +187,8 @@ function DailyTips() {
         {tips.map((tip, i) => {
           const done = checked.has(i);
           return (
-            <li key={tip.title.en} className="flex items-start gap-3">
+            <li key={tip.title.en} className="flex items-start gap-1">
+              {/* 44px tap target around a 24px visual box; negative margin keeps the list tight */}
               <button
                 type="button"
                 role="checkbox"
@@ -195,19 +196,18 @@ function DailyTips() {
                 aria-label={t("tipCheckLabel", { title: tip.title[lang] })}
                 onClick={() => toggle(i)}
                 data-testid={`tip-check-${i}`}
-                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                  done ? "border-patina bg-patina/20 text-patina-light" : "border-line text-transparent hover:border-patina"
-                }`}
+                className="group -my-2 -ml-2.5 flex h-11 w-11 shrink-0 items-center justify-center"
               >
-                <Icon name="check" size={16} />
+                <span
+                  className={`flex h-6 w-6 items-center justify-center rounded-(--radius-control) border transition-colors ${
+                    done ? "border-patina bg-patina/20 text-patina-light" : "border-line text-transparent group-hover:border-patina"
+                  }`}
+                >
+                  <Icon name="check" size={16} />
+                </span>
               </button>
               <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-accent-dim">
-                  {tip.title[lang]}
-                  <span className={`rounded-full border px-1.5 text-[11px] ${done ? "border-patina/50 text-patina-light" : "border-line text-muted"}`}>
-                    {t("tipXpBadge")}
-                  </span>
-                </p>
+                <p className="text-sm font-medium text-accent-dim">{tip.title[lang]}</p>
                 <p className="mt-1 text-sm leading-relaxed text-ink/85">{tip.body[lang]}</p>
               </div>
             </li>
