@@ -17,9 +17,12 @@ import {
   pickScenario,
   dailyPoolFor,
 } from "./daily";
+import { notifyLocalChange, recordTipRemoval } from "./changes";
 
 /**
- * All user data lives here, on-device. No accounts, no server-side storage.
+ * All user data lives here, on-device: this is the working copy. When the
+ * person is signed in, lib/account.ts syncs it with their account so it
+ * survives a lost phone and follows them to other devices.
  * IndexedDB (not localStorage) because transcripts and history grow long.
  */
 /**
@@ -148,7 +151,9 @@ export function sessionDateISO(startedAt: number): string {
 }
 
 export async function saveSession(s: Session): Promise<number> {
-  return (await db.sessions.add(s)) as number;
+  const id = (await db.sessions.add(s)) as number;
+  notifyLocalChange();
+  return id;
 }
 
 export async function getSession(id: number): Promise<Session | undefined> {
@@ -190,8 +195,12 @@ export async function checkedTipsFor(dateISO = todayISO()): Promise<number[]> {
 export async function setTipChecked(index: number, checked: boolean, dateISO = todayISO()): Promise<boolean> {
   const id = `${dateISO}|${index}`;
   if (checked) await db.tipChecks.put({ id, dateISO, checkedAt: Date.now() });
-  else await db.tipChecks.delete(id);
+  else {
+    await db.tipChecks.delete(id);
+    recordTipRemoval(id, dateISO);
+  }
   await recomputeProgress();
+  notifyLocalChange();
   return checked;
 }
 
@@ -223,6 +232,7 @@ export async function dailyWordIndex(dateISO = todayISO()): Promise<number> {
       recent.map((p) => p.wordIndex),
     );
     await db.dailyPicks.put({ dateISO, wordIndex, pickedAt: Date.now() });
+    notifyLocalChange();
     return wordIndex;
   });
 }
@@ -251,6 +261,7 @@ export async function dailyScenarioId(accountDay: number, dateISO = todayISO()):
       recent.map((p) => p.scenarioId),
     );
     await db.dailyScenarioPicks.put({ dateISO, scenarioId: pick.id, pickedAt: Date.now() });
+    notifyLocalChange();
     return pick.id;
   });
 }
@@ -284,6 +295,7 @@ export async function rerollDailyScenario(accountDay: number, dateISO = todayISO
 
     const pick = pickScenario(dailyPoolFor(accountDay), [...rejectedToday, ...recentIds]);
     await db.dailyScenarioPicks.put({ dateISO, scenarioId: pick.id, pickedAt: Date.now() });
+    notifyLocalChange();
     return pick.id;
   });
 }

@@ -3,6 +3,8 @@ import { useI18n } from "@/lib/i18n";
 import { isStoragePersisted, resetAllData } from "@/lib/db";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/Button";
+import { AccountSection } from "@/components/AccountSection";
+import { deleteAccountData, useAccount } from "@/lib/account";
 import type { Lang } from "@/lib/types";
 import type { StringKey } from "@/lib/strings";
 
@@ -21,6 +23,8 @@ export function Settings() {
   const [busy, setBusy] = useState(false);
   const [resetFailed, setResetFailed] = useState(false);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const { account } = useAccount();
+  const resetItems: StringKey[] = account ? ["resetItemAccount", ...RESET_ITEMS] : RESET_ITEMS;
 
   useEffect(() => {
     let alive = true;
@@ -34,6 +38,9 @@ export function Settings() {
     setBusy(true);
     setResetFailed(false);
     try {
+      // Signed in: delete the account's copy first, or the next sign-in would
+      // bring everything back after a dialog that promised it was gone.
+      if (account) await deleteAccountData();
       await resetAllData();
       // Hard reload only on success: the app boots on empty stores, i.e.
       // first-launch state.
@@ -53,8 +60,10 @@ export function Settings() {
       <h1 className="text-2xl font-semibold text-ink">{t("settingsTitle")}</h1>
       <p className="mt-1 text-sm text-muted">{t("settingsSub")}</p>
 
+      <AccountSection />
+
       {/* Language */}
-      <section className="mt-8">
+      <section className="mt-10">
         <h2 className="label-caps">{t("settingsLanguage")}</h2>
         {/* aria-pressed buttons, not role="radio": a radiogroup owes the user
             arrow-key navigation over a single tab stop, which these never had.
@@ -77,12 +86,12 @@ export function Settings() {
         </div>
       </section>
 
-      {/* Storage — this device holds the only copy, so its durability is worth stating. */}
-      {persisted !== null && (
+      {/* Storage — whether this device holds the only copy is worth stating. */}
+      {(account || persisted !== null) && (
         <section className="mt-10">
           <h2 className="label-caps">{t("storageTitle")}</h2>
           <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
-            {persisted ? t("storagePersisted") : t("storageBestEffort")}
+            {account ? t("storageSynced") : persisted ? t("storagePersisted") : t("storageBestEffort")}
           </p>
         </section>
       )}
@@ -98,7 +107,7 @@ export function Settings() {
         <h2 className="label-caps">{t("settingsDataTitle")}</h2>
         <div className="mt-3 box p-5">
           <h3 className="text-base font-medium text-ink">{t("resetDataTitle")}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">{t("resetDataDesc")}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted">{account ? t("resetDataDescAccount") : t("resetDataDesc")}</p>
           {resetFailed && (
             <p role="alert" className="mt-3 rounded-(--radius-control) bg-bad/10 px-4 py-3 text-sm text-bad">
               {t("resetFailed")}
@@ -125,7 +134,7 @@ export function Settings() {
       >
         <p className="font-medium text-ink">{t("resetConfirmBody")}</p>
         <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
-          {RESET_ITEMS.map((key) => (
+          {resetItems.map((key) => (
             <li key={key}>{t(key)}</li>
           ))}
         </ul>

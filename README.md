@@ -28,8 +28,11 @@ professionalism, scored honestly.
   vocabulary richness) blended with Claude-judged eloquence, phrasing, and
   professionalism. Offline heuristic coaching when the API is unreachable,
   with one-tap retry.
-- **Local-only data**: all sessions, transcripts, and scores live in
-  IndexedDB (Dexie). No accounts, no server-side storage, no paywall.
+- **Local-first data with optional accounts**: sessions, transcripts, and
+  scores live in IndexedDB (Dexie) and work offline. Signing in with email +
+  password (Settings → Account) syncs them to Upstash Redis, so the same
+  email picks up the same progress on any device (`api/account.ts`,
+  `server/account.ts`, `src/lib/account.ts`). No paywall.
 - **Progress**: streak tracking, score trend chart, full session history.
 - **PWA**: installable, offline app shell via service worker.
 

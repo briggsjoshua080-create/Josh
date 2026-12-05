@@ -19,6 +19,7 @@ import { CoachListening } from "@/components/CoachListening";
 import { LoadError } from "@/components/LoadError";
 import { ParticleBurst } from "@/components/kokonut/ParticleBurst";
 import { MetricRadar, MetricRadarSkeleton } from "@/components/progress/MetricRadar";
+import { notifyLocalChange } from "@/lib/changes";
 
 /** Pace meter domain: 60–220 wpm covers everything a human plausibly records. */
 const PACE_DOMAIN: [number, number] = [60, 220];
@@ -168,6 +169,7 @@ export function Feedback() {
           return recomputeProgress();
         });
         unsavedReport.current = null;
+        notifyLocalChange();
       } catch (err) {
         unsavedReport.current = { id: s.id!, report };
         // A full phone, not a lost connection: saying "offline" sent people to

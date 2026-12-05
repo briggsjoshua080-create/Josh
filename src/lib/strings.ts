@@ -467,13 +467,72 @@ export const strings = {
   // Settings
   settingsTitle: { en: "Settings", de: "Einstellungen" },
   settingsSub: {
-    en: "Everything Fakundiae knows lives on this device.",
-    de: "Alles, was Fakundiae weiß, liegt auf diesem Gerät.",
+    en: "Your progress lives on this device, and in your account when you sign in.",
+    de: "Dein Fortschritt liegt auf diesem Gerät – und in deinem Konto, wenn du dich anmeldest.",
+  },
+  accountTitle: { en: "Account", de: "Konto" },
+  accountPitch: {
+    en: "Sign in with your email to save your progress. Use the same email on any device and pick up where you left off.",
+    de: "Melde dich mit deiner E-Mail an, um deinen Fortschritt zu sichern. Mit derselben E-Mail machst du auf jedem Gerät dort weiter, wo du aufgehört hast.",
+  },
+  accountEmail: { en: "Email", de: "E-Mail" },
+  accountPassword: { en: "Password", de: "Passwort" },
+  accountPasswordHint: {
+    en: "At least 8 characters. New email? This creates your account.",
+    de: "Mindestens 8 Zeichen. Neue E-Mail? Dann wird dein Konto angelegt.",
+  },
+  accountSignIn: { en: "Sign in", de: "Anmelden" },
+  accountSigningIn: { en: "Signing in…", de: "Anmeldung läuft…" },
+  accountSignedInAs: { en: "Signed in as {email}", de: "Angemeldet als {email}" },
+  accountCreated: {
+    en: "Account created. Your progress on this device is now saved to it.",
+    de: "Konto angelegt. Dein Fortschritt auf diesem Gerät ist jetzt darin gesichert.",
+  },
+  accountSyncing: { en: "Saving your progress…", de: "Fortschritt wird gesichert…" },
+  accountSynced: { en: "Progress saved to your account.", de: "Fortschritt in deinem Konto gesichert." },
+  accountSyncError: {
+    en: "Couldn't reach the server, so recent changes are only on this device. They'll be saved when you're back online.",
+    de: "Der Server war nicht erreichbar, neue Änderungen liegen nur auf diesem Gerät. Sie werden gesichert, sobald du wieder online bist.",
+  },
+  accountSignOut: { en: "Sign out", de: "Abmelden" },
+  accountSignOutTitle: { en: "Sign out?", de: "Abmelden?" },
+  accountSignOutBody: {
+    en: "Your progress stays in your account and comes back when you sign in again. It will be removed from this device.",
+    de: "Dein Fortschritt bleibt in deinem Konto und ist wieder da, wenn du dich erneut anmeldest. Von diesem Gerät wird er entfernt.",
+  },
+  accountSignOutWorking: { en: "Signing out…", de: "Abmeldung läuft…" },
+  accountSignOutUnsynced: {
+    en: "Your latest changes couldn't be saved to your account yet. Signing out now would lose them. Connect to the internet and try again.",
+    de: "Deine letzten Änderungen konnten noch nicht in deinem Konto gesichert werden. Wenn du dich jetzt abmeldest, gehen sie verloren. Verbinde dich mit dem Internet und versuch es erneut.",
+  },
+  accountErrBadEmail: {
+    en: "That doesn't look like an email address. Check it for typos.",
+    de: "Das sieht nicht nach einer E-Mail-Adresse aus. Prüf sie auf Tippfehler.",
+  },
+  accountErrBadPassword: {
+    en: "The password needs at least 8 characters.",
+    de: "Das Passwort braucht mindestens 8 Zeichen.",
+  },
+  accountErrWrongPassword: {
+    en: "Wrong password for this email. Check it and try again.",
+    de: "Falsches Passwort für diese E-Mail. Prüf es und versuch es erneut.",
+  },
+  accountErrTooMany: {
+    en: "Too many wrong passwords. Wait 15 minutes, then try again.",
+    de: "Zu viele falsche Passwörter. Warte 15 Minuten und versuch es dann erneut.",
+  },
+  accountErrOffline: {
+    en: "You're offline. Connect to the internet and try again.",
+    de: "Du bist offline. Verbinde dich mit dem Internet und versuch es erneut.",
+  },
+  accountErrServer: {
+    en: "Sign-in isn't working right now. Your progress is still on this device; try again later.",
+    de: "Die Anmeldung funktioniert gerade nicht. Dein Fortschritt ist weiter auf diesem Gerät – versuch es später erneut.",
   },
   settingsPrivacyTitle: { en: "Privacy", de: "Datenschutz" },
   settingsPrivacyBody: {
-    en: "Your sessions, scores and transcripts are stored only on this device. To write your coaching report, the text of a transcript is sent to Anthropic (the maker of Claude) and is not kept by Fakundiae. Your browser's speech recognition may also send your audio to its own provider (Chrome uses Google) to turn it into text.",
-    de: "Deine Übungen, Bewertungen und Transkripte werden nur auf diesem Gerät gespeichert. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
+    en: "Your sessions, scores and transcripts are stored on this device, and in your account if you sign in. To write your coaching report, the text of a transcript is sent to Anthropic (the maker of Claude) and is not kept by Fakundiae. Your browser's speech recognition may also send your audio to its own provider (Chrome uses Google) to turn it into text.",
+    de: "Deine Übungen, Bewertungen und Transkripte werden auf diesem Gerät gespeichert – und in deinem Konto, wenn du dich anmeldest. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
   },
   settingsLanguage: { en: "Language", de: "Sprache" },
   settingsDataTitle: { en: "Data", de: "Daten" },
@@ -481,6 +540,10 @@ export const strings = {
   resetDataDesc: {
     en: "Wipe all progress and preferences from this device and start over from day one.",
     de: "Löscht allen Fortschritt und alle Einstellungen von diesem Gerät — du startest wieder bei Tag eins.",
+  },
+  resetDataDescAccount: {
+    en: "Delete your account and all its progress, on this device and on the server, and start over from day one.",
+    de: "Löscht dein Konto und allen Fortschritt darin – auf diesem Gerät und auf dem Server – und du startest wieder bei Tag eins.",
   },
   resetDataButton: { en: "Reset data", de: "Daten zurücksetzen" },
   resetConfirmTitle: { en: "Reset everything?", de: "Wirklich alles zurücksetzen?" },
@@ -494,6 +557,10 @@ export const strings = {
   resetItemRecordings: {
     en: "Saved recordings and transcripts",
     de: "Gespeicherte Aufnahmen und Transkripte",
+  },
+  resetItemAccount: {
+    en: "Your account and everything saved in it",
+    de: "Dein Konto und alles, was darin gesichert ist",
   },
   resetItemSettings: {
     en: "All settings and preferences (back to defaults)",
@@ -528,6 +595,10 @@ export const strings = {
   storagePersisted: {
     en: "Your practice history is marked as persistent, so the browser won't evict it to reclaim space.",
     de: "Dein Übungsverlauf ist als dauerhaft markiert — der Browser löscht ihn nicht, um Platz zu schaffen.",
+  },
+  storageSynced: {
+    en: "Your history is backed up to your account, so clearing the browser or losing this device won't lose it.",
+    de: "Dein Verlauf ist in deinem Konto gesichert – auch wenn der Browser ihn löscht oder du das Gerät verlierst, bleibt er erhalten.",
   },
   storageBestEffort: {
     en: "Your history is stored on a best-effort basis: the browser may delete it if the device runs low on space, and there is no backup. Complete a session to request persistent storage.",

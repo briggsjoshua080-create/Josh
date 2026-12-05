@@ -12,7 +12,7 @@ function devApi(): Plugin {
   return {
     name: "fakundiae-dev-api",
     configureServer(server) {
-      const mount = (route: string, handlerName: "handleFeedback") => {
+      const mount = (route: string, file: string, handlerName: "handleFeedback" | "handleAccount") => {
         server.middlewares.use(route, async (req, res) => {
           if (req.method !== "POST") {
             res.statusCode = 405;
@@ -26,7 +26,7 @@ function devApi(): Plugin {
             // Dev only, and a local server has no proxy in front of it: use the
             // socket peer, not a client-controllable x-forwarded-for entry.
             const ip = req.socket?.remoteAddress || "dev";
-            const mod = await server.ssrLoadModule("/server/coach.ts");
+            const mod = await server.ssrLoadModule(file);
             const out = await mod[handlerName](bodyText, process.env, ip);
             res.statusCode = out.status;
             res.setHeader("content-type", "application/json");
@@ -38,7 +38,8 @@ function devApi(): Plugin {
           }
         });
       };
-      mount("/api/feedback", "handleFeedback");
+      mount("/api/feedback", "/server/coach.ts", "handleFeedback");
+      mount("/api/account", "/server/account.ts", "handleAccount");
     },
   };
 }
