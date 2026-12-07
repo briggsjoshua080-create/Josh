@@ -223,6 +223,17 @@ p {
   color: var(--text-primary);
 }
 
+/* Browser autofill paints its own pale background over inputs, which broke the
+   dark ground (Chrome on Android shows light blue). An inset fill in the
+   control's own colour covers it; text colour needs the -webkit- property. */
+.box-control:-webkit-autofill,
+.box-control:-webkit-autofill:hover,
+.box-control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  box-shadow: 0 0 0 100vmax var(--bg-surface) inset;
+}
+
 .box-control::placeholder {
   color: var(--text-muted);
 }
