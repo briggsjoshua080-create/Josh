@@ -10,6 +10,8 @@ import { Session } from "./screens/Session";
 import { Feedback } from "./screens/Feedback";
 import { Progress } from "./screens/Progress";
 import { Settings } from "./screens/Settings";
+import { ResetPassword } from "./screens/ResetPassword";
+import { ConfirmEmail } from "./screens/ConfirmEmail";
 
 export default function App() {
   // Launch splash: the mark draws itself on every launch. It covers the app
@@ -28,6 +30,8 @@ export default function App() {
           <Route path="/feedback/:id" element={<Feedback />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/reset" element={<ResetPassword />} />
+          <Route path="/confirm" element={<ConfirmEmail />} />
         </Routes>
       </AppShell>
     </MotionConfig>

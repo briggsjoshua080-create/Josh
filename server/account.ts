@@ -1,12 +1,15 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { getRedis } from "./redis.js";
+import { appUrl, linkMessage, passwordChangedMessage, resendMailer, type Lang, type Mailer } from "./mail.js";
 
 /**
  * Email + password accounts, so progress follows the person across devices.
  *
  * Everything lives in the same Upstash Redis the coach's rate limiter uses:
- *   fk:user:{email}   → { salt, hash, createdAt }       (password is scrypt-hashed)
- *   fk:tok:{sha256}   → email                            (sign-in token, 1 year)
+ *   fk:user:{email}   → { salt, hash, createdAt, verified?, minIat? }  (password is scrypt-hashed)
+ *   fk:tok:{sha256}   → { email, iat }                   (sign-in token, 1 year)
+ *   fk:vt:{sha256}    → email                            (confirm-email link, 24 h)
+ *   fk:rt:{sha256}    → email                            (reset-password link, 1 h, single use)
  *   fk:sess:{email}   → hash  startedAt → Session JSON   (one field per take)
  *   fk:ver:{email}    → hash  startedAt → version        (cheap manifest for sync)
  *   fk:misc:{email}   → { tips, words, scenarios }       (small per-day records)
@@ -39,6 +42,12 @@ const MAX_PASSWORD = 200;
 /** Failed sign-ins allowed per email (and per IP) inside the window below. */
 const MAX_FAILURES = 10;
 const FAILURE_WINDOW_SEC = 15 * 60;
+const VERIFY_TTL_SEC = 24 * 60 * 60;
+const RESET_TTL_SEC = 60 * 60;
+/** Emails the app may send per address / per IP in an hour (sign-up, resend, forgot). */
+const MAIL_WINDOW_SEC = 60 * 60;
+const MAX_MAILS_PER_EMAIL = 5;
+const MAX_MAILS_PER_IP = 20;
 /** Vercel caps a function's request body at 4.5 MB; stay well under it. */
 export const MAX_ACCOUNT_BODY_CHARS = 4_000_000;
 /** Most takes one upload may carry; the client batches above this. */
@@ -170,7 +179,16 @@ interface StoredUser {
   salt: string;
   hash: string;
   createdAt: number;
+  /**
+   * False until the owner clicks the link in the confirmation email. Absent on
+   * accounts made before confirmation existed, which count as confirmed.
+   */
+  verified?: boolean;
+  /** Sign-in tokens issued before this moment are void (set by a password reset). */
+  minIat?: number;
 }
+
+const isVerified = (u: StoredUser) => u.verified !== false;
 
 /** Counts a failed sign-in; true once the email or the IP has failed too often. */
 async function tooManyFailures(store: Store, email: string, ip: string): Promise<boolean> {
@@ -186,16 +204,80 @@ async function recordFailure(store: Store, email: string, ip: string): Promise<v
   }
 }
 
-async function emailForToken(store: Store, token: unknown): Promise<string | null> {
-  if (typeof token !== "string" || token.length < 32 || token.length > 128) return null;
-  return store.get<string>(tokenKey(token));
+const sha = (v: string) => createHash("sha256").update(v).digest("hex");
+
+interface Authed {
+  email: string;
+  user: StoredUser;
 }
 
-export async function handleAccount(bodyText: string, env: Env, ip: string, storeOverride?: Store): Promise<Out> {
+/** The account a sign-in token belongs to, or null if it is unknown, expired or voided. */
+async function authenticate(store: Store, token: unknown): Promise<Authed | null> {
+  if (typeof token !== "string" || token.length < 32 || token.length > 128) return null;
+  const rec = await store.get<string | { email: string; iat: number }>(tokenKey(token));
+  if (!rec) return null;
+  // Tokens from before resets existed were stored as a bare email string.
+  const email = typeof rec === "string" ? rec : rec.email;
+  const iat = typeof rec === "string" ? 0 : rec.iat;
+  const user = await store.get<StoredUser>(`fk:user:${email}`);
+  if (!user || (user.minIat && iat < user.minIat)) return null;
+  return { email, user };
+}
+
+async function issueToken(store: Store, email: string): Promise<string> {
+  const token = randomBytes(32).toString("hex");
+  await store.set(tokenKey(token), { email, iat: Date.now() }, { ex: TOKEN_TTL_SEC });
+  return token;
+}
+
+/** A one-off link token. Only its hash is stored, like sign-in tokens. */
+async function issueLinkToken(store: Store, kind: "vt" | "rt", email: string, ttl: number): Promise<string> {
+  const token = randomBytes(32).toString("hex");
+  await store.set(`fk:${kind}:${sha(token)}`, email, { ex: ttl });
+  return token;
+}
+
+async function readLinkToken(store: Store, kind: "vt" | "rt", token: unknown): Promise<string | null> {
+  if (typeof token !== "string" || token.length < 32 || token.length > 128) return null;
+  return store.get<string>(`fk:${kind}:${sha(token)}`);
+}
+
+/** Counts an outgoing email against the per-address and per-IP hourly limits. */
+async function mailAllowed(store: Store, email: string, ip: string): Promise<boolean> {
+  let ok = true;
+  for (const [key, max] of [
+    [`fk:mail:e:${email}`, MAX_MAILS_PER_EMAIL],
+    [`fk:mail:ip:${ip}`, MAX_MAILS_PER_IP],
+  ] as const) {
+    const n = await store.incr(key);
+    if (n === 1) await store.expire(key, MAIL_WINDOW_SEC);
+    if (n > max) ok = false;
+  }
+  return ok;
+}
+
+const langOf = (body: Record<string, unknown>): Lang => (body.lang === "de" ? "de" : "en");
+
+interface Ctx {
+  store: Store;
+  env: Env;
+  ip: string;
+  /** Null when no mail provider is configured (dev, tests). */
+  mail: Mailer | null;
+}
+
+export async function handleAccount(
+  bodyText: string,
+  env: Env,
+  ip: string,
+  storeOverride?: Store,
+  mailerOverride?: Mailer,
+): Promise<Out> {
   if (bodyText.length > MAX_ACCOUNT_BODY_CHARS) return json(413, { error: "too_large" });
 
   const store: Store | null = storeOverride ?? (getRedis(env) as unknown as Store | null);
   if (!store) return json(503, { error: "unavailable" });
+  const ctx: Ctx = { store, env, ip, mail: mailerOverride ?? resendMailer(env) };
 
   let body: Record<string, unknown>;
   try {
@@ -207,11 +289,21 @@ export async function handleAccount(bodyText: string, env: Env, ip: string, stor
 
   switch (body.action) {
     case "signin":
-      return signIn(store, body, ip);
+      return signIn(ctx, body);
     case "sync":
       return sync(store, body);
     case "upload":
       return upload(store, body);
+    case "status":
+      return status(store, body);
+    case "resend":
+      return resendVerification(ctx, body);
+    case "verify":
+      return verifyEmail(store, body);
+    case "forgot":
+      return forgotPassword(ctx, body);
+    case "reset":
+      return resetPassword(ctx, body);
     case "signout": {
       if (typeof body.token === "string") await store.del(tokenKey(body.token));
       return json(200, { ok: true });
@@ -223,12 +315,29 @@ export async function handleAccount(bodyText: string, env: Env, ip: string, stor
   }
 }
 
+async function sendVerification(ctx: Ctx, email: string, lang: Lang): Promise<boolean> {
+  if (!ctx.mail) return false;
+  try {
+    const token = await issueLinkToken(ctx.store, "vt", email, VERIFY_TTL_SEC);
+    await ctx.mail(linkMessage("verify", lang, email, `${appUrl(ctx.env)}/confirm?token=${token}`));
+    return true;
+  } catch (err) {
+    console.error("verification email failed", err);
+    return false;
+  }
+}
+
 /**
  * One form for both cases: an email with no account yet creates one; an
  * existing email must match its password. The reply says which happened, so
  * the screen can tell a typo'd address ("account created") from a sign-in.
+ *
+ * With a mail provider configured, a new account starts unconfirmed: it can
+ * sign in, but nothing syncs until the owner clicks the emailed link, so
+ * nobody can claim an address that isn't theirs.
  */
-async function signIn(store: Store, body: Record<string, unknown>, ip: string): Promise<Out> {
+async function signIn(ctx: Ctx, body: Record<string, unknown>): Promise<Out> {
+  const { store, ip } = ctx;
   const email = normalizeEmail(body.email);
   if (!email) return json(400, { error: "bad_email" });
   const password = body.password;
@@ -241,20 +350,112 @@ async function signIn(store: Store, body: Record<string, unknown>, ip: string): 
   const userKey = `fk:user:${email}`;
   const existing = await store.get<StoredUser>(userKey);
   let created = false;
+  let verified = true;
+  let mailSent = false;
   if (existing) {
     if (!passwordMatches(password, existing.salt, existing.hash)) {
       await recordFailure(store, email, ip);
       return json(401, { error: "wrong_password" });
     }
+    verified = isVerified(existing);
   } else {
+    if (ctx.mail && !(await mailAllowed(store, email, ip))) return json(429, { error: "too_many_emails" });
     const salt = randomBytes(16).toString("hex");
-    await store.set(userKey, { salt, hash: hashPassword(password, salt), createdAt: Date.now() });
+    verified = !ctx.mail;
+    const user: StoredUser = { salt, hash: hashPassword(password, salt), createdAt: Date.now(), verified };
+    await store.set(userKey, user);
     created = true;
+    if (!verified) mailSent = await sendVerification(ctx, email, langOf(body));
   }
 
-  const token = randomBytes(32).toString("hex");
-  await store.set(tokenKey(token), email, { ex: TOKEN_TTL_SEC });
-  return json(200, { token, email, created });
+  return json(200, { token: await issueToken(store, email), email, created, verified, mailSent });
+}
+
+/** Whether the account behind a token has confirmed its email yet. */
+async function status(store: Store, body: Record<string, unknown>): Promise<Out> {
+  const auth = await authenticate(store, body.token);
+  if (!auth) return json(401, { error: "signed_out" });
+  return json(200, { verified: isVerified(auth.user) });
+}
+
+/** Sends the confirmation email again (lost, expired, or never arrived). */
+async function resendVerification(ctx: Ctx, body: Record<string, unknown>): Promise<Out> {
+  const auth = await authenticate(ctx.store, body.token);
+  if (!auth) return json(401, { error: "signed_out" });
+  if (isVerified(auth.user)) return json(200, { verified: true });
+  if (!ctx.mail) return json(503, { error: "unavailable" });
+  if (!(await mailAllowed(ctx.store, auth.email, ctx.ip))) return json(429, { error: "too_many_emails" });
+  if (!(await sendVerification(ctx, auth.email, langOf(body)))) return json(502, { error: "mail_failed" });
+  return json(200, { verified: false });
+}
+
+/** The page behind the emailed link posts here. Safe to open twice. */
+async function verifyEmail(store: Store, body: Record<string, unknown>): Promise<Out> {
+  const email = await readLinkToken(store, "vt", body.token);
+  const user = email ? await store.get<StoredUser>(`fk:user:${email}`) : null;
+  if (!email || !user) return json(400, { error: "bad_token" });
+  if (!isVerified(user)) await store.set(`fk:user:${email}`, { ...user, verified: true });
+  return json(200, { ok: true, email });
+}
+
+/**
+ * Always answers "ok" for a well-formed address, whether or not an account
+ * exists, so the form can't be used to find out who has one.
+ */
+async function forgotPassword(ctx: Ctx, body: Record<string, unknown>): Promise<Out> {
+  const email = normalizeEmail(body.email);
+  if (!email) return json(400, { error: "bad_email" });
+  if (!ctx.mail) return json(503, { error: "unavailable" });
+  if (!(await mailAllowed(ctx.store, email, ctx.ip))) return json(429, { error: "too_many_emails" });
+
+  const user = await ctx.store.get<StoredUser>(`fk:user:${email}`);
+  if (user) {
+    try {
+      const token = await issueLinkToken(ctx.store, "rt", email, RESET_TTL_SEC);
+      await ctx.mail(linkMessage("reset", langOf(body), email, `${appUrl(ctx.env)}/reset?token=${token}`));
+    } catch (err) {
+      // Not surfaced: a different answer here would reveal that the account exists.
+      console.error("reset email failed", err);
+    }
+  }
+  return json(200, { ok: true });
+}
+
+/**
+ * Sets a new password from an emailed link. The link works once; the person is
+ * signed in afterwards, every older sign-in is voided, and the address counts
+ * as confirmed (they just proved they own it).
+ */
+async function resetPassword(ctx: Ctx, body: Record<string, unknown>): Promise<Out> {
+  const { store } = ctx;
+  const password = body.password;
+  if (typeof password !== "string" || password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) {
+    return json(400, { error: "bad_password" });
+  }
+  const email = await readLinkToken(store, "rt", body.token);
+  const user = email ? await store.get<StoredUser>(`fk:user:${email}`) : null;
+  if (!email || !user) return json(400, { error: "bad_token" });
+
+  await store.del(`fk:rt:${sha(body.token as string)}`);
+  const salt = randomBytes(16).toString("hex");
+  await store.set(`fk:user:${email}`, {
+    ...user,
+    salt,
+    hash: hashPassword(password, salt),
+    verified: true,
+    minIat: Date.now(),
+  });
+  // A lockout from earlier wrong guesses shouldn't outlive the fix.
+  await store.del(`fk:fail:e:${email}`);
+
+  if (ctx.mail) {
+    try {
+      await ctx.mail(passwordChangedMessage(langOf(body), email));
+    } catch (err) {
+      console.error("password-changed email failed", err);
+    }
+  }
+  return json(200, { token: await issueToken(store, email), email });
 }
 
 /**
@@ -263,8 +464,10 @@ async function signIn(store: Store, body: Record<string, unknown>, ip: string): 
  * an older copy of), and the keys of the takes the server wants uploaded.
  */
 async function sync(store: Store, body: Record<string, unknown>): Promise<Out> {
-  const email = await emailForToken(store, body.token);
-  if (!email) return json(401, { error: "signed_out" });
+  const auth = await authenticate(store, body.token);
+  if (!auth) return json(401, { error: "signed_out" });
+  if (!isVerified(auth.user)) return json(403, { error: "unverified" });
+  const { email } = auth;
 
   const clientManifest = asNumberRecord(body.manifest);
   const clientMisc = (body.misc && typeof body.misc === "object" ? body.misc : emptyMisc()) as Misc;
@@ -290,8 +493,10 @@ async function sync(store: Store, body: Record<string, unknown>): Promise<Out> {
 
 /** Step two: the client uploads the takes the server asked for. */
 async function upload(store: Store, body: Record<string, unknown>): Promise<Out> {
-  const email = await emailForToken(store, body.token);
-  if (!email) return json(401, { error: "signed_out" });
+  const auth = await authenticate(store, body.token);
+  if (!auth) return json(401, { error: "signed_out" });
+  if (!isVerified(auth.user)) return json(403, { error: "unverified" });
+  const { email } = auth;
   if (!Array.isArray(body.sessions) || body.sessions.length > MAX_UPLOAD_SESSIONS) {
     return json(400, { error: "bad_request" });
   }
@@ -321,8 +526,9 @@ async function upload(store: Store, body: Record<string, unknown>): Promise<Out>
 
 /** Deletes the account and every take stored for it (the reset in Settings, when signed in). */
 async function deleteAccount(store: Store, body: Record<string, unknown>): Promise<Out> {
-  const email = await emailForToken(store, body.token);
-  if (!email) return json(401, { error: "signed_out" });
+  const auth = await authenticate(store, body.token);
+  if (!auth) return json(401, { error: "signed_out" });
+  const { email } = auth;
   await store.del(
     `fk:user:${email}`,
     `fk:sess:${email}`,

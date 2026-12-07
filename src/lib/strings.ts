@@ -525,6 +525,73 @@ export const strings = {
     en: "You're offline. Connect to the internet and try again.",
     de: "Du bist offline. Verbinde dich mit dem Internet und versuch es erneut.",
   },
+  accountForgot: { en: "Forgot password?", de: "Passwort vergessen?" },
+  accountForgotIntro: {
+    en: "Enter your email and we'll send you a link to choose a new password.",
+    de: "Gib deine E-Mail ein, dann schicken wir dir einen Link, mit dem du ein neues Passwort wählst.",
+  },
+  accountForgotSend: { en: "Send reset link", de: "Link senden" },
+  accountForgotSending: { en: "Sending…", de: "Wird gesendet…" },
+  accountForgotSent: {
+    en: "If {email} has an account, a link is on its way. It works for 1 hour. Check your spam folder too.",
+    de: "Wenn für {email} ein Konto existiert, ist ein Link unterwegs. Er gilt 1 Stunde. Schau auch im Spam-Ordner nach.",
+  },
+  accountBackToSignIn: { en: "Back to sign in", de: "Zurück zur Anmeldung" },
+  accountUnverifiedTitle: { en: "Check your inbox", de: "Schau in dein Postfach" },
+  accountUnverifiedBody: {
+    en: "We sent a confirmation link to {email}. Open it to start saving your progress to your account. Until then it stays on this device.",
+    de: "Wir haben einen Bestätigungslink an {email} geschickt. Öffne ihn, damit dein Fortschritt in deinem Konto gesichert wird. Bis dahin bleibt er auf diesem Gerät.",
+  },
+  accountConfirmedCheck: { en: "I've confirmed it", de: "Ich habe bestätigt" },
+  accountNotYet: {
+    en: "Not confirmed yet. Open the link in the email, then try again.",
+    de: "Noch nicht bestätigt. Öffne den Link in der E-Mail und versuch es dann erneut.",
+  },
+  accountResend: { en: "Send the email again", de: "E-Mail erneut senden" },
+  accountResent: { en: "Sent again. It can take a minute to arrive.", de: "Erneut gesendet. Es kann eine Minute dauern." },
+  accountMailFailed: {
+    en: "The email couldn't be sent. Check the address, then use “Send the email again”.",
+    de: "Die E-Mail konnte nicht gesendet werden. Prüf die Adresse und nutze dann „E-Mail erneut senden“.",
+  },
+  accountOtherEmail: { en: "Use a different email", de: "Andere E-Mail verwenden" },
+  accountErrTooManyMails: {
+    en: "Too many emails requested. Wait an hour, then try again.",
+    de: "Zu viele E-Mails angefordert. Warte eine Stunde und versuch es dann erneut.",
+  },
+  accountErrBadLink: {
+    en: "This link has expired or was already used. Request a new one from Settings.",
+    de: "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere in den Einstellungen einen neuen an.",
+  },
+  resetPageTitle: { en: "Choose a new password", de: "Neues Passwort wählen" },
+  resetPageSub: {
+    en: "Your progress stays exactly as it is. Only the password changes.",
+    de: "Dein Fortschritt bleibt genau, wie er ist. Nur das Passwort ändert sich.",
+  },
+  resetPageNew: { en: "New password", de: "Neues Passwort" },
+  resetPageHint: { en: "At least 8 characters.", de: "Mindestens 8 Zeichen." },
+  resetPageSave: { en: "Save password", de: "Passwort speichern" },
+  resetPageSaving: { en: "Saving…", de: "Wird gespeichert…" },
+  resetPageDone: {
+    en: "Password changed. You're signed in and your progress is syncing.",
+    de: "Passwort geändert. Du bist angemeldet und dein Fortschritt wird synchronisiert.",
+  },
+  resetPageDoneOther: {
+    en: "Password changed. This device is signed in to a different account, so sign in again from Settings.",
+    de: "Passwort geändert. Dieses Gerät ist mit einem anderen Konto angemeldet – melde dich in den Einstellungen erneut an.",
+  },
+  resetPageNoLink: {
+    en: "This page needs the link from your email. Request a new one from Settings.",
+    de: "Diese Seite braucht den Link aus deiner E-Mail. Fordere in den Einstellungen einen neuen an.",
+  },
+  confirmPageTitle: { en: "Confirming your email", de: "E-Mail wird bestätigt" },
+  confirmPageDone: {
+    en: "Email confirmed. Your progress is now saved to your account.",
+    de: "E-Mail bestätigt. Dein Fortschritt wird jetzt in deinem Konto gesichert.",
+  },
+  routeReset: { en: "New password", de: "Neues Passwort" },
+  routeConfirm: { en: "Email confirmation", de: "E-Mail-Bestätigung" },
+  goToSettings: { en: "Go to Settings", de: "Zu den Einstellungen" },
+  goToToday: { en: "Go to Today", de: "Zu Heute" },
   accountErrServer: {
     en: "Sign-in isn't working right now. Your progress is still on this device; try again later.",
     de: "Die Anmeldung funktioniert gerade nicht. Dein Fortschritt ist weiter auf diesem Gerät – versuch es später erneut.",

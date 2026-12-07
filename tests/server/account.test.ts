@@ -100,3 +100,127 @@ describe("merge rules", () => {
     expect(m.scenarios.d.scenarioId).toBe("y");
   });
 });
+
+/* ————— Email confirmation and password reset ————— */
+
+import type { MailMessage } from "../../server/mail";
+
+function mailbox() {
+  const sent: MailMessage[] = [];
+  const mailer = async (m: MailMessage) => void sent.push(m);
+  const post = async (store: ReturnType<typeof memoryStore>, body: unknown, ip = "1.1.1.1") => {
+    const out = await handleAccount(JSON.stringify(body), { APP_URL: "https://app.test" }, ip, store, mailer);
+    return { status: out.status, data: JSON.parse(out.body) };
+  };
+  /** The token inside the link of the most recent email. */
+  const lastToken = () => new URL(sent.at(-1)!.text.match(/https?:\/\/\S+/)![0]).searchParams.get("token")!;
+  return { sent, post, lastToken };
+}
+
+describe("email confirmation", () => {
+  it("a new account is unconfirmed: it signs in but cannot sync until the link is used", async () => {
+    const store = memoryStore();
+    const { sent, post, lastToken } = mailbox();
+    const r = await post(store, { action: "signin", email: "n@x.co", password: "password1", lang: "de" });
+    expect(r.data).toMatchObject({ created: true, verified: false, mailSent: true });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toBe("n@x.co");
+    expect(sent[0].subject).toMatch(/bestätige/i); // German, as requested
+    expect(sent[0].text).toContain("https://app.test/confirm?token=");
+
+    expect((await post(store, { action: "sync", token: r.data.token, manifest: {} })).data.error).toBe("unverified");
+    expect((await post(store, { action: "upload", token: r.data.token, sessions: [] })).data.error).toBe("unverified");
+    expect((await post(store, { action: "status", token: r.data.token })).data.verified).toBe(false);
+
+    expect((await post(store, { action: "verify", token: lastToken() })).status).toBe(200);
+    expect((await post(store, { action: "status", token: r.data.token })).data.verified).toBe(true);
+    expect((await post(store, { action: "sync", token: r.data.token, manifest: {} })).status).toBe(200);
+    // Opening the same link again is harmless.
+    expect((await post(store, { action: "verify", token: lastToken() })).status).toBe(200);
+  });
+
+  it("resend sends a fresh link; a bad link is refused", async () => {
+    const store = memoryStore();
+    const { sent, post } = mailbox();
+    const r = await post(store, { action: "signin", email: "n@x.co", password: "password1" });
+    expect((await post(store, { action: "resend", token: r.data.token })).status).toBe(200);
+    expect(sent).toHaveLength(2);
+    expect((await post(store, { action: "verify", token: "f".repeat(64) })).data.error).toBe("bad_token");
+  });
+
+  it("accounts created before confirmation existed keep working", async () => {
+    const store = memoryStore();
+    const old = await call(store, { action: "signin", email: "old@x.co", password: "password1" }); // no mailer: confirmed at once
+    expect(old.data.verified).toBe(true);
+    const { post } = mailbox();
+    const again = await post(store, { action: "signin", email: "old@x.co", password: "password1" });
+    expect(again.data.verified).toBe(true);
+    expect((await post(store, { action: "sync", token: again.data.token, manifest: {} })).status).toBe(200);
+  });
+});
+
+describe("password reset", () => {
+  async function account() {
+    const store = memoryStore();
+    const box = mailbox();
+    const first = await box.post(store, { action: "signin", email: "r@x.co", password: "old-password" });
+    await box.post(store, { action: "verify", token: box.lastToken() });
+    return { store, ...box, firstToken: first.data.token as string };
+  }
+
+  it("emails a one-time link, sets the new password, signs in, and voids older sign-ins", async () => {
+    const { store, sent, post, lastToken, firstToken } = await account();
+    sent.length = 0;
+    expect((await post(store, { action: "forgot", email: "R@x.co", lang: "en" })).data).toEqual({ ok: true });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].text).toContain("https://app.test/reset?token=");
+    const link = lastToken();
+
+    const done = await post(store, { action: "reset", token: link, password: "brand-new-pass" });
+    expect(done.status).toBe(200);
+    expect(done.data.email).toBe("r@x.co");
+    expect(sent.at(-1)!.subject).toMatch(/changed/i); // the "password changed" notice
+
+    // The link is single-use.
+    expect((await post(store, { action: "reset", token: link, password: "another-pass1" })).data.error).toBe("bad_token");
+    // New password works, old one doesn't, the old device's token is dead, the new one is alive.
+    expect((await post(store, { action: "signin", email: "r@x.co", password: "brand-new-pass" })).status).toBe(200);
+    expect((await post(store, { action: "signin", email: "r@x.co", password: "old-password" })).status).toBe(401);
+    expect((await post(store, { action: "sync", token: firstToken, manifest: {} })).data.error).toBe("signed_out");
+    expect((await post(store, { action: "sync", token: done.data.token, manifest: {} })).status).toBe(200);
+  });
+
+  it("answers the same for an address with no account, and sends nothing", async () => {
+    const { store, sent, post } = await account();
+    sent.length = 0;
+    expect((await post(store, { action: "forgot", email: "nobody@x.co" })).data).toEqual({ ok: true });
+    expect(sent).toHaveLength(0);
+  });
+
+  it("resetting also confirms an unconfirmed account and clears a lockout", async () => {
+    const store = memoryStore();
+    const { post, lastToken } = mailbox();
+    await post(store, { action: "signin", email: "u@x.co", password: "password1" }); // never confirmed
+    for (let i = 0; i < 10; i++) await post(store, { action: "signin", email: "u@x.co", password: "wrong-wrong" });
+    expect((await post(store, { action: "signin", email: "u@x.co", password: "password1" })).status).toBe(429);
+    await post(store, { action: "forgot", email: "u@x.co" });
+    const done = await post(store, { action: "reset", token: lastToken(), password: "password2" });
+    expect((await post(store, { action: "status", token: done.data.token })).data.verified).toBe(true);
+    // From another IP: the lockout by address is gone (the one for the first IP rightly stays).
+    expect((await post(store, { action: "signin", email: "u@x.co", password: "password2" }, "2.2.2.2")).status).toBe(200);
+  });
+
+  it("rejects short passwords and limits how many emails one address can trigger", async () => {
+    const { store, post, lastToken } = await account();
+    await post(store, { action: "forgot", email: "r@x.co" });
+    expect((await post(store, { action: "reset", token: lastToken(), password: "short" })).data.error).toBe("bad_password");
+    let last = 200;
+    for (let i = 0; i < 6; i++) last = (await post(store, { action: "forgot", email: "r@x.co" })).status;
+    expect(last).toBe(429);
+  });
+
+  it("says unavailable when no mail provider is configured", async () => {
+    const store = memoryStore();
+    expect((await call(store, { action: "forgot", email: "a@b.co" })).status).toBe(503);
+  });
+});

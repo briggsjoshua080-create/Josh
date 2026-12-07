@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { db, recomputeProgress, resetAllData } from "./db";
 import { onLocalChange, tipRemovals } from "./changes";
-import type { Session } from "./types";
+import type { Lang, Session } from "./types";
 
 /**
  * Email + password sign-in and progress sync (server side: server/account.ts).
@@ -20,6 +20,8 @@ const UPLOAD_BATCH = 40;
 export interface Account {
   email: string;
   token: string;
+  /** False until the emailed confirmation link is used; nothing syncs before that. */
+  verified: boolean;
 }
 
 export type SyncState = "idle" | "syncing" | "error";
@@ -53,7 +55,9 @@ export function useAccount(): Snapshot {
 function readAccount(): Account | null {
   try {
     const v = JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? "null");
-    return v && typeof v.email === "string" && typeof v.token === "string" ? v : null;
+    return v && typeof v.email === "string" && typeof v.token === "string"
+      ? { email: v.email, token: v.token, verified: v.verified !== false }
+      : null;
   } catch {
     return null;
   }
@@ -99,18 +103,76 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
 }
 
 /**
- * Sign in, or create the account if this email is new. Returns whether a new
- * account was created. The device's existing progress is merged in right away.
+ * Sign in, or create the account if this email is new. A new account has to be
+ * confirmed from the email we send before anything syncs; an account that is
+ * already confirmed starts merging this device's progress right away.
  */
-export async function signIn(email: string, password: string): Promise<{ created: boolean }> {
-  const out = await call<{ token: string; email: string; created: boolean }>({
+export async function signIn(
+  email: string,
+  password: string,
+  lang: Lang,
+): Promise<{ created: boolean; verified: boolean; mailSent: boolean }> {
+  const out = await call<{ token: string; email: string; created: boolean; verified: boolean; mailSent: boolean }>({
     action: "signin",
     email,
     password,
+    lang,
   });
-  writeAccount({ email: out.email, token: out.token });
-  await syncNow();
-  return { created: out.created };
+  writeAccount({ email: out.email, token: out.token, verified: out.verified });
+  if (out.verified) await syncNow();
+  return { created: out.created, verified: out.verified, mailSent: out.mailSent };
+}
+
+/** Emails a reset link. The answer is the same whether or not the address has an account. */
+export async function forgotPassword(email: string, lang: Lang): Promise<void> {
+  await call({ action: "forgot", email, lang });
+}
+
+/**
+ * Sets a new password from the emailed link. The person ends up signed in
+ * (and their progress synced) unless this device is signed in as someone else,
+ * in which case nothing is touched and they sign in themselves.
+ */
+export async function resetPassword(token: string, password: string, lang: Lang): Promise<{ signedIn: boolean }> {
+  const out = await call<{ token: string; email: string }>({ action: "reset", token, password, lang });
+  const current = snapshot.account;
+  if (current && current.email !== out.email) return { signedIn: false };
+  writeAccount({ email: out.email, token: out.token, verified: true });
+  void syncNow();
+  return { signedIn: true };
+}
+
+/** The emailed confirmation link. If this device is waiting on that very email, it starts syncing. */
+export async function confirmEmail(token: string): Promise<void> {
+  const out = await call<{ email: string }>({ action: "verify", token });
+  const current = snapshot.account;
+  if (current && current.email === out.email && !current.verified) {
+    writeAccount({ ...current, verified: true });
+    void syncNow();
+  }
+}
+
+/** For a device that is waiting on its confirmation: has the link been used yet? */
+export async function refreshVerification(): Promise<boolean> {
+  const current = snapshot.account;
+  if (!current) return false;
+  if (current.verified) return true;
+  try {
+    const out = await call<{ verified: boolean }>({ action: "status", token: current.token });
+    if (!out.verified) return false;
+  } catch (err) {
+    if (err instanceof AccountError && err.code === "signed_out") writeAccount(null);
+    throw err;
+  }
+  writeAccount({ ...current, verified: true });
+  void syncNow();
+  return true;
+}
+
+export async function resendConfirmation(lang: Lang): Promise<void> {
+  const current = snapshot.account;
+  if (!current) return;
+  await call({ action: "resend", token: current.token, lang });
 }
 
 /**
@@ -121,6 +183,17 @@ export async function signIn(email: string, password: string): Promise<{ created
 export async function signOut(force = false): Promise<void> {
   const account = snapshot.account;
   if (!account) return;
+  if (!account.verified) {
+    // Nothing from this device was ever uploaded, so wiping it would lose it.
+    // Just forget the account; the progress stays on the device.
+    try {
+      await call({ action: "signout", token: account.token });
+    } catch {
+      /* the token expires on its own */
+    }
+    writeAccount(null);
+    return;
+  }
   if (!force) {
     const ok = await syncNow();
     if (!ok) throw new AccountError("unsynced");
@@ -221,7 +294,7 @@ let again = false;
  * follow-up run. Resolves true when the device and the account now match.
  */
 export function syncNow(): Promise<boolean> {
-  if (!snapshot.account) return Promise.resolve(false);
+  if (!snapshot.account || !snapshot.account.verified) return Promise.resolve(false);
   if (inFlight) {
     again = true;
     return inFlight;
@@ -274,6 +347,12 @@ async function runSync(): Promise<boolean> {
     setSnapshot({ sync: "idle", lastSyncedAt: Date.now() });
     return true;
   } catch (err) {
+    if (err instanceof AccountError && err.code === "unverified") {
+      // Confirmation was lost (or never happened): wait for the emailed link.
+      writeAccount({ ...account, verified: false });
+      setSnapshot({ sync: "idle" });
+      return false;
+    }
     if (err instanceof AccountError && err.code === "signed_out") {
       // The token expired or the account was deleted elsewhere. Keep the
       // device's data; the person just has to sign in again.
@@ -289,7 +368,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** Sync shortly after a change, so a burst of writes becomes one upload. */
 export function requestSync(): void {
-  if (!snapshot.account) return;
+  if (!snapshot.account?.verified) return;
   clearTimeout(timer);
   timer = setTimeout(() => void syncNow(), SYNC_DEBOUNCE_MS);
 }
@@ -305,5 +384,5 @@ export function startAccountSync(): void {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") requestSync();
   });
-  if (snapshot.account) void syncNow();
+  if (snapshot.account?.verified) void syncNow();
 }

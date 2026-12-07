@@ -28,6 +28,8 @@ function routeNameKey(pathname: string) {
   if (pathname === "/settings") return "navSettings" as const;
   if (pathname === "/session") return "routeSession" as const;
   if (pathname.startsWith("/feedback")) return "routeFeedback" as const;
+  if (pathname === "/reset") return "routeReset" as const;
+  if (pathname === "/confirm") return "routeConfirm" as const;
   return null;
 }
 
