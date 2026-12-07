@@ -15,6 +15,7 @@ import type { StringKey } from "@/lib/strings";
 import { Button } from "@/components/Button";
 import { FakundiaeMark } from "@/components/FakundiaeMark";
 import { Icon } from "@/components/Icon";
+import { PasswordField } from "@/components/PasswordField";
 
 type Step = "start" | "email" | "login" | "create" | "forgot" | "forgotSent";
 
@@ -52,6 +53,7 @@ export function AuthScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<StringKey | null>(null);
   const [note, setNote] = useState<StringKey | null>(null);
@@ -91,6 +93,7 @@ export function AuthScreen() {
     setNote(null);
     setPassword("");
     setRepeat("");
+    setShowPassword(false);
   }
 
   function submitEmail(e: FormEvent) {
@@ -249,13 +252,16 @@ export function AuthScreen() {
     body = (
       <form onSubmit={submitLogin} className="flex flex-col gap-4" noValidate>
         {emailRow}
-        {field("auth-password", "accountPassword", {
-          type: "password",
-          value: password,
-          set: setPassword,
-          autoComplete: "current-password",
-          autoFocus: true,
-        })}
+        <PasswordField
+          id="auth-password"
+          label="accountPassword"
+          value={password}
+          onChange={setPassword}
+          visible={showPassword}
+          onToggle={() => setShowPassword((v) => !v)}
+          autoComplete="current-password"
+          autoFocus
+        />
         {errorLine}
         <Button type="submit" size="lg" variant="patina" className="w-full" disabled={busy || !password}>
           {busy ? t("authLoggingIn") : t("authLogIn")}
@@ -274,19 +280,25 @@ export function AuthScreen() {
       <form onSubmit={submitCreate} className="flex flex-col gap-4" noValidate>
         {emailRow}
         <p className="text-sm text-muted">{t("authNewHint")}</p>
-        {field("auth-password", "accountPassword", {
-          type: "password",
-          value: password,
-          set: setPassword,
-          autoComplete: "new-password",
-          autoFocus: true,
-        })}
-        {field("auth-repeat", "authRepeatPassword", {
-          type: "password",
-          value: repeat,
-          set: setRepeat,
-          autoComplete: "new-password",
-        })}
+        <PasswordField
+          id="auth-password"
+          label="accountPassword"
+          value={password}
+          onChange={setPassword}
+          visible={showPassword}
+          onToggle={() => setShowPassword((v) => !v)}
+          autoComplete="new-password"
+          autoFocus
+        />
+        <PasswordField
+          id="auth-repeat"
+          label="authRepeatPassword"
+          value={repeat}
+          onChange={setRepeat}
+          visible={showPassword}
+          onToggle={() => setShowPassword((v) => !v)}
+          autoComplete="new-password"
+        />
         {errorLine}
         <p className="text-sm leading-relaxed text-muted">
           {withParts(t("authConsent"), {

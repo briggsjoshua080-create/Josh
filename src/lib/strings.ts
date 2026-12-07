@@ -586,6 +586,8 @@ export const strings = {
   authLoggingIn: { en: "Logging in…", de: "Anmeldung läuft…" },
   authCreate: { en: "Create account", de: "Konto erstellen" },
   authCreating: { en: "Creating account…", de: "Konto wird erstellt…" },
+  passwordShow: { en: "Show password", de: "Passwort anzeigen" },
+  passwordHide: { en: "Hide password", de: "Passwort verbergen" },
   authChange: { en: "Change", de: "Ändern" },
   authRepeatPassword: { en: "Repeat password", de: "Passwort wiederholen" },
   authPasswordsDiffer: {

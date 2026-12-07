@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { resetPassword } from "@/lib/account";
 import { accountErrorKey } from "@/lib/accountErrors";
 import { Button, buttonClass } from "@/components/Button";
+import { PasswordField } from "@/components/PasswordField";
 import type { StringKey } from "@/lib/strings";
 
 /** Where the "Choose a new password" button in the reset email lands. */
@@ -12,6 +13,7 @@ export function ResetPassword() {
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<StringKey | null>(null);
   const [done, setDone] = useState<"in" | "other" | null>(null);
@@ -56,23 +58,20 @@ export function ResetPassword() {
         <>
           <p className="mt-1 max-w-prose text-sm text-muted">{t("resetPageSub")}</p>
           <form onSubmit={submit} className="mt-6 flex max-w-md flex-col gap-4" noValidate>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-ink">{t("resetPageNew")}</span>
-              <input
-                type="password"
-                name="new-password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                aria-describedby="reset-password-hint"
-                className="box-control h-11 px-4 text-base"
-              />
-              <span id="reset-password-hint" className="text-sm text-muted">
-                {t("resetPageHint")}
-              </span>
-            </label>
+            <PasswordField
+              id="reset-password"
+              label="resetPageNew"
+              value={password}
+              onChange={setPassword}
+              visible={showPassword}
+              onToggle={() => setShowPassword((v) => !v)}
+              autoComplete="new-password"
+              autoFocus
+              describedBy="reset-password-hint"
+            />
+            <p id="reset-password-hint" className="-mt-2 text-sm text-muted">
+              {t("resetPageHint")}
+            </p>
             {error && (
               <p role="alert" className="rounded-(--radius-control) bg-bad/10 px-4 py-3 text-sm text-bad">
                 {t(error)}
