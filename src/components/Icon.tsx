@@ -116,6 +116,7 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M12 11v5M12 8h.01" />
     </>
   ),
+  back: <path d="M15 5l-7 7 7 7" />,
   branch: (
     <>
       <circle cx="6" cy="5" r="2" />

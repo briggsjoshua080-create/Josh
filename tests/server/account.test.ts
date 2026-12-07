@@ -224,3 +224,16 @@ describe("password reset", () => {
     expect((await call(store, { action: "forgot", email: "a@b.co" })).status).toBe(503);
   });
 });
+
+describe("lookup (decides log in vs create account)", () => {
+  it("says whether an email has an account, and is limited per IP", async () => {
+    const store = memoryStore();
+    await call(store, { action: "signin", email: "here@x.co", password: "password1" });
+    expect((await call(store, { action: "lookup", email: "HERE@x.co" })).data).toEqual({ exists: true });
+    expect((await call(store, { action: "lookup", email: "new@x.co" })).data).toEqual({ exists: false });
+    expect((await call(store, { action: "lookup", email: "nope" })).data.error).toBe("bad_email");
+    let last = 200;
+    for (let i = 0; i < 45; i++) last = (await call(store, { action: "lookup", email: "new@x.co" })).status;
+    expect(last).toBe(429);
+  });
+});

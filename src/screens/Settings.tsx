@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { isStoragePersisted, resetAllData } from "@/lib/db";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -100,6 +101,17 @@ export function Settings() {
       <section className="mt-10">
         <h2 className="label-caps">{t("settingsPrivacyTitle")}</h2>
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">{t("settingsPrivacyBody")}</p>
+        <p className="mt-2 text-sm text-muted">
+          <Link to="/terms" className="inline-block py-2 underline underline-offset-4 hover:text-ink">
+            {t("legalTerms")}
+          </Link>
+          <span aria-hidden="true" className="mx-2">
+            ·
+          </span>
+          <Link to="/privacy" className="inline-block py-2 underline underline-offset-4 hover:text-ink">
+            {t("legalPrivacy")}
+          </Link>
+        </p>
       </section>
 
       {/* Data */}

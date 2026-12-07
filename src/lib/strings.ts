@@ -471,23 +471,9 @@ export const strings = {
     de: "Dein Fortschritt liegt auf diesem Gerät – und in deinem Konto, wenn du dich anmeldest.",
   },
   accountTitle: { en: "Account", de: "Konto" },
-  accountPitch: {
-    en: "Sign in with your email to save your progress. Use the same email on any device and pick up where you left off.",
-    de: "Melde dich mit deiner E-Mail an, um deinen Fortschritt zu sichern. Mit derselben E-Mail machst du auf jedem Gerät dort weiter, wo du aufgehört hast.",
-  },
   accountEmail: { en: "Email", de: "E-Mail" },
   accountPassword: { en: "Password", de: "Passwort" },
-  accountPasswordHint: {
-    en: "At least 8 characters. New email? This creates your account.",
-    de: "Mindestens 8 Zeichen. Neue E-Mail? Dann wird dein Konto angelegt.",
-  },
-  accountSignIn: { en: "Sign in", de: "Anmelden" },
-  accountSigningIn: { en: "Signing in…", de: "Anmeldung läuft…" },
   accountSignedInAs: { en: "Signed in as {email}", de: "Angemeldet als {email}" },
-  accountCreated: {
-    en: "Account created. Your progress on this device is now saved to it.",
-    de: "Konto angelegt. Dein Fortschritt auf diesem Gerät ist jetzt darin gesichert.",
-  },
   accountSyncing: { en: "Saving your progress…", de: "Fortschritt wird gesichert…" },
   accountSynced: { en: "Progress saved to your account.", de: "Fortschritt in deinem Konto gesichert." },
   accountSyncError: {
@@ -559,8 +545,8 @@ export const strings = {
     de: "Zu viele E-Mails angefordert. Warte eine Stunde und versuch es dann erneut.",
   },
   accountErrBadLink: {
-    en: "This link has expired or was already used. Request a new one from Settings.",
-    de: "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere in den Einstellungen einen neuen an.",
+    en: "This link has expired or was already used. Go back and request a new one.",
+    de: "Dieser Link ist abgelaufen oder wurde schon benutzt. Geh zurück und fordere einen neuen an.",
   },
   resetPageTitle: { en: "Choose a new password", de: "Neues Passwort wählen" },
   resetPageSub: {
@@ -576,12 +562,12 @@ export const strings = {
     de: "Passwort geändert. Du bist angemeldet und dein Fortschritt wird synchronisiert.",
   },
   resetPageDoneOther: {
-    en: "Password changed. This device is signed in to a different account, so sign in again from Settings.",
-    de: "Passwort geändert. Dieses Gerät ist mit einem anderen Konto angemeldet – melde dich in den Einstellungen erneut an.",
+    en: "Password changed. This device is logged in to a different account, so log in again with your new password.",
+    de: "Passwort geändert. Dieses Gerät ist mit einem anderen Konto angemeldet – melde dich mit deinem neuen Passwort erneut an.",
   },
   resetPageNoLink: {
-    en: "This page needs the link from your email. Request a new one from Settings.",
-    de: "Diese Seite braucht den Link aus deiner E-Mail. Fordere in den Einstellungen einen neuen an.",
+    en: "This page needs the link from your email. Go back and choose “Forgot password?” to get a new one.",
+    de: "Diese Seite braucht den Link aus deiner E-Mail. Geh zurück und wähle „Passwort vergessen?“, um einen neuen zu bekommen.",
   },
   confirmPageTitle: { en: "Confirming your email", de: "E-Mail wird bestätigt" },
   confirmPageDone: {
@@ -590,8 +576,78 @@ export const strings = {
   },
   routeReset: { en: "New password", de: "Neues Passwort" },
   routeConfirm: { en: "Email confirmation", de: "E-Mail-Bestätigung" },
-  goToSettings: { en: "Go to Settings", de: "Zu den Einstellungen" },
-  goToToday: { en: "Go to Today", de: "Zu Heute" },
+  goToApp: { en: "Open the app", de: "App öffnen" },
+  // Log-in screen
+  authContinueEmail: { en: "Continue with email", de: "Weiter mit E-Mail" },
+  authContinue: { en: "Continue", de: "Weiter" },
+  authChecking: { en: "One moment…", de: "Einen Moment…" },
+  authBack: { en: "Back", de: "Zurück" },
+  authLogIn: { en: "Log in", de: "Anmelden" },
+  authLoggingIn: { en: "Logging in…", de: "Anmeldung läuft…" },
+  authCreate: { en: "Create account", de: "Konto erstellen" },
+  authCreating: { en: "Creating account…", de: "Konto wird erstellt…" },
+  authChange: { en: "Change", de: "Ändern" },
+  authRepeatPassword: { en: "Repeat password", de: "Passwort wiederholen" },
+  authPasswordsDiffer: {
+    en: "The two passwords don't match. Type the same one twice.",
+    de: "Die beiden Passwörter stimmen nicht überein. Gib zweimal dasselbe ein.",
+  },
+  authNewHint: {
+    en: "New here. Choose a password of at least 8 characters.",
+    de: "Neu hier. Wähle ein Passwort mit mindestens 8 Zeichen.",
+  },
+  authConsent: {
+    en: "By creating an account you agree to the {terms} and the {privacy}.",
+    de: "Mit dem Erstellen eines Kontos stimmst du den {terms} und der {privacy} zu.",
+  },
+  authDevNote: {
+    en: "Use at your own risk. Fakundiae is still in development.",
+    de: "Nutzung auf eigene Gefahr. Fakundiae befindet sich noch in der Entwicklung.",
+  },
+  legalTerms: { en: "Terms of use", de: "Nutzungsbedingungen" },
+  legalPrivacy: { en: "Privacy notice", de: "Datenschutzerklärung" },
+  legalBack: { en: "Back", de: "Zurück" },
+  legalShortVersion: {
+    en: "This is the short version. The full text follows before the official launch.",
+    de: "Das ist die Kurzfassung. Der vollständige Text folgt vor dem offiziellen Start.",
+  },
+  termsTitle: { en: "Terms of use", de: "Nutzungsbedingungen" },
+  termsRisk: { en: "Use at your own risk", de: "Nutzung auf eigene Gefahr" },
+  termsRiskBody: {
+    en: "Fakundiae is provided as it is, without any guarantee. You use it at your own risk. As far as the law allows, we are not liable for losses that come from using it.",
+    de: "Fakundiae wird so bereitgestellt, wie es ist, ohne jede Gewähr. Du nutzt es auf eigene Gefahr. Soweit das Gesetz es erlaubt, haften wir nicht für Schäden, die aus der Nutzung entstehen.",
+  },
+  termsDev: { en: "Still in development", de: "Noch in Entwicklung" },
+  termsDevBody: {
+    en: "Fakundiae is still being built. Features can change, break or disappear, and accounts and saved progress can be lost or reset. Don't rely on it for anything important.",
+    de: "Fakundiae wird noch gebaut. Funktionen können sich ändern, ausfallen oder verschwinden, und Konten und gespeicherter Fortschritt können verloren gehen oder zurückgesetzt werden. Verlass dich nicht darauf, wenn es um etwas Wichtiges geht.",
+  },
+  termsCoach: { en: "The coaching is automated", de: "Das Coaching ist automatisiert" },
+  termsCoachBody: {
+    en: "Feedback and scores come from software and can be wrong. They are practice aids, not professional advice.",
+    de: "Feedback und Bewertungen stammen von einer Software und können falsch sein. Sie sind Übungshilfen, keine professionelle Beratung.",
+  },
+  termsFair: { en: "Fair use", de: "Faire Nutzung" },
+  termsFairBody: {
+    en: "Use the app only for yourself and keep your password private. Don't try to break it or to reach other people's accounts.",
+    de: "Nutze die App nur für dich selbst und halte dein Passwort geheim. Versuche nicht, sie zu stören oder an fremde Konten zu kommen.",
+  },
+  privacyTitle: { en: "Privacy notice", de: "Datenschutzerklärung" },
+  privacyStored: { en: "What we store", de: "Was wir speichern" },
+  privacyStoredBody: {
+    en: "Your email address, your password (only as a scrambled one-way hash, never as text), and your practice history: transcripts, scores, XP and streaks. We do not keep your audio.",
+    de: "Deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash, nie im Klartext) und deinen Übungsverlauf: Transkripte, Bewertungen, XP und Serien. Dein Audio speichern wir nicht.",
+  },
+  privacyShared: { en: "Who else sees it", de: "Wer es sonst sieht" },
+  privacySharedBody: {
+    en: "To write your coaching report, the text of a transcript is sent to Anthropic, the maker of Claude. Your account data is kept with our database host, and emails are sent through Resend. Your browser's speech recognition may send audio to its own provider (Chrome uses Google).",
+    de: "Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic, den Hersteller von Claude, gesendet. Deine Kontodaten liegen bei unserem Datenbank-Anbieter, und E-Mails verschicken wir über Resend. Die Spracherkennung deines Browsers sendet Audio eventuell an ihren eigenen Anbieter (Chrome nutzt Google).",
+  },
+  privacyDelete: { en: "Deleting your data", de: "Deine Daten löschen" },
+  privacyDeleteBody: {
+    en: "In Settings, “Reset data” deletes your account and everything saved in it, on this device and on the server.",
+    de: "In den Einstellungen löscht „Daten zurücksetzen“ dein Konto und alles darin Gespeicherte, auf diesem Gerät und auf dem Server.",
+  },
   accountErrServer: {
     en: "Sign-in isn't working right now. Your progress is still on this device; try again later.",
     de: "Die Anmeldung funktioniert gerade nicht. Dein Fortschritt ist weiter auf diesem Gerät – versuch es später erneut.",

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { confirmEmail } from "@/lib/account";
-import { accountErrorKey } from "@/components/AccountSection";
+import { accountErrorKey } from "@/lib/accountErrors";
 import { buttonClass } from "@/components/Button";
 import type { StringKey } from "@/lib/strings";
 
@@ -37,18 +37,13 @@ export function ConfirmEmail() {
             {t("confirmPageDone")}
           </p>
           <Link to="/" className={`${buttonClass("patina")} mt-6`}>
-            {t("goToToday")}
+            {t("goToApp")}
           </Link>
         </>
       ) : (
-        <>
-          <p role="alert" className="mt-3 max-w-prose text-base leading-relaxed text-ink">
-            {t(state)}
-          </p>
-          <Link to="/settings" className={`${buttonClass("ghost")} mt-6`}>
-            {t("goToSettings")}
-          </Link>
-        </>
+        <p role="alert" className="mt-3 max-w-prose text-base leading-relaxed text-ink">
+          {t(state)}
+        </p>
       )}
     </div>
   );

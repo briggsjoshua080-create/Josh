@@ -48,6 +48,8 @@ const RESET_TTL_SEC = 60 * 60;
 const MAIL_WINDOW_SEC = 60 * 60;
 const MAX_MAILS_PER_EMAIL = 5;
 const MAX_MAILS_PER_IP = 20;
+/** "Does this email have an account?" checks allowed per IP in the failure window. */
+const MAX_LOOKUPS_PER_IP = 40;
 /** Vercel caps a function's request body at 4.5 MB; stay well under it. */
 export const MAX_ACCOUNT_BODY_CHARS = 4_000_000;
 /** Most takes one upload may carry; the client batches above this. */
@@ -294,6 +296,8 @@ export async function handleAccount(
       return sync(store, body);
     case "upload":
       return upload(store, body);
+    case "lookup":
+      return lookup(ctx, body);
     case "status":
       return status(store, body);
     case "resend":
@@ -369,6 +373,21 @@ async function signIn(ctx: Ctx, body: Record<string, unknown>): Promise<Out> {
   }
 
   return json(200, { token: await issueToken(store, email), email, created, verified, mailSent });
+}
+
+/**
+ * Lets the single log-in screen decide between "log in" and "create account"
+ * (which also asks to repeat the password). It tells a stranger whether an
+ * address is registered, as signing in always has, so it is limited per IP.
+ */
+async function lookup(ctx: Ctx, body: Record<string, unknown>): Promise<Out> {
+  const email = normalizeEmail(body.email);
+  if (!email) return json(400, { error: "bad_email" });
+  const key = `fk:look:ip:${ctx.ip}`;
+  const n = await ctx.store.incr(key);
+  if (n === 1) await ctx.store.expire(key, FAILURE_WINDOW_SEC);
+  if (n > MAX_LOOKUPS_PER_IP) return json(429, { error: "too_many_attempts" });
+  return json(200, { exists: !!(await ctx.store.get<StoredUser>(`fk:user:${email}`)) });
 }
 
 /** Whether the account behind a token has confirmed its email yet. */

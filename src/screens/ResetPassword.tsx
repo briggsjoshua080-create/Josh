@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { resetPassword } from "@/lib/account";
-import { accountErrorKey } from "@/components/AccountSection";
+import { accountErrorKey } from "@/lib/accountErrors";
 import { Button, buttonClass } from "@/components/Button";
 import type { StringKey } from "@/lib/strings";
 
@@ -44,19 +44,14 @@ export function ResetPassword() {
           <p role="status" className="mt-3 max-w-prose text-base leading-relaxed text-ink">
             {t(done === "in" ? "resetPageDone" : "resetPageDoneOther")}
           </p>
-          <Link to={done === "in" ? "/" : "/settings"} className={`${buttonClass("patina")} mt-6`}>
-            {t(done === "in" ? "goToToday" : "goToSettings")}
+          <Link to="/" className={`${buttonClass("patina")} mt-6`}>
+            {t("goToApp")}
           </Link>
         </>
       ) : !token ? (
-        <>
-          <p role="alert" className="mt-3 max-w-prose text-base leading-relaxed text-ink">
-            {t("resetPageNoLink")}
-          </p>
-          <Link to="/settings" className={`${buttonClass("ghost")} mt-6`}>
-            {t("goToSettings")}
-          </Link>
-        </>
+        <p role="alert" className="mt-3 max-w-prose text-base leading-relaxed text-ink">
+          {t("resetPageNoLink")}
+        </p>
       ) : (
         <>
           <p className="mt-1 max-w-prose text-sm text-muted">{t("resetPageSub")}</p>

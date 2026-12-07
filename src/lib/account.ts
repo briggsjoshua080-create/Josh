@@ -123,6 +123,11 @@ export async function signIn(
   return { created: out.created, verified: out.verified, mailSent: out.mailSent };
 }
 
+/** Whether this email already has an account, so the log-in screen can ask for the right fields. */
+export async function emailHasAccount(email: string): Promise<boolean> {
+  return (await call<{ exists: boolean }>({ action: "lookup", email })).exists;
+}
+
 /** Emails a reset link. The answer is the same whether or not the address has an account. */
 export async function forgotPassword(email: string, lang: Lang): Promise<void> {
   await call({ action: "forgot", email, lang });
