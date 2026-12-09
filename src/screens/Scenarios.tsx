@@ -11,7 +11,7 @@ import { Button } from "@/components/Button";
 import { CardDeck } from "@/components/CardDeck";
 import { FilterPill } from "@/components/FilterPill";
 import { LoadError } from "@/components/LoadError";
-import { METRIC_KEYS, type CategoryId, type MetricKey, type Scenario, type Session } from "@/lib/types";
+import { METRIC_KEYS, scoreOf, type CategoryId, type MetricKey, type Scenario, type Session } from "@/lib/types";
 
 /** Rounded-up rehearsal length in minutes from the scenario's target range. */
 function estMinutes(s: Scenario): number {
@@ -71,7 +71,7 @@ export function Scenarios() {
     if (latest?.progress) {
       let min = Infinity;
       for (const key of METRIC_KEYS) {
-        const v = latest.progress.scores[key];
+        const v = scoreOf(latest.progress.scores, key);
         if (v !== null && v < min) {
           min = v;
           weakest = key;

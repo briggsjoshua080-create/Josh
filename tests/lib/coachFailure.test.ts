@@ -96,3 +96,44 @@ describe("requestReportOnce", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("a reply missing a required field is a failure", () => {
+  const judged = ["fluency", "confidence", "clarity", "message", "structure", "conciseness", "wordPower", "engagement", "audienceFocus"];
+  const full = () => ({
+    scores: Object.fromEntries(judged.map((k) => [k, 70])),
+    oneLiners: Object.fromEntries([...judged, "pace"].map((k) => [k, "ok"])),
+    drill: "Record it again.",
+    scoreVersion: 2,
+    tighten: { quote: "q", rewrite: "r" },
+    hardToCatch: [],
+    articulation: 70,
+  });
+  const reply = (body: unknown) => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(body), { status: 200 }));
+    return requestReport({ lang: "en", promptTitle: "t", promptText: "p", transcript: "some words", durationSec: 60, metrics: {} as never });
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("accepts a complete reply", async () => {
+    await expect(reply(full())).resolves.toBeTruthy();
+  });
+
+  it("rejects a reply with no score for one of the new metrics", async () => {
+    const r = full();
+    delete (r.scores as Record<string, number>).audienceFocus;
+    await expect(reply(r)).rejects.toMatchObject({ message: "bad_shape" });
+  });
+
+  it("rejects a reply with no drill or a missing one-liner", async () => {
+    const noDrill = full() as Record<string, unknown>;
+    delete noDrill.drill;
+    await expect(reply(noDrill)).rejects.toMatchObject({ message: "bad_shape" });
+    const noLine = full();
+    delete (noLine.oneLiners as Record<string, string>).message;
+    await expect(reply(noLine)).rejects.toMatchObject({ message: "bad_shape" });
+  });
+
+  it("explains a server-side bad_report as an unreadable reply", () => {
+    expect(coachFailureKey("502", "bad_report")).toBe("coachWhyReply");
+  });
+});

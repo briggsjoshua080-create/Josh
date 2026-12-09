@@ -7,8 +7,8 @@ const DAY = 86_400_000;
 
 function report(fixes: { issue: string; action: string }[]): AiReport {
   return {
-    scores: { clarity: 70, confidence: 70, structure: 70, pace: 70, fluency: 70, wordPower: 70, conciseness: 70, engagement: 70 },
-    oneLiners: { clarity: "", confidence: "", structure: "", pace: "", fluency: "", wordPower: "", conciseness: "", engagement: "" },
+    scores: { clarity: 70, confidence: 70, structure: 70, fluency: 70, wordPower: 70, conciseness: 70, engagement: 70, message: 70, audienceFocus: 70 },
+    oneLiners: {},
     improvements: fixes,
     tighten: { quote: "", rewrite: "" },
     hardToCatch: [],
@@ -103,5 +103,23 @@ describe("scenarioContext", () => {
 
   it("is undefined for an id that no longer exists", () => {
     expect(scenarioContext("does-not-exist")).toBeUndefined();
+  });
+});
+
+describe("the drill travels with the history", () => {
+  it("is passed on from the most recent sessions' reports, capped", async () => {
+    const { buildCoachHistory } = await import("@/lib/feedback");
+    const session = (id: number, drill?: string) =>
+      ({
+        id,
+        startedAt: id * 86_400_000,
+        promptTitle: "t",
+        progress: { overallScore: 70 },
+        report: { improvements: [{ issue: "i", action: "a" }], drill },
+      }) as never;
+    const out = buildCoachHistory([session(1, "Open with your point."), session(2), session(3, "x".repeat(900))], session(4));
+    expect(out[0].drill).toHaveLength(400);
+    expect(out[1].drill).toBeUndefined();
+    expect(out[2].drill).toBe("Open with your point.");
   });
 });

@@ -4,8 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { quoted, useI18n } from "@/lib/i18n";
 import { db, getSession, getProgressState, recomputeProgress, allSessions } from "@/lib/db";
 import { requestReportOnce, deliveryCoaching, wordOfDayUsed, buildCoachHistory, scenarioContext, CoachUnavailableError, coachFailureKey, coachFailureCode } from "@/lib/feedback";
-import { type AiReport, type EightScores, type Session } from "@/lib/types";
-import { computeEight, overallFromEight, unscorableMetrics, xpForScore, levelForXp, WORD_OF_DAY_BONUS, type LevelState } from "@/lib/progression";
+import { type AiReport, type CategoryId, type EightScores, type Session } from "@/lib/types";
+import { computeEight, overallFromEight, unscorableMetrics, levelForXp, scoredRefs, trendVsRecent, xpBreakdown, SCORE_VERSION, type LevelState, type ScoredRef } from "@/lib/progression";
 import { CONFIDENCE_LABEL_KEY } from "@/lib/metricMeta";
 import { setHoldsNetworkWork } from "@/lib/appUpdate";
 import { PACE_BAND, wpmSeries } from "@/lib/metrics";
@@ -28,7 +28,6 @@ type Phase = "loading" | "ready" | "offline" | "busy" | "missing" | "failed";
 
 interface Earned {
   xp: number;
-  wordBonus: boolean;
   levelUp: LevelState | null;
 }
 
@@ -47,6 +46,8 @@ export function Feedback() {
   const [coachDetail, setCoachDetail] = useState<string | undefined>(undefined);
   /** The scored session immediately before this one — the radar's dashed ghost. */
   const [previous, setPrevious] = useState<EightScores | null>(null);
+  /** Every other analysed session, for the trend under the grade. */
+  const [others, setOthers] = useState<ScoredRef[]>([]);
   const inFlight = useRef(false);
   /**
    * A report that arrived but could not be stored (phone full). Retry writes
@@ -74,6 +75,7 @@ export function Feedback() {
     let alive = true;
     setSession(null);
     setPrevious(null);
+    setOthers([]);
     setEarned(null);
     setCoachError(null);
     setPhase("loading");
@@ -89,12 +91,14 @@ export function Feedback() {
           return;
         }
         setSession(s);
-        const earlier = (await allSessions())
+        const everything = await allSessions();
+        const earlier = everything
           .filter((o) => o.id !== s.id && o.startedAt < s.startedAt && o.progress?.scores)
           .sort((a, b) => a.startedAt - b.startedAt)
           .pop();
         if (!alive) return;
         setPrevious(earlier?.progress?.scores ?? null);
+        setOthers(scoredRefs(everything.filter((o) => o.id !== s.id)));
         if (s.report) setPhase("ready");
         else await fetchReport(s, () => alive);
       } catch (err) {
@@ -123,7 +127,8 @@ export function Feedback() {
     // A pending app-update reload must not kill a paid request mid-flight.
     setHoldsNetworkWork(true);
     try {
-      const history = buildCoachHistory(await allSessions(), s);
+      const everything = await allSessions();
+      const history = buildCoachHistory(everything, s);
       const held = unsavedReport.current;
       const kept = held && held.id === s.id ? held.report : null;
       const report = kept ?? await requestReportOnce(s.id!, {
@@ -139,10 +144,21 @@ export function Feedback() {
       });
 
       const scores = computeEight(s.metrics, report);
-      const overallScore = overallFromEight(scores, unscorableMetrics(s.metrics))!;
+      const overallScore = overallFromEight(scores, unscorableMetrics(s.metrics), {
+        version: SCORE_VERSION,
+        category: scenarioContext(s.refId)?.category as CategoryId | undefined,
+      })!;
       const wodUsed =
         s.progress?.wordOfDayUsed ?? (s.wordOfDay ? wordOfDayUsed(s.transcript, s.wordOfDay) : false);
-      const xpEarned = xpForScore(overallScore) + (wodUsed ? WORD_OF_DAY_BONUS : 0);
+      // Bonuses are checked against the other analysed sessions, so a second
+      // take on the same day finds the day's bonus already paid.
+      const xp = xpBreakdown({
+        overall: overallScore,
+        wordOfDayUsed: wodUsed,
+        session: s,
+        others: scoredRefs(everything.filter((o) => o.id !== s.id)),
+      });
+      const xpEarned = xp.total;
       const wasPending = s.progress?.xpPending ?? true;
 
       const xpBefore = (await getProgressState()).cumulativeXp;
@@ -153,6 +169,8 @@ export function Feedback() {
         wordOfDayUsed: wodUsed,
         wpm: s.metrics.wpm,
         xpPending: false,
+        scoreVersion: SCORE_VERSION,
+        bonuses: { improvement: xp.improvement, daily: xp.daily },
       };
       // Keep the legacy `scores.overall` in step with the 8-metric score.
       // It was written once at save time from delivery signals only and never
@@ -193,7 +211,6 @@ export function Feedback() {
         const levelNow = levelForXp(after.cumulativeXp);
         setEarned({
           xp: xpEarned,
-          wordBonus: wodUsed,
           levelUp: levelNow.level > levelForXp(xpBefore).level ? levelNow : null,
         });
       }
@@ -283,6 +300,14 @@ export function Feedback() {
   /** Either failure leaves the report unfetched, so the radar degrades the same way. */
   const unanalysed = offline || busy;
   const delivery = deliveryCoaching(m, session.lang);
+  // The letter flips at every ten-point edge, and the AI-judged part of the
+  // score moves a few points between analyses, so the grade is shown with
+  // where it sits against recent form. Only same-version sessions compare.
+  const trend =
+    overall !== null && session.progress?.scoreVersion === SCORE_VERSION && session.progress.xpPending === false
+      ? trendVsRecent(overall, others, session)
+      : null;
+  const bonuses = session.progress?.bonuses;
 
   /**
    * The coach line per metric, shown under the selected radar axis. Offline we
@@ -324,6 +349,21 @@ export function Feedback() {
                 <span className="lectern text-[4rem] leading-none font-semibold text-ink">—</span>
               )}
 
+              {overall !== null && (
+                <div className="mt-4 max-w-prose">
+                  {trend && (
+                    <p
+                      className={`tnum text-sm font-medium ${trend.delta > 0 ? "text-verdigris" : trend.delta < 0 ? "text-bole" : "text-muted"}`}
+                    >
+                      {trend.delta === 0
+                        ? t("gradeTrendFlat", { k: trend.count })
+                        : t(trend.delta > 0 ? "gradeTrendUp" : "gradeTrendDown", { n: Math.abs(trend.delta), k: trend.count })}
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs text-muted">{t("gradeVariesNote")}</p>
+                </div>
+              )}
+
               {/* XP chips */}
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                 {session.progress?.xpPending === false && session.progress.xpEarned > 0 && (
@@ -336,6 +376,16 @@ export function Feedback() {
                 {session.progress?.wordOfDayUsed && session.progress.xpPending === false && (
                   <span className="rounded-full border border-line px-3 py-1 text-xs text-accent-dim">
                     {t("wordBonusChip")}
+                  </span>
+                )}
+                {(bonuses?.daily ?? 0) > 0 && (
+                  <span className="rounded-full border border-line px-3 py-1 text-xs text-accent-dim">
+                    {t("dailyBonusChip", { n: bonuses!.daily! })}
+                  </span>
+                )}
+                {(bonuses?.improvement ?? 0) > 0 && (
+                  <span className="rounded-full border border-line px-3 py-1 text-xs text-accent-dim">
+                    {t("improvementBonusChip", { n: bonuses!.improvement! })}
                   </span>
                 )}
                 {(unanalysed || session.progress?.xpPending !== false) && (
@@ -482,6 +532,13 @@ export function Feedback() {
                   </li>
                 ))}
               </ol>
+              {/* The practice step for fix 1: one exercise, sixty seconds. */}
+              {report.drill?.trim() && (
+                <div className="mt-6">
+                  <h3 className="label-caps">{t("drillTitle")}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink">{report.drill}</p>
+                </div>
+              )}
             </section>
           )}
         </>

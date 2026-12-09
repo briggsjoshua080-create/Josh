@@ -389,7 +389,10 @@ export async function repairTypedSessions(): Promise<number> {
       s.progress.overallScore === null,
   );
   for (const s of broken) {
-    const overallScore = overallFromEight(s.progress!.scores, unscorableMetrics(s.metrics));
+    // Repaired under the rules the session was scored with, never today's.
+    const overallScore = overallFromEight(s.progress!.scores, unscorableMetrics(s.metrics), {
+      version: s.progress!.scoreVersion ?? 1,
+    });
     if (overallScore === null) continue;
     const xpEarned = xpForScore(overallScore) + (s.progress!.wordOfDayUsed ? WORD_OF_DAY_BONUS : 0);
     await db.sessions.update(s.id!, {

@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { allSessions, recomputeProgress } from "@/lib/db";
-import type { Session } from "@/lib/types";
-import { averageEight, levelForXp, type ProgressState } from "@/lib/progression";
+import { NEWER_METRICS, type Session } from "@/lib/types";
+import { averageEight, levelForXp, rollingOverall, type ProgressState } from "@/lib/progression";
+import { letterGrade } from "@/lib/grade";
+import { GradeLetter } from "@/components/GradeLetter";
 import { scoreColorVar } from "@/lib/scoreColor";
 import { buttonClass } from "@/components/Button";
 import { Icon } from "@/components/Icon";
@@ -70,7 +72,9 @@ export function Progress() {
 
   // Headline aggregates run over ALL sessions ever recorded, not a window.
   const allScores = sessions.map((s) => s.progress?.overallScore ?? s.scores.overall);
-  const avgScore = Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length);
+  // The letter follows the rolling average of recent sessions, not the latest
+  // speech: one 79-or-80 take must not flip the grade the profile shows.
+  const recentAvg = rollingOverall(allScores) ?? 0;
   const bestScore = Math.max(...allScores);
 
   // Radar data: the solid polygon is the average of every scored session, the
@@ -82,6 +86,13 @@ export function Progress() {
     .sort((a, b) => a.startedAt - b.startedAt);
   const latest = scored.length > 0 ? scored[scored.length - 1] : null;
   const average = scored.length > 0 ? averageEight(scored.map((s) => s.progress!.scores)) : null;
+  // A profile built only from sessions scored before the content upgrade has no
+  // Message or Audience focus yet; leave those axes off rather than draw gaps.
+  if (average) {
+    for (const key of NEWER_METRICS) {
+      if (average[key] === null) delete (average as Partial<typeof average>)[key];
+    }
+  }
 
   return (
     <div className="pt-2 lg:pt-0">
@@ -107,7 +118,7 @@ export function Progress() {
       {/* ——— Headline aggregates across all sessions ——— */}
       <section className="snap-section mt-8 grid grid-cols-3 gap-4" data-testid="progress-stats">
         <StatTile label={t("sessionsCount")} value={sessions.length} />
-        <StatTile label={t("avgScore")} value={avgScore} />
+        <StatTile label={t("avgScoreRecent")} value={recentAvg} grade={letterGrade(recentAvg)} />
         <StatTile label={t("bestScore")} value={bestScore} />
       </section>
 
@@ -182,10 +193,13 @@ export function Progress() {
   );
 }
 
-function StatTile({ label, value }: { label: string; value: number }) {
+function StatTile({ label, value, grade }: { label: string; value: number; grade?: string }) {
   return (
     <div>
-      <p className="lectern tnum text-2xl font-semibold text-ink">{value}</p>
+      <p className="lectern tnum flex items-baseline gap-2 text-2xl font-semibold text-ink">
+        {value}
+        {grade && <GradeLetter grade={grade} color={scoreColorVar(value)} className="text-lg" />}
+      </p>
       <p className="mt-0.5 text-xs text-muted">{label}</p>
     </div>
   );

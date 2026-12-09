@@ -1,1 +1,1 @@
-{"root":["./vite.config.ts","./server/account.ts","./server/coach.ts","./server/mail.ts","./server/redis.ts","./api/account.ts","./api/feedback.ts"],"version":"6.0.3"}
+{"root":["./vite.config.ts","./server/account.ts","./server/coach.ts","./server/mail.ts","./server/redis.ts","./server/rubric.ts","./api/account.ts","./api/feedback.ts"],"version":"6.0.3"}

@@ -40,7 +40,7 @@ function withAlpha(hex: string, alpha: number): string {
 }
 
 /**
- * The eight-axis speaking profile, shared by two screens: on Feedback it draws
+ * The speaking profile, shared by two screens: on Feedback it draws
  * this session against the one before, on Progress it draws the running average
  * against the latest session. Tap an axis (or a pill) for that metric's score,
  * grade, movement and coach line.
@@ -88,11 +88,21 @@ export function MetricRadar({
   const reduced = useReducedMotion();
   const chartRef = useRef<ChartJS<"radar"> | null>(null);
 
+  /**
+   * The axes this profile has. A session scored before the content upgrade
+   * stores eight metrics and simply has no entry for the two newer ones, so it
+   * is drawn as the eight it was scored on rather than with two phantom gaps.
+   */
+  const keys = useMemo(
+    () => (primary ? METRIC_KEYS.filter((k) => primary[k] !== undefined) : [...METRIC_KEYS]),
+    [primary],
+  );
+
   const lowest = useMemo(() => {
-    if (!primary) return METRIC_KEYS[0];
-    let worst: MetricKey = METRIC_KEYS[0];
+    if (!primary) return keys[0];
+    let worst: MetricKey = keys[0];
     let worstVal = Infinity;
-    for (const key of METRIC_KEYS) {
+    for (const key of keys) {
       const v = primary[key];
       if (v !== null && v < worstVal) {
         worstVal = v;
@@ -100,7 +110,7 @@ export function MetricRadar({
       }
     }
     return worst;
-  }, [primary]);
+  }, [primary, keys]);
   const [selected, setSelected] = useState<MetricKey>(lowest);
 
   /*
@@ -118,7 +128,7 @@ export function MetricRadar({
           getPointLabelPosition?: (i: number) => { left: number; top: number; right: number; bottom: number };
         };
         if (!scale.getPointLabelPosition) return;
-        const next = METRIC_KEYS.map((_, i) => {
+        const next = keys.map((_, i) => {
           const b = scale.getPointLabelPosition!(i);
           return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, w: b.right - b.left, h: b.bottom - b.top };
         });
@@ -130,7 +140,7 @@ export function MetricRadar({
         );
       },
     }),
-    [],
+    [keys],
   );
 
   const colors = useMemo(
@@ -161,8 +171,8 @@ export function MetricRadar({
    * which is the truth. The rest of this component already handled null
    * correctly; the canvas was the only place that didn't.
    */
-  const values = METRIC_KEYS.map((key) => primary[key]);
-  const shortNames = METRIC_KEYS.map((key) => t(METRIC_META[key].shortKey));
+  const values = keys.map((key) => primary[key]);
+  const shortNames = keys.map((key) => t(METRIC_META[key].shortKey));
 
   const datasets = [
     {
@@ -174,9 +184,9 @@ export function MetricRadar({
       backgroundColor: withAlpha(colors.gold, 0.16),
       // A scored point keeps its band colour; an unscored one gets no marker at
       // all, so absence never reads as a bad result.
-      pointRadius: METRIC_KEYS.map((key) => (primary[key] === null ? 0 : 5)),
-      pointHoverRadius: METRIC_KEYS.map((key) => (primary[key] === null ? 0 : 8)),
-      pointBackgroundColor: METRIC_KEYS.map((key) => {
+      pointRadius: keys.map((key) => (primary[key] === null ? 0 : 5)),
+      pointHoverRadius: keys.map((key) => (primary[key] === null ? 0 : 8)),
+      pointBackgroundColor: keys.map((key) => {
         const v = primary[key];
         return v === null ? "transparent" : resolveScoreColor(v);
       }),
@@ -188,7 +198,7 @@ export function MetricRadar({
       ? [
           {
             label: "overlay",
-            data: METRIC_KEYS.map((key) => overlay[key]),
+            data: keys.map((key) => overlay[key] ?? null),
             borderColor: colors.bronze,
             borderWidth: 1.5,
             borderDash: [4, 4],
@@ -232,9 +242,9 @@ export function MetricRadar({
           padding: 10,
           // The selected axis reads brighter and bolder: it is the one the
           // detail card below is about.
-          color: (ctx) => (METRIC_KEYS[ctx.index] === selected ? colors.vellum : colors.gold),
-          font: (ctx) => ({ size: 11, weight: METRIC_KEYS[ctx.index] === selected ? "bold" : "normal" }),
-          callback: (_label, index) => [shortNames[index], String(primary[METRIC_KEYS[index]] ?? "–")],
+          color: (ctx) => (keys[ctx.index] === selected ? colors.vellum : colors.gold),
+          font: (ctx) => ({ size: 11, weight: keys[ctx.index] === selected ? "bold" : "normal" }),
+          callback: (_label, index) => [shortNames[index], String(primary[keys[index]] ?? "–")],
         },
       },
     },
@@ -245,7 +255,7 @@ export function MetricRadar({
     if (!chart) return;
     const elements = chart.getElementsAtEventForMode(event.nativeEvent, "nearest", { intersect: false }, false);
     const first = elements[0];
-    if (first) setSelected(METRIC_KEYS[first.index]);
+    if (first) setSelected(keys[first.index]);
   };
 
   const detail = buildDetail(selected, primary, overlay, oneLiners, deltaOf);
@@ -277,7 +287,7 @@ export function MetricRadar({
             options={options}
             plugins={[labelPlugin]}
             onClick={handleClick}
-            aria-label={`${primaryLabel}: ${METRIC_KEYS.map((key) => {
+            aria-label={`${primaryLabel}: ${keys.map((key) => {
               const v = primary[key];
               return `${t(METRIC_META[key].nameKey)} ${v === null ? t("radarUnscored") : v}`;
             }).join(", ")}`}
@@ -285,7 +295,7 @@ export function MetricRadar({
           {/* Tap targets over the axis labels: the keyboard and screen-reader
               path to each metric, and at least 44px for a thumb. */}
           {labelBoxes.map((box, i) => {
-            const key = METRIC_KEYS[i];
+            const key = keys[i];
             const v = primary[key];
             return (
               <button
@@ -352,7 +362,7 @@ function buildDetail(
   oneLiners: Partial<Record<MetricKey, string>> | undefined,
   deltaOf: "primary" | "overlay",
 ) {
-  const score = primary[key];
+  const score = primary[key] ?? null;
   const overlayScore = overlay?.[key] ?? null;
   const comparable = score !== null && overlayScore !== null;
   return {

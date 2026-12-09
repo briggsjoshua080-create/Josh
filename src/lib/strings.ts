@@ -226,7 +226,7 @@ export const strings = {
   backToToday: { en: "Back to today", de: "Zurück zu Heute" },
   anotherScenario: { en: "Another scenario", de: "Noch ein Szenario" },
 
-  // The eight metrics (progression system)
+  // The scored metrics (progression system)
   metricClarity: { en: "Clarity", de: "Klarheit" },
   metricConfidence: { en: "Confidence", de: "Souveränität" },
   metricStructure: { en: "Structure", de: "Struktur" },
@@ -235,6 +235,8 @@ export const strings = {
   metricWordPower: { en: "Word power", de: "Wortkraft" },
   metricConciseness: { en: "Conciseness", de: "Prägnanz" },
   metricEngagement: { en: "Engagement", de: "Wirkung" },
+  metricMessage: { en: "Message", de: "Kernaussage" },
+  metricAudienceFocus: { en: "Audience focus", de: "Publikumsbezug" },
 
   // Short metric names — radar axis labels, must stay genuinely short
   metricShortClarity: { en: "Clarity", de: "Klarheit" },
@@ -245,6 +247,8 @@ export const strings = {
   metricShortWordPower: { en: "Power", de: "Kraft" },
   metricShortConciseness: { en: "Concise", de: "Prägnanz" },
   metricShortEngagement: { en: "Engage", de: "Wirkung" },
+  metricShortMessage: { en: "Message", de: "Botschaft" },
+  metricShortAudienceFocus: { en: "Audience", de: "Publikum" },
 
   // Speaking profile radar (Progress)
   radarTitle: { en: "Speaking profile", de: "Sprechprofil" },
@@ -334,12 +338,12 @@ export const strings = {
     de: "Wie mühelos ein Zuhörer deinen Gedanken folgt.",
   },
   expConfidence: {
-    en: "How assured you sound — hedge words lower it.",
-    de: "Wie souverän du klingst — Relativierungen senken den Wert.",
+    en: "How assured you sound — hedge words and “just” or “sorry” lower it.",
+    de: "Wie souverän du klingst — Relativierungen sowie „nur“ oder „tut mir leid“ senken den Wert.",
   },
   expStructure: {
-    en: "Opening, body, close — with clear transitions.",
-    de: "Einstieg, Hauptteil, Schluss — mit klaren Übergängen.",
+    en: "A hook to open, clear transitions, a closing line.",
+    de: "Ein Aufhänger zum Einstieg, klare Übergänge, ein Schlusssatz.",
   },
   expPace: {
     en: "Words per minute against the easy-to-follow band.",
@@ -358,8 +362,16 @@ export const strings = {
     de: "Jeder Satz verdient seinen Platz.",
   },
   expEngagement: {
-    en: "Rhetorical devices, vividness, story.",
-    de: "Stilmittel, Bildhaftigkeit, Erzählung.",
+    en: "Examples, stories, numbers and rhetorical devices.",
+    de: "Beispiele, Geschichten, Zahlen und Stilmittel.",
+  },
+  expMessage: {
+    en: "One clear takeaway a listener could repeat.",
+    de: "Eine klare Kernaussage, die ein Zuhörer wiedergeben könnte.",
+  },
+  expAudienceFocus: {
+    en: "Speaking to the listener: “you”, questions, why it matters to them.",
+    de: "Die Zuhörer ansprechen: direkte Anrede, Fragen, warum es sie betrifft.",
   },
 
   // Feedback (redesigned report)
@@ -378,6 +390,16 @@ export const strings = {
   viewStats: { en: "View your stats", de: "Deine Statistik ansehen" },
   improveTitle: { en: "Two things to work on", de: "Zwei Dinge zum Üben" },
   sinceLastTime: { en: "Since last time", de: "Seit dem letzten Mal" },
+  drillTitle: { en: "60-second drill", de: "60-Sekunden-Übung" },
+  gradeTrendUp: { en: "{n} above your last {k} sessions", de: "{n} über deinen letzten {k} Übungen" },
+  gradeTrendDown: { en: "{n} below your last {k} sessions", de: "{n} unter deinen letzten {k} Übungen" },
+  gradeTrendFlat: { en: "In line with your last {k} sessions", de: "Auf dem Niveau deiner letzten {k} Übungen" },
+  gradeVariesNote: {
+    en: "The AI-judged parts can vary slightly between analyses.",
+    de: "Die KI-bewerteten Teile können zwischen Analysen leicht schwanken.",
+  },
+  dailyBonusChip: { en: "+{n} daily practice", de: "+{n} Tagesübung" },
+  improvementBonusChip: { en: "+{n} improvement", de: "+{n} Fortschritt" },
   stylisticTitle: { en: "Stylistic devices", de: "Stilmittel" },
   vocalDeliveryTitle: { en: "Vocal delivery", de: "Stimmlicher Vortrag" },
   articulationLabel: { en: "Articulation", de: "Artikulation" },
@@ -418,6 +440,7 @@ export const strings = {
   },
   sessionsCount: { en: "Sessions", de: "Übungen" },
   avgScore: { en: "Avg. score", de: "Ø-Punkte" },
+  avgScoreRecent: { en: "Recent average", de: "Ø zuletzt" },
   bestScore: { en: "Best", de: "Bestwert" },
   trendTitle: { en: "Score trend", de: "Punkteverlauf" },
   historyTitle: { en: "History", de: "Verlauf" },
