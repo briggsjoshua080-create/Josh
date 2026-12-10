@@ -33,6 +33,13 @@ describe("Pace with a measured microphone trace", () => {
     expect(m.paceScore).toBe(Math.round(0.6 * m.paceWpmScore! + 0.4 * m.vocal!.pauseScore));
   });
 
+  it("scores a monotone low on vocal variety and a lively voice high, end to end", () => {
+    const flat = computeMetrics({ ...input, audio: monotone() });
+    const alive = computeMetrics({ ...input, audio: lively() });
+    expect(computeEight(flat, null).vocalVariety!).toBeLessThan(30);
+    expect(computeEight(alive, null).vocalVariety!).toBeGreaterThan(computeEight(flat, null).vocalVariety! + 40);
+  });
+
   it("is the words-per-minute band alone without audio", () => {
     const m = computeMetrics(input);
     expect(m.vocal).toBeUndefined();
