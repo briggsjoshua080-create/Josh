@@ -9,6 +9,9 @@ export interface TabItem {
   to: string;
   icon: string;
   label: string;
+  /** A small dot on the tab: something is waiting there. Never a count. */
+  dot?: boolean;
+  dotLabel?: string;
 }
 
 const GLIDE = "280ms cubic-bezier(0.16, 1, 0.3, 1)";
@@ -75,9 +78,15 @@ export function FloatingTabBar({
                   animate={isActive ? { scale: [1, 1.14, 1] } : { scale: 1 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <Icon name={it.icon} size={24} />
+                  <span className="relative block">
+                    <Icon name={it.icon} size={24} />
+                    {it.dot && (
+                      <span aria-hidden="true" className="absolute -right-xs top-0 size-dot rounded-full bg-gold" />
+                    )}
+                  </span>
                 </motion.span>
                 <span className="max-w-full truncate">{it.label}</span>
+                {it.dot && <span className="sr-only">{it.dotLabel}</span>}
               </>
             )}
           </NavLink>

@@ -10,6 +10,8 @@ export const strings = {
   navProgress: { en: "Progress", de: "Fortschritt" },
   navSettings: { en: "Settings", de: "Einstellungen" },
   navMain: { en: "Main", de: "Hauptmenü" },
+  backLabel: { en: "Back", de: "Zurück" },
+  todoBadge: { en: "to do", de: "offen" },
   // Route names announced on navigation (see AppShell) — the two screens that
   // have no tab of their own still need to say where you have landed.
   routeSession: { en: "Recording", de: "Aufnahme" },

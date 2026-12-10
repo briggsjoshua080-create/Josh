@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "./Icon";
 import { HeaderStats } from "./HeaderStats";
@@ -6,6 +6,8 @@ import { FloatingTabBar } from "./FloatingTabBar";
 import { tick } from "@/lib/haptics";
 import { useChromeHidden } from "@/lib/useChromeHidden";
 import { TAB_ORDER, isTabPath } from "@/lib/tabs";
+import { useSwipe } from "@/lib/useSwipe";
+import { useTodayPending } from "@/lib/useTodayPending";
 import { useI18n } from "@/lib/i18n";
 import { getHoldsUnsavedWork, subscribeUnsavedWork } from "@/lib/appUpdate";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -33,39 +35,20 @@ function routeNameKey(pathname: string) {
   return null;
 }
 
-/** A horizontal swipe must travel this far and stay flatter than 1:1.4. */
-const SWIPE_MIN_PX = 56;
-const SWIPE_AXIS_RATIO = 1.4;
-
-/**
- * True when the touch began inside something that scrolls horizontally itself
- * (filter-pill rows, carousels) — those keep their native gesture and never
- * page between tabs.
- */
-function insideHorizontalScroller(start: EventTarget | null, stop: HTMLElement): boolean {
-  let node: Element | null = start instanceof Element ? start : null;
-  for (; node && node !== stop; node = node.parentElement) {
-    if (node.scrollWidth > node.clientWidth + 1) {
-      const { overflowX } = getComputedStyle(node);
-      if (overflowX === "auto" || overflowX === "scroll") return true;
-    }
-  }
-  return false;
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const mainRef = useRef<HTMLElement>(null);
-  const touchRef = useRef<{ x: number; y: number } | null>(null);
 
   // While a take exists only in memory, every in-app link is a way to lose it
   // with one stray tap. The tab bar is hidden (it also frees room for the
   // recording controls) and any other link asks first.
   const recording = useSyncExternalStore(subscribeUnsavedWork, getHoldsUnsavedWork, () => false);
   // Header and tab bar slide away on scroll down and return on scroll up.
-  const chromeHidden = useChromeHidden(recording || pathname === "/session");
+  // Focus mode: the take is the whole screen, so no tab bar anywhere on Session.
+  const focusMode = recording || pathname === "/session";
+  const chromeHidden = useChromeHidden(focusMode);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   function guardLinks(e: MouseEvent<HTMLDivElement>) {
     if (!getHoldsUnsavedWork()) return;
@@ -105,27 +88,27 @@ export function AppShell({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  function onTouchStart(e: TouchEvent<HTMLElement>) {
-    touchRef.current = null;
-    if (e.touches.length !== 1) return;
-    if (!TAB_ORDER.includes(pathname)) return;
-    if (mainRef.current && insideHorizontalScroller(e.target, mainRef.current)) return;
-    touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  // Swipe: left/right between tabs; right = back on the pushed screens
+  // (Feedback, Settings). Session is left out — a stray swipe mid-take is costly.
+  const tabIdx = TAB_ORDER.indexOf(pathname);
+  const canGoBack = /^\/(feedback\/|settings$|session$)/.test(pathname);
+  const swipeBack = /^\/(feedback\/|settings$)/.test(pathname);
+  function goBack() {
+    // Opened straight on this screen (no earlier entry): fall back to Today.
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate("/", { replace: true });
   }
-
-  function onTouchEnd(e: TouchEvent<HTMLElement>) {
-    const start = touchRef.current;
-    touchRef.current = null;
-    if (!start) return;
-    const dx = e.changedTouches[0].clientX - start.x;
-    const dy = e.changedTouches[0].clientY - start.y;
-    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * SWIPE_AXIS_RATIO) return;
-    const i = TAB_ORDER.indexOf(pathname);
-    const next = i + (dx < 0 ? 1 : -1); // swipe left → next tab
-    if (next < 0 || next >= TAB_ORDER.length) return;
+  const swipe = useSwipe(tabIdx !== -1 || swipeBack, (dir) => {
+    if (swipeBack) {
+      if (dir === 1) goBack();
+      return;
+    }
+    const next = TAB_ORDER[tabIdx - dir]; // finger left (-1) = next tab
+    if (!next) return;
     tick();
-    navigate(TAB_ORDER[next]);
-  }
+    navigate(next);
+  });
+  const todoDot = useTodayPending() && pathname !== "/";
 
   /** Desktop rail links. The phone uses FloatingTabBar. */
   const navItems = () =>
@@ -193,11 +176,23 @@ export function AppShell({ children }: { children: ReactNode }) {
           }}
         >
           {/* Three equal columns keep the mark optically centred. The left one
-              is empty: the language switch lives in Settings only — a one-tap
-              header toggle flipped the whole app by accident, and it showed the
+              holds the back button on pushed screens and is otherwise empty:
+              the language switch lives in Settings only — a one-tap header
+              toggle flipped the whole app by accident, and it showed the
               language you would switch to, not the one in use. */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-sm">
-            <div aria-hidden="true" />
+            {canGoBack && !recording ? (
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label={t("backLabel")}
+                className="-ml-ms inline-flex h-tap w-tap items-center justify-center justify-self-start text-muted transition-colors duration-150 hover:text-ink"
+              >
+                <Icon name="arrowLeft" size={20} />
+              </button>
+            ) : (
+              <div aria-hidden="true" />
+            )}
             <Logo size={48} />
             {/* While a take is live the header goes quiet: no settings, no
                 streak or XP — just the prompt and the speaker. */}
@@ -233,8 +228,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           ref={mainRef}
           tabIndex={-1}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
+          {...swipe}
           className="mx-auto w-full max-w-(--container-md) flex-1 px-edge pb-tabbar focus:outline-none lg:max-w-(--container-3xl) lg:py-xl lg:pb-xl overflow-x-clip"
         >
           {/* An unfinished take, offered back wherever the user lands. The
@@ -244,10 +238,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
 
-        {/* Mobile tab bar: a floating pill, hidden while a take is being recorded */}
-        {!recording && (
+        {/* Mobile tab bar: a floating pill, hidden on the recorder (focus mode) */}
+        {!focusMode && (
           <FloatingTabBar
-            items={NAV.map((n) => ({ to: n.to, icon: n.icon, label: t(n.key) }))}
+            items={NAV.map((n) => ({
+              to: n.to,
+              icon: n.icon,
+              label: t(n.key),
+              dot: n.to === "/" && todoDot,
+              dotLabel: t("todoBadge"),
+            }))}
             pathname={pathname}
             hidden={chromeHidden}
             label={t("navMain")}
