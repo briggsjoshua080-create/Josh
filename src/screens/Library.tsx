@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useTabReset } from "@/lib/useTabReset";
 import {
   CONTEXT_TAGS,
   EFFECT_TAGS,
@@ -23,6 +24,13 @@ export function Library() {
   const [contextTag, setContextTag] = useState<string | null>(null);
   const [effectTag, setEffectTag] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  // Second tap on the active tab: clear search and filters.
+  useTabReset("/library", () => {
+    setQuery("");
+    setContextTag(null);
+    setEffectTag(null);
+    setOpenId(null);
+  });
 
   const list = useMemo(
     () => searchLibrary(query, contextTag, effectTag, lang),
