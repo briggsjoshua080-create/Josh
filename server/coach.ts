@@ -563,6 +563,7 @@ export async function handleFeedback(
   const userMessage = buildUserMessage(req);
 
   const client = new Anthropic({ apiKey });
+  const startedAt = Date.now();
   try {
     const response = await client.messages.create({
       // Sonnet 5 costs roughly 40% of Opus per token and is well suited to
@@ -576,12 +577,19 @@ export async function handleFeedback(
       max_tokens: 8_000,
       thinking: { type: "adaptive" },
       output_config: {
-        effort: "medium",
+        // Grading a transcript against a fixed checklist doesn't need deep
+        // reasoning; "medium" pushed one call past Vercel's 60s limit.
+        effort: "low",
         format: { type: "json_schema", schema: REPORT_SCHEMA },
       },
       system: SYSTEM_PROMPT[req.lang] + UNTRUSTED_INPUT_NOTICE,
       messages: [{ role: "user", content: userMessage }],
     });
+
+    // Latency evidence: the platform only keeps errors, so successes need a line.
+    console.info(
+      `coach call ${Date.now() - startedAt}ms in=${response.usage?.input_tokens} out=${response.usage?.output_tokens} stop=${response.stop_reason}`,
+    );
 
     if (response.stop_reason === "refusal") {
       return { status: 502, body: JSON.stringify({ error: "refused" }) };

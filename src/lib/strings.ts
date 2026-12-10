@@ -242,6 +242,10 @@ export const strings = {
     en: "Why: your device couldn't reach the server — check your connection and try again.",
     de: "Grund: Dein Gerät hat den Server nicht erreicht — prüfe deine Verbindung und versuch es erneut.",
   },
+  coachWhyTimeout: {
+    en: "Why: the coach took too long to answer. Try again.",
+    de: "Grund: Der Coach hat zu lange gebraucht. Versuch es erneut.",
+  },
   coachWhyNoKey: {
     en: "Why: the server has no coach key configured. Retrying won't help until the key is set.",
     de: "Grund: Auf dem Server ist kein Coach-Schlüssel hinterlegt. Erneut versuchen hilft erst, wenn er gesetzt ist.",
