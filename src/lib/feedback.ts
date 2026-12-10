@@ -80,6 +80,7 @@ export function coachFailureKey(reason: string, detail?: string): StringKey {
   if (detail === "refused" || detail === "truncated" || detail === "empty" || detail === "bad_report") return "coachWhyReply";
   if (reason === "bad_json" || reason === "bad_shape") return "coachWhyReply";
   if (reason === "network") return "coachWhyNetwork";
+  if (reason === "timeout" || reason === "504") return "coachWhyTimeout";
   if (reason === "403" || reason === "405") return "coachWhyBlocked";
   if (reason === "400" || reason === "413") return "coachWhyRejected";
   if (reason === "404") return "coachWhyMissing";
@@ -122,7 +123,9 @@ export async function requestReport(req: CoachRequest): Promise<AiReport> {
     // and the difference decides whether "that took too long, try again" or
     // "you appear to be offline" is the honest thing to show. Collapsing both
     // into "network" sent users to check their wifi instead of retrying.
-    const timedOut = err instanceof DOMException && err.name === "TimeoutError";
+    // Some iOS versions report our own timeout abort as AbortError, so accept both.
+    const name = (err as { name?: string } | null)?.name;
+    const timedOut = name === "TimeoutError" || name === "AbortError";
     throw new CoachUnavailableError(timedOut ? "timeout" : "network");
   }
   if (!res.ok) {

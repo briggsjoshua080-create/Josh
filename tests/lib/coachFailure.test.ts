@@ -72,6 +72,38 @@ describe("requestReport failures", () => {
   });
 });
 
+describe("a slow coach is a timeout, not a lost connection", () => {
+  it("classifies a timeout abort as timeout", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new DOMException("signal timed out", "TimeoutError");
+    });
+    const err = await requestReport(req).catch((e) => e);
+    expect(err.message).toBe("timeout");
+  });
+  it("classifies a plain abort as timeout too (some iOS versions report AbortError)", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new DOMException("aborted", "AbortError");
+    });
+    const err = await requestReport(req).catch((e) => e);
+    expect(err.message).toBe("timeout");
+  });
+  it("still calls a real fetch failure a network error", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("Load failed");
+    });
+    const err = await requestReport(req).catch((e) => e);
+    expect(err.message).toBe("network");
+  });
+  it("has its own plain-language reason in both languages", () => {
+    expect(coachFailureKey("timeout")).toBe("coachWhyTimeout");
+    expect(strings.coachWhyTimeout.en.length).toBeGreaterThan(0);
+    expect(strings.coachWhyTimeout.de.length).toBeGreaterThan(0);
+  });
+  it("treats the server's own 504 as a timeout reason too", () => {
+    expect(coachFailureKey("504")).toBe("coachWhyTimeout");
+  });
+});
+
 describe("requestReportOnce", () => {
   it("never pays for two analyses of the same take at once", async () => {
     const { requestReportOnce } = await import("@/lib/feedback");
