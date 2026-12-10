@@ -33,22 +33,30 @@ describe("REPORT_SCHEMA", () => {
     expect(REPORT_SCHEMA.required).not.toContain("scores");
   });
 
-  it("requires every check of every metric, quote before verdict", () => {
+  it("is one flat list of checks, with the quote before the verdict and a small grammar", () => {
     const rubric = REPORT_SCHEMA.properties.rubric as unknown as {
-      required: string[];
-      properties: Record<string, { required: string[]; properties: Record<string, { required: string[]; properties: object }> }>;
+      type: string;
+      items: { required: string[]; properties: { check: { enum: string[] } } };
     };
-    expect(rubric.required).toEqual([...RUBRIC_METRICS]);
-    for (const metric of RUBRIC_METRICS) {
-      const ids = RUBRIC[metric].map((d) => d.id);
-      expect(rubric.properties[metric].required).toEqual(ids);
-      for (const id of ids) {
-        const check = rubric.properties[metric].properties[id];
-        // Key order is the generation order: the evidence is written first.
-        expect(check.required).toEqual(["evidence", "pass"]);
-        expect(Object.keys(check.properties)).toEqual(["evidence", "pass"]);
-      }
-    }
+    // Nested per-metric objects made the compiled grammar too large for the API.
+    expect(rubric.type).toBe("array");
+    // Key order is the generation order: the evidence is written before the verdict.
+    expect(rubric.items.required).toEqual(["check", "evidence", "pass"]);
+    expect(Object.keys(rubric.items.properties)).toEqual(["check", "evidence", "pass"]);
+    const ids = RUBRIC_METRICS.flatMap((m) => RUBRIC[m].map((d) => d.id));
+    expect(rubric.items.properties.check.enum).toEqual(ids);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("turns the flat list back into scores, and rejects a list that skips a check", () => {
+    const list = RUBRIC_METRICS.flatMap((m) => RUBRIC[m].map((d) => ({ check: d.id, evidence: "a quote", pass: true })));
+    const lines = Object.fromEntries(
+      ["pace", "fluency", "confidence", "vocalVariety", "clarity", "message", "structure", "conciseness", "wordPower", "engagement", "audienceFocus"].map((k) => [k, "x"]),
+    );
+    const base = { oneLiners: lines, drill: "Do this.", articulation: 80, cleanSpeechSeconds: 5 };
+    const out = normalizeReport({ ...base, rubric: list }) as { scores: Record<string, number> };
+    expect(out.scores.clarity).toBe(95);
+    expect(() => normalizeReport({ ...base, rubric: list.slice(1) })).toThrow(RubricError);
   });
 });
 

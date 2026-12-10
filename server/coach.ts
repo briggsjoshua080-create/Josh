@@ -68,38 +68,41 @@ const ONELINER_KEYS = [
  */
 export const SCORE_VERSION = 2;
 
-/**
- * One check: the quote is declared (and therefore generated) before the
- * verdict, so the model has to find its evidence before it commits.
- * Property order is the contract here.
- */
-const CHECK_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["evidence", "pass"],
-  properties: { evidence: { type: "string" }, pass: { type: "boolean" } },
-} as const;
+/** Every check id across all metrics; ids are unique, so the id alone says which metric it belongs to. */
+const CHECK_IDS = RUBRIC_METRICS.flatMap((m) => RUBRIC[m].map((d) => d.id));
 
 /**
- * Every check has its own required key, so a reply that skips one cannot
- * validate — and the model cannot return three checks where four are due.
+ * A flat list instead of one object per metric: nested objects with ~30 distinct
+ * property names made the compiled grammar too large for the API (400). The
+ * list is checked for completeness in normalizeReport, so a reply that skips a
+ * check still fails instead of being scored.
  */
 const RUBRIC_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: [...RUBRIC_METRICS],
-  properties: Object.fromEntries(
-    RUBRIC_METRICS.map((metric) => [
-      metric,
-      {
-        type: "object",
-        additionalProperties: false,
-        required: RUBRIC[metric].map((d) => d.id),
-        properties: Object.fromEntries(RUBRIC[metric].map((d) => [d.id, CHECK_SCHEMA])),
-      },
-    ]),
-  ),
+  type: "array",
+  items: {
+    type: "object",
+    additionalProperties: false,
+    required: ["check", "evidence", "pass"],
+    properties: { check: { type: "string", enum: CHECK_IDS }, evidence: { type: "string" }, pass: { type: "boolean" } },
+  },
 } as const;
+
+/** Rebuild { metric: { checkId: {evidence, pass} } } from the flat list; nested input passes through. */
+function nestRubric(rubric: unknown): unknown {
+  if (!Array.isArray(rubric)) return rubric;
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const metric of RUBRIC_METRICS) {
+    out[metric] = {};
+    for (const def of RUBRIC[metric]) {
+      const hit = rubric.find((c) => typeof c === "object" && c !== null && (c as { check?: unknown }).check === def.id);
+      if (hit) {
+        const { evidence, pass } = hit as { evidence?: unknown; pass?: unknown };
+        out[metric][def.id] = { evidence, pass };
+      }
+    }
+  }
+  return out;
+}
 
 const SCORE_FIELD = { type: "integer" } as const;
 
@@ -178,7 +181,7 @@ Respond with ONLY a single JSON object matching the required schema — no markd
 Rules:
 - Respond entirely in English (the language the user spoke).
 - Quote the user's OWN phrases back verbatim when praising or correcting — specificity is the product.
-- "rubric": you do not type in scores. For each metric listed below, answer its yes/no checks, every one, in the order shown. For EACH check write "evidence" FIRST: a verbatim quote from the transcript, fewer than 15 words, that your verdict rests on (for a "no" the passage that fails the check; for a "yes" on a check about something being absent, the passage you examined most closely). Only THEN write "pass" (true or false). A check without a quote counts as "no", so never leave "evidence" empty. Be strict and consistent: "pass" is true only when the transcript clearly shows it; when unsure, false. The app turns the share of passed checks into the 0–100 score, so judge every check on its own merits and never try to steer the total.
+- "rubric": you do not type in scores. "rubric" is a flat list with one entry for EVERY check listed below (all of them, in the order shown), each entry written as {"check": the check id, "evidence", "pass"}. For EACH entry write "check" first, then "evidence": a verbatim quote from the transcript, fewer than 15 words, that your verdict rests on (for a "no" the passage that fails the check; for a "yes" on a check about something being absent, the passage you examined most closely). Only THEN write "pass" (true or false). A check without a quote counts as "no", so never leave "evidence" empty. Be strict and consistent: "pass" is true only when the transcript clearly shows it; when unsure, false. The app turns the share of passed checks into the 0–100 score, so judge every check on its own merits and never try to steer the total.
 ${rubricPrompt("en")}
   Boundaries between metrics (never charge one flaw to two metrics):
   • "confidence": hedge words ("I think", "maybe", "sort of") and softeners ("just", "sorry", "a little bit") are counted in the metrics and penalised separately by the app, so do NOT fail a confidence check for them a second time.
@@ -209,7 +212,7 @@ Antworte NUR mit einem einzigen JSON-Objekt nach dem geforderten Schema — kein
 Regeln:
 - Antworte vollständig auf Deutsch (die Sprache, in der gesprochen wurde). Duze die Person.
 - Zitiere ihre EIGENEN Formulierungen wörtlich, wenn du lobst oder korrigierst — Präzision ist das Produkt.
-- "rubric": Du trägst keine Punktzahlen ein. Beantworte für jede unten aufgeführte Metrik ihre Ja/Nein-Prüfungen, alle, in der angegebenen Reihenfolge. Schreibe bei JEDER Prüfung ZUERST "evidence": ein wörtliches Zitat aus dem Transkript, weniger als 15 Wörter, auf dem dein Urteil beruht (bei „nein“ die Stelle, die die Prüfung nicht besteht; bei „ja“ zu einer Prüfung über etwas Fehlendes die Stelle, die du am genauesten angesehen hast). ERST DANACH schreibst du "pass" (true oder false). Eine Prüfung ohne Zitat zählt als „nein“ — lass "evidence" also nie leer. Sei streng und konsistent: "pass" ist nur true, wenn das Transkript es klar zeigt; im Zweifel false. Die App macht aus dem Anteil bestandener Prüfungen die Punktzahl von 0–100 — beurteile also jede Prüfung für sich und versuche nie, die Summe zu steuern.
+- "rubric": Du trägst keine Punktzahlen ein. "rubric" ist eine flache Liste mit einem Eintrag für JEDE unten aufgeführte Prüfung (alle, in der angegebenen Reihenfolge), jeder Eintrag als {"check": die Prüfungs-ID, "evidence", "pass"}. Schreibe bei JEDEM Eintrag zuerst "check", dann "evidence": ein wörtliches Zitat aus dem Transkript, weniger als 15 Wörter, auf dem dein Urteil beruht (bei „nein“ die Stelle, die die Prüfung nicht besteht; bei „ja“ zu einer Prüfung über etwas Fehlendes die Stelle, die du am genauesten angesehen hast). ERST DANACH schreibst du "pass" (true oder false). Eine Prüfung ohne Zitat zählt als „nein“ — lass "evidence" also nie leer. Sei streng und konsistent: "pass" ist nur true, wenn das Transkript es klar zeigt; im Zweifel false. Die App macht aus dem Anteil bestandener Prüfungen die Punktzahl von 0–100 — beurteile also jede Prüfung für sich und versuche nie, die Summe zu steuern.
 ${rubricPrompt("de")}
   Abgrenzung zwischen den Metriken (nie einen Fehler zwei Metriken anlasten):
   • "confidence": Relativierungen („ich glaube“, „vielleicht“, „irgendwie“) und Weichmacher („nur“, „tut mir leid“, „ein bisschen“) werden in den Metriken gezählt und von der App separat abgezogen — lass dafür KEINE Souveränitäts-Prüfung ein zweites Mal durchfallen.
@@ -260,7 +263,8 @@ export function normalizeReport(report: unknown): unknown {
   r.articulation = clampInt(r.articulation, 100);
   r.cleanSpeechSeconds = clampInt(r.cleanSpeechSeconds, 3600);
 
-  const rubric = r.rubric;
+  const rubric = nestRubric(r.rubric);
+  r.rubric = rubric;
   if (typeof rubric === "object" && rubric !== null) {
     const scores: Record<string, number> = {};
     for (const metric of RUBRIC_METRICS) {

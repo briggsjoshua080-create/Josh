@@ -61,9 +61,9 @@ describe("the rubric", () => {
   });
 
   it("puts the evidence-first rule into both prompts", () => {
-    expect(SYSTEM_PROMPT.en).toMatch(/"evidence" FIRST/);
+    expect(SYSTEM_PROMPT.en).toMatch(/then "evidence"/);
     expect(SYSTEM_PROMPT.en).toMatch(/fewer than 15 words/);
-    expect(SYSTEM_PROMPT.de).toMatch(/ZUERST "evidence"/);
+    expect(SYSTEM_PROMPT.de).toMatch(/dann "evidence"/);
     expect(SYSTEM_PROMPT.de).toMatch(/weniger als 15 Wörter/);
   });
 
