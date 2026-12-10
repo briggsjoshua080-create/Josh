@@ -9,6 +9,7 @@ export const strings = {
   navLibrary: { en: "Library", de: "Bibliothek" },
   navProgress: { en: "Progress", de: "Fortschritt" },
   navSettings: { en: "Settings", de: "Einstellungen" },
+  navMain: { en: "Main", de: "Hauptmenü" },
   // Route names announced on navigation (see AppShell) — the two screens that
   // have no tab of their own still need to say where you have landed.
   routeSession: { en: "Recording", de: "Aufnahme" },

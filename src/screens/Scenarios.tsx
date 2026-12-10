@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
+import { useTabReset } from "@/lib/useTabReset";
 import { allSessions } from "@/lib/db";
 import { SCENARIOS } from "@/data/scenarios";
 import { CATEGORIES, DIFFICULTY_LABEL } from "@/data/categories";
@@ -29,6 +30,12 @@ export function Scenarios() {
 
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Second tap on the active tab: back to a clean deck.
+  useTabReset("/scenarios", () => {
+    setQuery("");
+    setFilter(null);
+    setView("deck");
+  });
 
   useEffect(() => {
     let alive = true;

@@ -3,6 +3,9 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { Icon } from "./Icon";
 import { HeaderStats } from "./HeaderStats";
+import { FloatingTabBar } from "./FloatingTabBar";
+import { tick } from "@/lib/haptics";
+import { useChromeHidden } from "@/lib/useChromeHidden";
 import { useI18n } from "@/lib/i18n";
 import { getHoldsUnsavedWork, subscribeUnsavedWork } from "@/lib/appUpdate";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -76,6 +79,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // with one stray tap. The tab bar is hidden (it also frees room for the
   // recording controls) and any other link asks first.
   const recording = useSyncExternalStore(subscribeUnsavedWork, getHoldsUnsavedWork, () => false);
+  // Header and tab bar slide away on scroll down and return on scroll up.
+  const chromeHidden = useChromeHidden(recording || pathname === "/session");
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   function guardLinks(e: MouseEvent<HTMLDivElement>) {
     if (!getHoldsUnsavedWork()) return;
@@ -132,9 +137,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     const i = TAB_ORDER.indexOf(pathname);
     const next = i + (dx < 0 ? 1 : -1); // swipe left → next tab
     if (next < 0 || next >= TAB_ORDER.length) return;
+    tick();
     navigate(TAB_ORDER[next]);
   }
 
+  /** Desktop rail links. The phone uses FloatingTabBar. */
   const navItems = () =>
     NAV.map((item) => (
       <NavLink
@@ -143,8 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         end={item.to === "/"}
         data-nav={item.to}
         className={({ isActive }) =>
-          `relative flex items-center gap-ms rounded-(--radius-control) px-ms py-sm transition-colors duration-150 ` +
-          `max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:gap-xs max-lg:px-sm max-lg:py-sm max-lg:text-xs lg:text-base ` +
+          `relative flex items-center gap-ms rounded-(--radius-control) px-ms py-sm text-base transition-colors duration-150 ` +
           (isActive ? (item.to === "/progress" ? "text-patina-light" : "text-gold") : "text-muted hover:text-ink")
         }
       >
@@ -165,13 +171,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[220px_1fr]" onClickCapture={guardLinks}>
       {/* Desktop rail */}
-      <aside onPointerDown={(e) => glideMarkerOnPress(e, "rail")} className="hidden lg:flex flex-col gap-xs border-r hairline px-md py-lg sticky top-0 h-dvh">
+      <aside onPointerDown={glideMarkerOnPress} className="hidden lg:flex flex-col gap-xs border-r hairline px-md py-lg sticky top-0 h-dvh">
         <div className="mb-xl flex flex-col items-center gap-ms px-ms">
           <Logo size={56} />
           <HeaderStats />
         </div>
         {navItems()}
-        <NavMarker pathname={pathname} surface="rail" />
+        <NavMarker pathname={pathname} />
         <div className="mt-auto flex flex-col gap-ms">
           <NavLink
             to="/settings"
@@ -194,7 +200,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             snap scroller would otherwise park it off-screen on the first flick. */}
         <header
           className="lg:hidden sticky top-0 bg-bg/95 backdrop-blur-sm px-edge pt-safe pb-ms"
-          style={{ zIndex: "var(--z-nav)" }}
+          style={{
+            zIndex: "var(--z-nav)",
+            transform: chromeHidden ? "translateY(-100%)" : "none",
+            transition: "transform 220ms var(--ease-out-quint)",
+          }}
         >
           {/* Three equal columns keep the mark optically centred. The left one
               is empty: the language switch lives in Settings only — a one-tap
@@ -255,16 +265,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </motion.div>
         </main>
 
-        {/* Mobile tab bar — hidden while a take is being recorded */}
+        {/* Mobile tab bar: a floating pill, hidden while a take is being recorded */}
         {!recording && (
-          <nav
-            onPointerDown={(e) => glideMarkerOnPress(e, "tabs")}
-            className="lg:hidden fixed inset-x-0 bottom-0 flex justify-around border-t hairline bg-bg/95 backdrop-blur-sm pb-inset pt-xs"
-            style={{ zIndex: "var(--z-nav)" }}
-          >
-            {navItems()}
-            <NavMarker pathname={pathname} surface="tabs" />
-          </nav>
+          <FloatingTabBar
+            items={NAV.map((n) => ({ to: n.to, icon: n.icon, label: t(n.key) }))}
+            pathname={pathname}
+            hidden={chromeHidden}
+            label={t("navMain")}
+          />
         )}
       </div>
 
@@ -291,28 +299,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * "Where you are": one gold marker per navigation surface that slides to the
- * active tab.
- *
- * It used to be a Motion shared-layout animation (layoutId). That measures
- * positions in page coordinates, scroll included — but the tab bar is fixed
- * and the rail sticky, so after scrolling a screen the marker flew in from
- * far off-screen, and with the page transition running alongside it could
- * stall and then jump. Here the position is the active link's offset inside
- * its own bar, which scrolling never changes, animated with a plain CSS
- * transform (the global reduced-motion rule turns it into a jump).
+ * "Where you are" on the desktop rail: one gold marker that slides to the
+ * active link. Position is the link's offset inside the rail (scroll-proof),
+ * animated with a plain CSS transform (the global reduced-motion rule turns it
+ * into a jump). The phone's pill has its own marker in FloatingTabBar.
  */
-function NavMarker({ pathname, surface }: { pathname: string; surface: "rail" | "tabs" }) {
-  // The bar is read through the marker's own parent rather than a ref passed
-  // down: a child's layout effect runs before its parent's ref is attached, so
-  // on first paint a passed-in ref was still null and the marker never showed.
+function NavMarker({ pathname }: { pathname: string }) {
+  // The rail is read through the marker's own parent rather than a ref passed
+  // down: a child's layout effect runs before its parent's ref is attached.
   const ref = useRef<HTMLSpanElement>(null);
-  const [pos, setPos] = useState<{ x: number; y: number; on: boolean; glide: boolean }>({
-    x: 0,
-    y: 0,
-    on: false,
-    glide: false,
-  });
+  const [pos, setPos] = useState<{ y: number; on: boolean; glide: boolean }>({ y: 0, on: false, glide: false });
 
   useLayoutEffect(() => {
     const container = ref.current?.parentElement;
@@ -323,37 +319,25 @@ function NavMarker({ pathname, surface }: { pathname: string; surface: "rail" | 
         setPos((p) => ({ ...p, on: false, glide: false }));
         return;
       }
-      const { x, y } = markerOffset(link, surface);
-      // Glide only from one tab to another: appearing (first paint, coming
-      // back from Settings or a recording) snaps into place instead. An
-      // unchanged position is left alone — ResizeObserver reports once as soon
-      // as it starts observing, and replacing the state there switched the
-      // transition off mid-glide, which made the marker jump.
-      setPos((p) => (p.on && p.x === x && p.y === y ? p : { x, y, on: true, glide: glide && p.on }));
+      const y = markerOffset(link);
+      // Glide only from one link to another; appearing snaps into place.
+      setPos((p) => (p.on && p.y === y ? p : { y, on: true, glide: glide && p.on }));
     };
     place(true);
     const ro = new ResizeObserver(() => place(false));
     ro.observe(container);
     return () => ro.disconnect();
-  }, [pathname, surface]);
+  }, [pathname]);
 
   return (
     <span
       ref={ref}
       aria-hidden="true"
       data-tab-marker=""
-      className={
-        "pointer-events-none absolute left-0 top-0 rounded-full " +
-        (surface === "tabs" ? "h-[2px] " : "w-[3px] ") +
-        (pathname === "/progress" ? "bg-patina" : "bg-accent")
-      }
+      className={"pointer-events-none absolute left-0 top-0 w-[3px] rounded-full " + (pathname === "/progress" ? "bg-patina" : "bg-accent")}
       style={{
-        width: surface === "tabs" ? TAB_MARKER_W : undefined,
-        height: surface === "rail" ? RAIL_MARKER_H : undefined,
-        transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
-        // Own compositor layer: the glide keeps running while the main thread
-        // is busy rendering the incoming screen (Scenarios builds 248 cards),
-        // instead of freezing and then jumping to the end.
+        height: RAIL_MARKER_H,
+        transform: `translate3d(0, ${pos.y}px, 0)`,
         willChange: "transform",
         opacity: pos.on ? 1 : 0,
         transition: pos.glide ? MARKER_GLIDE : "opacity 180ms ease-out",
@@ -362,30 +346,21 @@ function NavMarker({ pathname, surface }: { pathname: string; surface: "rail" | 
   );
 }
 
-const TAB_MARKER_W = 32;
 const RAIL_MARKER_H = 20;
 const MARKER_GLIDE = "transform 320ms cubic-bezier(0.16, 1, 0.3, 1), background-color 320ms ease-out, opacity 180ms ease-out";
 
-/** Where the marker sits for `link`, in its bar's own coordinates (scroll-proof). */
-function markerOffset(link: HTMLElement, surface: "rail" | "tabs") {
-  return surface === "tabs"
-    ? { x: link.offsetLeft + link.offsetWidth / 2 - TAB_MARKER_W / 2, y: link.offsetTop }
-    : { x: link.offsetLeft, y: link.offsetTop + (link.offsetHeight - RAIL_MARKER_H) / 2 };
+/** Where the marker sits for `link`, inside the rail's own coordinates. */
+function markerOffset(link: HTMLElement) {
+  return link.offsetTop + (link.offsetHeight - RAIL_MARKER_H) / 2;
 }
 
-/**
- * Start the glide the moment a finger lands on a tab. Left to React, it began
- * only once the next screen had rendered, which on a heavy screen (Scenarios)
- * meant a visible pause before the marker moved. The render that follows
- * computes the same transform, so it doesn't restart the glide.
- */
-function glideMarkerOnPress(e: PointerEvent<HTMLElement>, surface: "rail" | "tabs") {
+/** Start the glide the moment a finger lands on a rail link, not after the next screen renders. */
+function glideMarkerOnPress(e: PointerEvent<HTMLElement>) {
   const link = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]");
   const marker = e.currentTarget.querySelector<HTMLElement>("[data-tab-marker]");
   if (!link || !marker || marker.style.opacity === "0") return;
-  const { x, y } = markerOffset(link, surface);
   marker.style.transition = MARKER_GLIDE;
-  marker.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  marker.style.transform = `translate3d(0, ${markerOffset(link)}px, 0)`;
 }
 
 /**

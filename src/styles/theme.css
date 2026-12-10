@@ -481,6 +481,16 @@ p {
   scroll-snap-stop: always;
 }
 
+/* Floating tab bar: slides below the screen on scroll down. Reduce Motion
+   turns the slide into a jump through the kill switch below. */
+.tabbar-pill {
+  transition: transform 220ms var(--ease-out-quint), opacity 220ms ease-out;
+}
+.tabbar-away {
+  transform: translateY(calc(100% + var(--spacing-lg) + env(safe-area-inset-bottom)));
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

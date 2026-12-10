@@ -31,7 +31,7 @@
   --spacing-tap: 48px; /* minimum hit area: iOS 44pt and Android 48dp */
   --spacing-cta: 56px; /* large buttons, inputs, stop bar */
   --spacing-mic: 96px; /* record button */
-  --spacing-tabbar: 112px; /* room under the content for the mobile tab bar */
+  --spacing-tabbar: calc(96px + env(safe-area-inset-bottom)); /* room under the content for the floating tab bar */
 
   /* Line heights on the 4px grid. Tailwind's defaults gave 30.8px (xl),
      37.3px (2xl) and 48.9px (4xl). */
@@ -77,4 +77,8 @@
 }
 @utility pb-inset {
   padding-bottom: env(safe-area-inset-bottom);
+}
+/* The floating tab bar's gap to the bottom of the screen. */
+@utility pb-float {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--spacing-sm));
 }
