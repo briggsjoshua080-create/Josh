@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
@@ -36,6 +36,18 @@ export function CardDeck<T>({ items, keyOf, renderCard, renderAction }: CardDeck
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
   }, [n]);
+
+  // A kept-alive tab is hidden with display:none, which resets the scroller to
+  // its first card while `index` still remembers the real one. Put it back
+  // whenever the deck becomes visible again.
+  const indexRef = useRef(0);
+  useEffect(() => {
+    indexRef.current = index;
+  }, [index]);
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (el && indexRef.current > 0) el.scrollTo({ top: indexRef.current * el.clientHeight, behavior: "instant" });
+  }, []);
 
   if (n === 0) return null;
 

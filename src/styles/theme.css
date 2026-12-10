@@ -483,6 +483,21 @@ p {
 
 /* Floating tab bar: slides below the screen on scroll down. Reduce Motion
    turns the slide into a jump through the kill switch below. */
+/* Tab screens slide in when their tab becomes visible (display none -> block
+   restarts the animation). Direction comes from --dir; none on first load. */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 0) * 72px));
+  }
+}
+.tab-pane {
+  animation: tab-in 280ms var(--ease-out-quint) both;
+}
+.tab-pane[data-dir="0"] {
+  animation: none;
+}
+
 .tabbar-pill {
   transition: transform 220ms var(--ease-out-quint), opacity 220ms ease-out;
 }
