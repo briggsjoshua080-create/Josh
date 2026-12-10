@@ -182,7 +182,7 @@ export function Feedback() {
       try {
         // One transaction: the report and the XP total land together or not
         // at all. Separately, a kill in between left the header's XP stale.
-        after = await db.transaction("rw", db.sessions, db.progress, async () => {
+        after = await db.transaction("rw", db.sessions, db.progress, db.tipChecks, async () => {
           await db.sessions.update(s.id!, { report, progress, scores: legacyScores });
           return recomputeProgress();
         });
