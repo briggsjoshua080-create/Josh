@@ -235,6 +235,7 @@ export const strings = {
   metricWordPower: { en: "Word power", de: "Wortkraft" },
   metricConciseness: { en: "Conciseness", de: "Prägnanz" },
   metricEngagement: { en: "Engagement", de: "Wirkung" },
+  metricVocalVariety: { en: "Vocal variety", de: "Stimmvariation" },
   metricMessage: { en: "Message", de: "Kernaussage" },
   metricAudienceFocus: { en: "Audience focus", de: "Publikumsbezug" },
 
@@ -247,6 +248,7 @@ export const strings = {
   metricShortWordPower: { en: "Power", de: "Kraft" },
   metricShortConciseness: { en: "Concise", de: "Prägnanz" },
   metricShortEngagement: { en: "Engage", de: "Wirkung" },
+  metricShortVocalVariety: { en: "Voice", de: "Stimme" },
   metricShortMessage: { en: "Message", de: "Botschaft" },
   metricShortAudienceFocus: { en: "Audience", de: "Publikum" },
 
@@ -346,8 +348,8 @@ export const strings = {
     de: "Ein Aufhänger zum Einstieg, klare Übergänge, ein Schlusssatz.",
   },
   expPace: {
-    en: "Words per minute against the easy-to-follow band.",
-    de: "Wörter pro Minute im gut folgbaren Bereich.",
+    en: "Words per minute in the easy-to-follow band, and how well your pauses sit.",
+    de: "Wörter pro Minute im gut folgbaren Bereich und wie gut deine Pausen sitzen.",
   },
   expFluency: {
     en: "Fillers, false starts, and repeated words.",
@@ -364,6 +366,10 @@ export const strings = {
   expEngagement: {
     en: "Examples, stories, numbers and rhetorical devices.",
     de: "Beispiele, Geschichten, Zahlen und Stilmittel.",
+  },
+  expVocalVariety: {
+    en: "Pitch and volume that move, measured from your voice. A flat voice scores low.",
+    de: "Tonhöhe und Lautstärke, die sich bewegen, gemessen an deiner Stimme. Eine flache Stimme gibt wenig Punkte.",
   },
   expMessage: {
     en: "One clear takeaway a listener could repeat.",
@@ -390,6 +396,14 @@ export const strings = {
   viewStats: { en: "View your stats", de: "Deine Statistik ansehen" },
   improveTitle: { en: "Two things to work on", de: "Zwei Dinge zum Üben" },
   sinceLastTime: { en: "Since last time", de: "Seit dem letzten Mal" },
+  pausesLine: {
+    en: "{n} pauses, median {s} s, {k} over 2 s",
+    de: "{n} Pausen, Median {s} s, {k} über 2 s",
+  },
+  pitchLine: {
+    en: "Pitch moved {n} semitones around your own average",
+    de: "Die Tonhöhe schwankte um {n} Halbtöne um deinen Durchschnitt",
+  },
   drillTitle: { en: "60-second drill", de: "60-Sekunden-Übung" },
   gradeTrendUp: { en: "{n} above your last {k} sessions", de: "{n} über deinen letzten {k} Übungen" },
   gradeTrendDown: { en: "{n} below your last {k} sessions", de: "{n} unter deinen letzten {k} Übungen" },

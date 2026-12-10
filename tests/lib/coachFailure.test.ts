@@ -101,7 +101,7 @@ describe("a reply missing a required field is a failure", () => {
   const judged = ["fluency", "confidence", "clarity", "message", "structure", "conciseness", "wordPower", "engagement", "audienceFocus"];
   const full = () => ({
     scores: Object.fromEntries(judged.map((k) => [k, 70])),
-    oneLiners: Object.fromEntries([...judged, "pace"].map((k) => [k, "ok"])),
+    oneLiners: Object.fromEntries([...judged, "pace", "vocalVariety"].map((k) => [k, "ok"])),
     drill: "Record it again.",
     scoreVersion: 2,
     tighten: { quote: "q", rewrite: "r" },

@@ -1,4 +1,5 @@
-import type { PauseEvent, SpeechSegment } from "./types";
+import type { AudioTrace, PauseEvent, SpeechSegment } from "./types";
+import { mergeTraces } from "./vocal";
 import { PAUSE_THRESHOLD_MS, type RecorderResult } from "./speech";
 
 /**
@@ -15,6 +16,8 @@ export interface Leg {
   pausedAfterMs: number;
   /** When words were heard within this leg (ms from its start); absent or null if none. */
   speech?: RecorderResult["speech"];
+  /** Microphone trace for the vocal measurements; in memory only, never in a draft. */
+  audio?: AudioTrace;
 }
 
 export interface MergedRecording {
@@ -27,6 +30,14 @@ export interface MergedRecording {
    * Null when no leg knows when speech happened.
    */
   speakingSec: number | null;
+  /** All legs' audio on one timeline; absent if no leg had any. */
+  audio?: AudioTrace;
+  /**
+   * Silences between legs (the user tapped Pause). The microphone was off for
+   * them, so the audio trace cannot see them; they are counted as pauses
+   * exactly as in `pauses`.
+   */
+  pausedGaps: PauseEvent[];
 }
 
 /**
@@ -42,6 +53,8 @@ export function mergeLegs(legs: Leg[]): MergedRecording {
   let durationSec = 0;
   let speechStartMs: number | null = null;
   let speechEndMs: number | null = null;
+  const audioParts: { trace: AudioTrace; offsetMs: number }[] = [];
+  const pausedGaps: PauseEvent[] = [];
 
   for (const leg of legs) {
     for (const s of leg.segments) segments.push({ ...s, t: s.t + offsetMs });
@@ -52,8 +65,11 @@ export function mergeLegs(legs: Leg[]): MergedRecording {
       if (speechStartMs === null) speechStartMs = offsetMs + leg.speech.startMs;
       speechEndMs = offsetMs + leg.speech.endMs;
     }
+    if (leg.audio) audioParts.push({ trace: leg.audio, offsetMs });
     if (leg.pausedAfterMs >= PAUSE_THRESHOLD_MS) {
-      pauses.push({ atMs: Math.round(offsetMs + legMs), durationMs: Math.round(leg.pausedAfterMs) });
+      const gap = { atMs: Math.round(offsetMs + legMs), durationMs: Math.round(leg.pausedAfterMs) };
+      pauses.push(gap);
+      pausedGaps.push(gap);
     }
 
     offsetMs += legMs + leg.pausedAfterMs;
@@ -63,5 +79,12 @@ export function mergeLegs(legs: Leg[]): MergedRecording {
   const speakingSec =
     speechStartMs !== null && speechEndMs !== null ? Math.max(0, (speechEndMs - speechStartMs) / 1000) : null;
 
-  return { segments, pauses, durationSec, speakingSec };
+  return {
+    segments,
+    pauses,
+    durationSec,
+    speakingSec,
+    pausedGaps,
+    ...(audioParts.length > 0 ? { audio: mergeTraces(audioParts) } : {}),
+  };
 }

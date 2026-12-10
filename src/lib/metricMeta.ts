@@ -18,6 +18,7 @@ export const METRIC_META: Record<
   wordPower: { icon: "bolt", nameKey: "metricWordPower", shortKey: "metricShortWordPower", expKey: "expWordPower" },
   conciseness: { icon: "scissors", nameKey: "metricConciseness", shortKey: "metricShortConciseness", expKey: "expConciseness" },
   engagement: { icon: "sparkle", nameKey: "metricEngagement", shortKey: "metricShortEngagement", expKey: "expEngagement" },
+  vocalVariety: { icon: "volume", nameKey: "metricVocalVariety", shortKey: "metricShortVocalVariety", expKey: "expVocalVariety" },
   message: { icon: "target", nameKey: "metricMessage", shortKey: "metricShortMessage", expKey: "expMessage" },
   audienceFocus: { icon: "chat", nameKey: "metricAudienceFocus", shortKey: "metricShortAudienceFocus", expKey: "expAudienceFocus" },
 };

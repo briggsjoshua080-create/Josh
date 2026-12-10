@@ -16,6 +16,41 @@ export interface PauseEvent {
   durationMs: number;
 }
 
+/**
+ * One row per ~50 ms of microphone signal: level in dB and, for voiced frames,
+ * pitch in semitones (null otherwise). Kept in memory while a take is being
+ * made and reduced to VocalMetrics; never stored with the session, never sent.
+ */
+export interface AudioTrace {
+  tMs: number[];
+  db: number[];
+  st: (number | null)[];
+}
+
+/** What the app measures from the audio. Numbers only. */
+export interface VocalMetrics {
+  /** Spread of pitch in semitones around the speaker's own centre. */
+  pitchSdSt: number;
+  /** 10th to 90th percentile pitch span, semitones. */
+  pitchRangeSt: number;
+  /** Spread of loudness over speaking frames, dB. */
+  volumeSdDb: number;
+  voicedSec: number;
+  pauses: {
+    count: number;
+    perMin: number;
+    medianMs: number | null;
+    /** Pauses of two seconds or more. */
+    over2s: number;
+    /** Share (0–1) of pauses sitting at a sentence boundary; null when not measurable. */
+    atBoundaryShare: number | null;
+  };
+  /** 0–100, from pitch and volume variation against bands. */
+  varietyScore: number;
+  /** 0–100, how well-placed and well-sized the pauses were. */
+  pauseScore: number;
+}
+
 export interface Metrics {
   durationSec: number;
   /**
@@ -74,6 +109,13 @@ export interface Metrics {
    * be scored or averaged into the speaking profile.
    */
   typed?: boolean;
+  /**
+   * Measured from the audio on the device (absent for typed answers, when the
+   * microphone could not be analysed, and on older sessions).
+   */
+  vocal?: VocalMetrics;
+  /** Words-per-minute band score alone, when paceScore blends in pause quality. */
+  paceWpmScore?: number;
   /** Deterministic 0–100 scores computed client-side. */
   paceScore: number;
   fillerScore: number;
@@ -91,6 +133,7 @@ export const METRIC_KEYS = [
   "pace",
   "fluency",
   "confidence",
+  "vocalVariety",
   "clarity",
   "message",
   "structure",

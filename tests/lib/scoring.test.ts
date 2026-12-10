@@ -31,6 +31,7 @@ const eight = (over: Partial<EightScores> = {}): EightScores => ({
   pace: 100,
   fluency: 90,
   confidence: 80,
+  vocalVariety: null,
   clarity: 70,
   message: 60,
   structure: 80,
@@ -41,6 +42,10 @@ const eight = (over: Partial<EightScores> = {}): EightScores => ({
   ...over,
 });
 
+/** Overall for a take with no measurable voice: the Phase 1 examples below have no vocal variety. */
+const overall = (scores: EightScores, unscorable: Parameters<typeof overallFromEight>[1] = [], opts: Parameters<typeof overallFromEight>[2] = {}) =>
+  overallFromEight(scores, ["vocalVariety", ...unscorable], opts);
+
 describe("scoring version", () => {
   it("client and server agree on it", () => {
     expect(SCORE_VERSION).toBe(SERVER_SCORE_VERSION);
@@ -49,7 +54,7 @@ describe("scoring version", () => {
 
 describe("Delivery / Content split", () => {
   it("puts pace, fluency and confidence in Delivery and every other metric in Content", () => {
-    expect([...DELIVERY_KEYS].sort()).toEqual(["confidence", "fluency", "pace"]);
+    expect([...DELIVERY_KEYS].sort()).toEqual(["confidence", "fluency", "pace", "vocalVariety"]);
     expect(CONTENT_KEYS).toHaveLength(METRIC_KEYS.length - DELIVERY_KEYS.length);
     for (const k of METRIC_KEYS) expect(DELIVERY_KEYS.includes(k) !== CONTENT_KEYS.includes(k)).toBe(true);
   });
@@ -66,15 +71,15 @@ describe("overallFromEight (scoreVersion 2)", () => {
     // Delivery = (100 + 90 + 80) / 3 = 90
     // Content  = (70 + 60 + 80 + 70 + 60 + 90 + 50) / 7 = 480 / 7 = 68.571…
     // Overall  = 0.4 × 90 + 0.6 × 68.571… = 36 + 41.143 = 77.143 → 77
-    expect(overallFromEight(eight())).toBe(77);
+    expect(overall(eight())).toBe(77);
     expect(xpForScore(77)).toBe(593); // round(5929 / 10)
   });
 
   it("gives Content 60% of the overall as a group: ten points off all of it costs six", () => {
     const flat = { pace: 70, fluency: 70, confidence: 70, clarity: 70, message: 70, structure: 70, conciseness: 70, wordPower: 70, engagement: 70, audienceFocus: 70 };
-    expect(overallFromEight(eight(flat))).toBe(70);
-    const lowDelivery = overallFromEight(eight({ ...flat, pace: 60, fluency: 60, confidence: 60 }))!;
-    const lowContent = overallFromEight(
+    expect(overall(eight(flat))).toBe(70);
+    const lowDelivery = overall(eight({ ...flat, pace: 60, fluency: 60, confidence: 60 }))!;
+    const lowContent = overall(
       eight({ ...flat, clarity: 60, message: 60, structure: 60, conciseness: 60, wordPower: 60, engagement: 60, audienceFocus: 60 }),
     )!;
     expect(70 - lowDelivery).toBe(4);
@@ -86,15 +91,15 @@ describe("overallFromEight (scoreVersion 2)", () => {
     // each Delivery metric 0.133 and each Content metric 0.086. Tune
     // DELIVERY_WEIGHT if Pace should count for less than Structure.
     const flat = { pace: 70, fluency: 70, confidence: 70, clarity: 70, message: 70, structure: 70, conciseness: 70, wordPower: 70, engagement: 70, audienceFocus: 70 };
-    const oneDeliveryDown = overallFromEight(eight({ ...flat, pace: 20 }))!; // −50 × 0.133 = −6.7
-    const oneContentDown = overallFromEight(eight({ ...flat, message: 20 }))!; // −50 × 0.086 = −4.3
+    const oneDeliveryDown = overall(eight({ ...flat, pace: 20 }))!; // −50 × 0.133 = −6.7
+    const oneContentDown = overall(eight({ ...flat, message: 20 }))!; // −50 × 0.086 = −4.3
     expect(oneDeliveryDown).toBeLessThan(oneContentDown);
   });
 
   it("lets a pitch-like category lean further on Content", () => {
     const polishedButEmpty = eight({ pace: 100, fluency: 100, confidence: 100, clarity: 40, message: 40, structure: 40, conciseness: 40, wordPower: 40, engagement: 40, audienceFocus: 40 });
-    const base = overallFromEight(polishedButEmpty)!;
-    const persuasion = overallFromEight(polishedButEmpty, [], { category: "persuasion" })!;
+    const base = overall(polishedButEmpty)!;
+    const persuasion = overall(polishedButEmpty, [], { category: "persuasion" })!;
     expect(DELIVERY_WEIGHT_BY_CATEGORY.persuasion).toBe(0.3);
     expect(base).toBe(64); // 0.4 × 100 + 0.6 × 40
     expect(persuasion).toBe(58); // 0.3 × 100 + 0.7 × 40
@@ -102,20 +107,20 @@ describe("overallFromEight (scoreVersion 2)", () => {
 
   it("averages only the Delivery metrics that exist when pace is missing (typed answers)", () => {
     const typed = eight({ pace: null });
-    expect(overallFromEight(typed)).toBeNull(); // pace pending, not unscorable
+    expect(overall(typed)).toBeNull(); // pace pending, not unscorable
     // Delivery = (90 + 80) / 2 = 85; content 68.571 → 0.4 × 85 + 0.6 × 68.571 = 75.143
-    expect(overallFromEight(typed, ["pace"])).toBe(75);
+    expect(overall(typed, ["pace"])).toBe(75);
   });
 
   it("stays null while any scorable metric is pending", () => {
-    expect(overallFromEight(eight({ audienceFocus: null }))).toBeNull();
-    expect(overallFromEight(eight({ confidence: null }))).toBeNull();
+    expect(overall(eight({ audienceFocus: null }))).toBeNull();
+    expect(overall(eight({ confidence: null }))).toBeNull();
   });
 
   it("scores a session whose scores lack the newer keys as pending, not as zero", () => {
     const legacyShape = { ...eight() } as Partial<EightScores>;
     delete legacyShape.message;
-    expect(overallFromEight(legacyShape as EightScores)).toBeNull();
+    expect(overall(legacyShape as EightScores)).toBeNull();
   });
 });
 
@@ -125,7 +130,7 @@ describe("overallFromEight (scoreVersion 1, stored sessions)", () => {
     delete stored.message;
     delete stored.audienceFocus;
     // clarity 70, confidence 80, structure 80, pace 100, fluency 90, wordPower 60, conciseness 70, engagement 90 → 640 / 8 = 80
-    expect(overallFromEight(stored as EightScores, [], { version: 1 })).toBe(80);
+    expect(overall(stored as EightScores, [], { version: 1 })).toBe(80);
     expect(LEGACY_METRIC_KEYS).toHaveLength(8);
   });
 
@@ -133,7 +138,7 @@ describe("overallFromEight (scoreVersion 1, stored sessions)", () => {
     const stored = { ...eight({ pace: null }) } as Partial<EightScores>;
     delete stored.message;
     delete stored.audienceFocus;
-    expect(overallFromEight(stored as EightScores, ["pace"], { version: 1 })).toBe(77); // 540 / 7
+    expect(overall(stored as EightScores, ["pace"], { version: 1 })).toBe(77); // 540 / 7
   });
 
   it("reads a missing key as null", () => {
@@ -215,9 +220,9 @@ describe("full worked example, end to end", () => {
     const scores = computeEight(metrics(), report);
     // Delivery = (90 + 81 + 68) / 3 = 79.667; Content = (79 + 63 + 79 + 95 + 63 + 73 + 52) / 7 = 72
     // Overall  = 0.4 × 79.667 + 0.6 × 72 = 31.867 + 43.2 = 75.07 → 75
-    const overall = overallFromEight(scores)!;
-    expect(overall).toBe(75);
-    const xp = xpBreakdown({ overall, wordOfDayUsed: false, session: { startedAt: 1, dateISO: "2026-12-09" }, others: [] });
+    const total = overall(scores)!;
+    expect(total).toBe(75);
+    const xp = xpBreakdown({ overall: total, wordOfDayUsed: false, session: { startedAt: 1, dateISO: "2026-12-09" }, others: [] });
     expect(xp).toEqual({ base: 563, wordOfDay: 0, improvement: 0, daily: DAILY_PRACTICE_BONUS_XP, total: 563 + DAILY_PRACTICE_BONUS_XP });
   });
 });

@@ -1,4 +1,5 @@
-import type { Lang, Metrics, PauseEvent, SpeechSegment } from "./types";
+import type { AudioTrace, Lang, Metrics, PauseEvent, SpeechSegment } from "./types";
+import { analyzeVocal } from "./vocal";
 
 /**
  * Deterministic speech metrics. Everything here is computed client-side from
@@ -392,6 +393,13 @@ export function fluencyScore(repsPer100Words: number): number {
   return Math.max(20, Math.min(100, Math.round(100 - repsPer100Words * 12)));
 }
 
+/**
+ * With a measured microphone trace, Pace is 60% the words-per-minute band and
+ * 40% how well the pauses were sized and placed. Without one it is the
+ * words-per-minute band alone, as before.
+ */
+export const PACE_WPM_WEIGHT = 0.6;
+
 /** A speaking window shorter than this is a burst, not a speaking rate. */
 const MIN_WINDOW_SEC = 5;
 
@@ -404,6 +412,10 @@ export function computeMetrics(input: {
   speakingSec?: number | null;
   /** Set when any of the transcript was typed rather than spoken. */
   typed?: boolean;
+  /** The microphone trace for the whole take, when the browser could analyse it. */
+  audio?: AudioTrace;
+  /** Silences between legs, when the user paused the take (the mic was off). */
+  pausedGaps?: PauseEvent[];
 }): Metrics {
   const { segments, pauses, durationSec, lang } = input;
   const transcript = segments.map((s) => s.text).join(" ");
@@ -424,6 +436,12 @@ export function computeMetrics(input: {
   const softeners = countSofteners(segments, lang);
   const reps = countRepetitions(transcript, lang);
   const repsPer100 = wordCount > 0 ? (reps.count / wordCount) * 100 : 0;
+
+  // Measured from the audio; null (and so absent) for typed answers, an
+  // unsupported microphone, or too little speech to measure honestly.
+  const vocal = !input.typed && input.audio ? analyzeVocal(input.audio, segments, input.pausedGaps ?? []) : null;
+  const wpmScore = wordCount > 0 ? paceScore(wpm, lang) : 0;
+  const pace = vocal && wordCount > 0 ? Math.round(PACE_WPM_WEIGHT * wpmScore + (1 - PACE_WPM_WEIGHT) * vocal.pauseScore) : wpmScore;
 
   const unique = new Set(words).size;
   const avgWordLen = wordCount > 0 ? +(words.join("").length / wordCount).toFixed(1) : 0;
@@ -448,7 +466,8 @@ export function computeMetrics(input: {
     hedges: { total: hedges.total, perMin: +(hedges.total / minutes).toFixed(1), counts: hedges.counts },
     softeners: { total: softeners.total, perMin: +(softeners.total / minutes).toFixed(1), counts: softeners.counts },
     ...(input.typed ? { typed: true } : {}),
-    paceScore: wordCount > 0 ? paceScore(wpm, lang) : 0,
+    ...(vocal ? { vocal, paceWpmScore: wpmScore } : {}),
+    paceScore: pace,
     fillerScore: wordCount > 0 ? fillerScore(perMin) : 0,
     fluencyScore: wordCount > 0 ? fluencyScore(repsPer100) : 0,
   };

@@ -22,6 +22,7 @@ export const METRIC_TO_DIMENSIONS: Record<MetricKey, SkillDimension[]> = {
   wordPower: ["eloquence", "phrasing"],
   conciseness: ["comprehensiveness", "logic"],
   engagement: ["stylistic", "eloquence"],
+  vocalVariety: ["pace", "stylistic"],
   message: ["comprehensiveness", "logic"],
   audienceFocus: ["stylistic", "professionalism"],
 };

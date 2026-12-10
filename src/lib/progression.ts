@@ -46,9 +46,10 @@ export const SCORE_VERSION = 2;
 /**
  * Delivery = how it sounded; Content = what was said. Listeners forgive a rough
  * delivery far more readily than a muddled message, so Content carries more of
- * the overall. Vocal variety joins DELIVERY_KEYS when it is measured.
+ * the overall. Vocal variety is a Delivery metric but only exists for spoken takes
+ * whose microphone could be analysed; otherwise it is left out of the average.
  */
-export const DELIVERY_KEYS: readonly MetricKey[] = ["pace", "fluency", "confidence"];
+export const DELIVERY_KEYS: readonly MetricKey[] = ["pace", "fluency", "confidence", "vocalVariety"];
 export const CONTENT_KEYS: readonly MetricKey[] = METRIC_KEYS.filter((k) => !DELIVERY_KEYS.includes(k));
 
 /** Delivery's share of the overall; Content gets the rest (0.6 by default). */
@@ -148,6 +149,8 @@ export function computeEight(m: Metrics, report: AiReport | null): EightScores {
   // average typing speed into the user's long-run speaking profile.
   const pace = m.typed ? null : m.paceScore;
   const fluencyOnDevice = Math.round((m.fillerScore + m.fluencyScore) / 2);
+  // Measured on the device from the audio; no report needed, so it is known offline.
+  const vocalVariety = m.typed || !m.vocal ? null : clamp(m.vocal.varietyScore);
   const aiFluency = report ? reportScore(report, "fluency") : null;
   const fluency =
     aiFluency !== null
@@ -158,6 +161,7 @@ export function computeEight(m: Metrics, report: AiReport | null): EightScores {
     return {
       pace,
       fluency,
+      vocalVariety,
       confidence: null,
       clarity: null,
       message: null,
@@ -178,6 +182,7 @@ export function computeEight(m: Metrics, report: AiReport | null): EightScores {
   return {
     pace,
     fluency,
+    vocalVariety,
     confidence: aiConfidence === null ? null : clamp(aiConfidence - hedgePenalty - softenerPenalty),
     clarity: reportScore(report, "clarity"),
     message: reportScore(report, "message"),
@@ -191,10 +196,13 @@ export function computeEight(m: Metrics, report: AiReport | null): EightScores {
 
 /**
  * The metrics a session can never score, whatever the coach says. A typed
- * transcript has no speaking tempo, so its pace stays null for good.
+ * transcript has no speaking tempo and no voice, so pace and vocal variety stay
+ * null for good; a spoken take whose microphone could not be analysed has no
+ * vocal variety. They drop out of the average rather than count as zero.
  */
-export function unscorableMetrics(m: Pick<Metrics, "typed">): MetricKey[] {
-  return m.typed ? ["pace"] : [];
+export function unscorableMetrics(m: Pick<Metrics, "typed" | "vocal">): MetricKey[] {
+  if (m.typed) return ["pace", "vocalVariety"];
+  return m.vocal ? [] : ["vocalVariety"];
 }
 
 /** Delivery's share of the overall for a scenario category. */

@@ -27,6 +27,17 @@ interface FeedbackRequest {
     vocab: { unique: number; ttr: number; avgWordLen: number };
     hedges?: { total: number; perMin: number; counts: Record<string, number> };
     softeners?: { total: number; perMin: number; counts: Record<string, number> };
+    /** Measured on the device from the audio; the audio itself never leaves it. */
+    vocal?: {
+      pitchSdSt: number;
+      pitchRangeSt: number;
+      volumeSdDb: number;
+      voicedSec: number;
+      pauses: { count: number; perMin: number; medianMs: number | null; over2s: number; atBoundaryShare: number | null };
+      varietyScore: number;
+      pauseScore: number;
+    };
+    paceWpmScore?: number;
     paceScore: number;
     fillerScore: number;
     fluencyScore: number;
@@ -34,13 +45,14 @@ interface FeedbackRequest {
 }
 
 /**
- * Metrics that get a one-line coaching sentence: all ten, including pace,
- * which the app measures itself. Only RUBRIC_METRICS are judged by the model.
+ * Metrics that get a one-line coaching sentence: all eleven, including pace
+ * and vocal variety, which the app measures itself. Only RUBRIC_METRICS are judged by the model.
  */
 const ONELINER_KEYS = [
   "pace",
   "fluency",
   "confidence",
+  "vocalVariety",
   "clarity",
   "message",
   "structure",
@@ -172,8 +184,9 @@ ${rubricPrompt("en")}
   • "confidence": hedge words ("I think", "maybe", "sort of") and softeners ("just", "sorry", "a little bit") are counted in the metrics and penalised separately by the app, so do NOT fail a confidence check for them a second time.
   • "fluency": the filler and repetition metrics are ground truth and the app already weights them heavily in this score, so do not count them again: judge only what counting cannot capture — abandoned sentences, restarts, tangled constructions, and how smoothly one idea hands over to the next.
   • "message" is WHAT the one takeaway is; "structure" is the SHAPE of the speech (opening, order, signposts, close); "clarity" is how easily single sentences are followed.
+  • "vocalVariety" and the pause part of "pace" are measured by the app from the audio, on the device. You never score them and must NOT re-score or second-guess them. When the metrics contain a "vocal" block (pitchSdSt and pitchRangeSt in semitones around the speaker's own average, volumeSdDb, and the "pauses" counts), use those numbers in your coaching text and one-liners, and only say what they show: a pitchSdSt under about 1.5 means a flat delivery ("your pitch stayed flat through the middle"), 2.5 to 5 is lively; pauses over 2 s are dead air; "atBoundaryShare" is the share of pauses at sentence ends (null = not measurable). Never invent pitch or pause detail the numbers do not show. If there is no "vocal" block, the "vocalVariety" one-liner is an empty string.
   • "pace" is not judged by you: the app measures it. wpm and the per-minute rates are measured from the speaker's first word to their last ("speakingSec" when present), so silence before the first word is not slow speech. Your "pace" one-liner must agree with the reported wpm.
-- "oneLiners": for each of the ten metrics (pace, fluency, confidence, clarity, message, structure, conciseness, wordPower, engagement, audienceFocus), EXACTLY ONE coach sentence — a specific observation or an imperative move for next time, ideally quoting their words. One sentence, never two.
+- "oneLiners": for each of the eleven metrics (pace, fluency, confidence, vocalVariety, clarity, message, structure, conciseness, wordPower, engagement, audienceFocus), EXACTLY ONE coach sentence — a specific observation or an imperative move for next time, ideally quoting their words. One sentence, never two.
 - "whatWorked": EXACTLY 1 item — the single strongest thing they did, the one worth repeating. "point" = the strength in a short phrase, "detail" = ONE sentence of evidence, quoting their words where possible. Never empty praise; if the speech was weak, find the least weak real thing and say it plainly.
 - "improvements": EXACTLY 2 items, the two highest-impact fixes, most important first. Each item: "issue" = one short sentence naming the problem, "action" = one concrete step to fix it next time. Specific to THIS speech, not generic advice. Two is a hard limit — leaving a third fix unsaid is the point.
 - "stylisticDevices": rhetorical/stylistic techniques found in the transcript (repetition, rule of three, contrast, metaphor, rhetorical question, anaphora, deliberate pauses/pacing, …). Each item: "device" = the technique name, "note" = one sentence on the effect it had or how to use it more deliberately. If none were used, return 1 device that would suit this speech, with the note framed as how to add it. At most 2 items.
@@ -202,8 +215,9 @@ ${rubricPrompt("de")}
   • "confidence": Relativierungen („ich glaube“, „vielleicht“, „irgendwie“) und Weichmacher („nur“, „tut mir leid“, „ein bisschen“) werden in den Metriken gezählt und von der App separat abgezogen — lass dafür KEINE Souveränitäts-Prüfung ein zweites Mal durchfallen.
   • "fluency": Füllwort- und Wiederholungsmetriken sind Fakten und fließen in der App bereits stark in diesen Wert ein — zähle sie nicht noch einmal: beurteile nur, was Zählen nicht erfasst — abgebrochene Sätze, Neuanfänge, verschachtelte Konstruktionen und wie geschmeidig ein Gedanke in den nächsten übergeht.
   • "message" ist WAS die eine Kernaussage ist; "structure" ist die FORM der Rede (Einstieg, Ordnung, Wegweiser, Schluss); "clarity" ist, wie mühelos man einzelnen Sätzen folgt.
+  • „vocalVariety“ und der Pausenanteil von „pace“ werden von der App aus dem Audio gemessen, auf dem Gerät. Du bewertest sie nie und darfst sie NICHT neu bewerten oder anzweifeln. Enthalten die Metriken einen „vocal“-Block (pitchSdSt und pitchRangeSt in Halbtönen um den eigenen Durchschnitt der Person, volumeSdDb und die „pauses“-Zahlen), nutze diese Zahlen in Coaching-Text und One-Linern und sage nur, was sie zeigen: ein pitchSdSt unter etwa 1,5 bedeutet flaches Sprechen („deine Tonhöhe blieb in der Mitte flach“), 2,5 bis 5 ist lebendig; Pausen über 2 s sind Leerlauf; „atBoundaryShare“ ist der Anteil der Pausen an Satzenden (null = nicht messbar). Erfinde nie Tonhöhen- oder Pausendetails, die die Zahlen nicht zeigen. Gibt es keinen „vocal“-Block, ist der „vocalVariety“-One-Liner ein leerer String.
   • "pace" beurteilst du nicht: die App misst es. WpM und die Raten pro Minute werden vom ersten bis zum letzten gesprochenen Wort gemessen („speakingSec“, falls vorhanden) — Stille vor dem ersten Wort zählt nicht als langsames Sprechen. Dein „pace“-One-Liner muss zu den gemessenen WpM passen.
-- "oneLiners": Pro Metrik (pace, fluency, confidence, clarity, message, structure, conciseness, wordPower, engagement, audienceFocus) GENAU EIN Coach-Satz — eine konkrete Beobachtung oder ein imperativer Kniff fürs nächste Mal, idealerweise mit wörtlichem Zitat. Ein Satz, nie zwei.
+- "oneLiners": Pro Metrik (pace, fluency, confidence, vocalVariety, clarity, message, structure, conciseness, wordPower, engagement, audienceFocus) GENAU EIN Coach-Satz — eine konkrete Beobachtung oder ein imperativer Kniff fürs nächste Mal, idealerweise mit wörtlichem Zitat. Ein Satz, nie zwei.
 - "whatWorked": GENAU 1 Eintrag — die eine stärkste Sache, die es zu wiederholen lohnt. "point" = die Stärke als kurze Wendung, "detail" = EIN Satz Beleg, möglichst mit wörtlichem Zitat. Kein Füll-Lob; war die Rede schwach, benenne schlicht das am wenigsten Schwache.
 - "improvements": GENAU 2 Einträge, die zwei wirkungsvollsten Korrekturen, das Wichtigste zuerst. Pro Eintrag: "issue" = ein kurzer Satz, der das Problem benennt, "action" = ein konkreter Schritt fürs nächste Mal. Spezifisch für DIESE Rede, keine Allgemeinplätze. Zwei ist eine harte Grenze — einen dritten Punkt wegzulassen ist der Sinn der Sache.
 - "stylisticDevices": im Transkript gefundene rhetorische Stilmittel (Wiederholung, Dreierfigur, Kontrast, Metapher, rhetorische Frage, Anapher, bewusste Pausen/Tempo, …). Pro Eintrag: "device" = Name des Stilmittels, "note" = ein Satz zur Wirkung oder dazu, wie es gezielter eingesetzt wird. Wurden keine verwendet, gib 1 passendes Stilmittel zurück, mit der Notiz, wie man es einbaut. Höchstens 2 Einträge.

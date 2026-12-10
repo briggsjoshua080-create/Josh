@@ -63,7 +63,7 @@ function rubricWith(pass: boolean | ((metric: string, id: string) => boolean)) {
 }
 
 const lines = Object.fromEntries(
-  [...RUBRIC_METRICS, "pace"].map((k) => [k, "One sentence."]),
+  [...RUBRIC_METRICS, "pace", "vocalVariety"].map((k) => [k, "One sentence."]),
 );
 
 describe("normalizeReport", () => {

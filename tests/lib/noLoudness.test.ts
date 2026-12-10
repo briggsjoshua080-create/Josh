@@ -59,7 +59,7 @@ describe("what is sent to the coach", () => {
       sent = JSON.parse(init.body);
       const judged = ["fluency", "confidence", "clarity", "message", "structure", "conciseness", "wordPower", "engagement", "audienceFocus"];
       const scores = Object.fromEntries(judged.map((x) => [x, 70]));
-      const oneLiners = Object.fromEntries([...judged, "pace"].map((x) => [x, "ok"]));
+      const oneLiners = Object.fromEntries([...judged, "pace", "vocalVariety"].map((x) => [x, "ok"]));
       return new Response(
         JSON.stringify({ scores, oneLiners, drill: "Record it again.", scoreVersion: 2, tighten: { quote: "q", rewrite: "r" }, hardToCatch: [], articulation: 70, cleanSpeechSeconds: 1, confidenceLabel: "Steady", confidenceNote: "", wpmOverTime: [] }),
         { status: 200 },

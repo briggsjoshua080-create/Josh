@@ -40,6 +40,9 @@ export async function saveTake(t: TakeInput, endedAt = Date.now()): Promise<numb
     lang: t.lang,
     speakingSec: merged.speakingSec,
     typed: t.usedTyping,
+    // A typed answer has no voice to measure.
+    audio: t.usedTyping ? undefined : merged.audio,
+    pausedGaps: merged.pausedGaps,
   });
 
   const startedAt = endedAt - Math.round(merged.durationSec * 1000);

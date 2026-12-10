@@ -295,6 +295,11 @@ export function Feedback() {
     ? session.progress.scores
     : computeEight(m, report ?? null);
   const overall = session.progress?.overallScore ?? overallFromEight(eight, unscorableMetrics(m));
+  // A take with no measurable voice (typed, or a microphone the browser could
+  // not analyse) has no vocal variety; leave the axis off instead of drawing a
+  // gap that reads as a missing score.
+  const radarScores: EightScores = { ...eight };
+  if (unscorableMetrics(m).includes("vocalVariety")) delete (radarScores as Partial<EightScores>).vocalVariety;
   const offline = phase === "offline" && !report;
   const busy = phase === "busy" && !report;
   /** Either failure leaves the report unfetched, so the radar degrades the same way. */
@@ -476,7 +481,7 @@ export function Feedback() {
         ) : (
           <div className="mt-4">
             <MetricRadar
-              primary={eight}
+              primary={radarScores}
               overlay={previous}
               primaryLabel={t("radarLegendCurrent")}
               overlayLabel={t("radarLegendPrev")}
@@ -586,6 +591,18 @@ export function Feedback() {
                     <span className="text-sm text-faint">/100</span>
                   </span>
                 </div>
+                {m.vocal && (
+                  <>
+                    <p className="tnum text-sm text-muted">{t("pitchLine", { n: oneDecimal(m.vocal.pitchSdSt, lang) })}</p>
+                    <p className="tnum text-sm text-muted">
+                      {t("pausesLine", {
+                        n: m.vocal.pauses.count,
+                        s: oneDecimal((m.vocal.pauses.medianMs ?? 0) / 1000, lang),
+                        k: m.vocal.pauses.over2s,
+                      })}
+                    </p>
+                  </>
+                )}
                 {cleanSec > 0 && <p className="text-sm text-muted">{t("cleanSpeechLabel", { n: cleanSec })}</p>}
                 {report.hardToCatch.length > 0 && (
                   <div>
@@ -679,6 +696,11 @@ export function Feedback() {
       </div>
     </div>
   );
+}
+
+/** 2.4 in English, 2,4 in German. */
+function oneDecimal(n: number, lang: "en" | "de"): string {
+  return n.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 function LevelUpFlourish({ state, lang, title }: { state: LevelState; lang: "en" | "de"; title: string }) {
