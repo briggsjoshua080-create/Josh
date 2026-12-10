@@ -12,10 +12,10 @@ import { Icon } from "./Icon";
 export function LoadError({ onRetry }: { onRetry: () => void }) {
   const { t } = useI18n();
   return (
-    <div className="box mt-8 flex flex-col items-center gap-4 p-6 text-center" role="alert">
-      <Icon name="info" size={22} className="text-bad" />
+    <div className="box mt-xl flex flex-col items-center gap-md p-lg text-center" role="alert">
+      <Icon name="info" size={24} className="text-bad" />
       <p className="text-base font-medium text-ink">{t("dataUnavailableTitle")}</p>
-      <p className="max-w-sm text-sm leading-relaxed text-muted" style={{ overflowWrap: "break-word" }}>
+      <p className="max-w-(--container-sm) text-sm leading-24 text-muted" style={{ overflowWrap: "break-word" }}>
         {t("dataUnavailableBody")}
       </p>
       <Button variant="ghost" onClick={onRetry}>

@@ -14,7 +14,7 @@ export function FilterPill({
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`relative after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+      className={`relative after:absolute after:inset-x-0 after:-inset-y-sm after:content-[''] flex min-w-tap shrink-0 items-center justify-center gap-sm rounded-full border px-ms py-sm text-sm font-medium transition-colors duration-150 ${
         // Full-strength type in both states (the 65% gold measured 3.6:1);
         // the state reads from the border and fill. Champagne on the claret
         // fill clears 4.5:1 where gold (4.3:1) did not.

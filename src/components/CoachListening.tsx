@@ -35,7 +35,7 @@ export function CoachListening() {
   const bars = useMemo(() => Array.from({ length: BAR_COUNT }, (_, i) => barHeight(i)), []);
 
   return (
-    <div className="box-border flex w-full flex-col items-center gap-5" role="status" aria-live="polite">
+    <div className="box-border flex w-full flex-col items-center gap-md" role="status" aria-live="polite">
       {/* The one thing worth announcing, said once. It used to sit as an
           aria-label on a bare <div>, which maps to role="generic" — where
           aria-label is prohibited and dropped, so it reached nobody. */}
@@ -45,7 +45,7 @@ export function CoachListening() {
           so the read-head never crosses empty space. */}
       <div
         aria-hidden="true"
-        className="relative box-border flex w-full max-w-sm items-center justify-between overflow-hidden rounded-(--radius-card) bg-obsidian px-5 py-6"
+        className="relative box-border flex w-full max-w-(--container-sm) items-center justify-between overflow-hidden rounded-(--radius-card) bg-obsidian px-md py-lg"
         style={{ height: BOX_H }}
       >
         {bars.map((h, i) => (
@@ -57,7 +57,7 @@ export function CoachListening() {
         ))}
 
         {/* Read-head: a full-width rail carrying a 2px line at its left edge. */}
-        <span aria-hidden="true" className="coach-scanline pointer-events-none absolute inset-y-3 left-0 w-full">
+        <span aria-hidden="true" className="coach-scanline pointer-events-none absolute inset-y-ms left-0 w-full">
           <span
             className="absolute inset-y-0 left-0 w-[2px] rounded-full bg-gold"
             style={{ boxShadow: "0 0 10px color-mix(in srgb, var(--fakundiae-gold) 55%, transparent)" }}
@@ -65,7 +65,7 @@ export function CoachListening() {
         </span>
       </div>
 
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-(--container-sm)">
         <AiTextLoading phrases={[t("aiLoading1"), t("aiLoading2"), t("aiLoading3"), t("aiLoading4")]} />
       </div>
     </div>

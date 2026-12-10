@@ -25,23 +25,23 @@ export function ConfirmEmail() {
   }, [token]);
 
   return (
-    <div className="pt-2 lg:pt-0">
+    <div className="pt-md lg:pt-0">
       <h1 className="text-2xl font-semibold text-ink">{t("confirmPageTitle")}</h1>
       {state === "working" ? (
-        <p role="status" className="mt-3 text-sm text-muted">
+        <p role="status" className="mt-sm text-sm text-muted">
           …
         </p>
       ) : state === "done" ? (
         <>
-          <p role="status" className="mt-3 max-w-prose text-base leading-relaxed text-ink">
+          <p role="status" className="mt-sm max-w-prose text-base leading-28 text-ink">
             {t("confirmPageDone")}
           </p>
-          <Link to="/" className={`${buttonClass("patina")} mt-6`}>
+          <Link to="/" className={`${buttonClass("patina")} mt-md`}>
             {t("goToApp")}
           </Link>
         </>
       ) : (
-        <p role="alert" className="mt-3 max-w-prose text-base leading-relaxed text-ink">
+        <p role="alert" className="mt-sm max-w-prose text-base leading-28 text-ink">
           {t(state)}
         </p>
       )}

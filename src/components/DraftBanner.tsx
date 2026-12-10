@@ -67,14 +67,14 @@ export function DraftBanner() {
   }
 
   return (
-    <div className="snap-section box mb-6 flex flex-col gap-3 p-4" role="status" data-testid="draft-banner">
-      <div className="flex items-start gap-2.5">
-        <Icon name="mic" size={16} className="mt-0.5 shrink-0 text-accent" />
+    <div className="snap-section box mb-md flex flex-col gap-sm p-md" role="status" data-testid="draft-banner">
+      <div className="flex items-start gap-sm">
+        <Icon name="mic" size={16} className="mt-xs shrink-0 text-accent" />
         <div className="min-w-0">
           <p className="text-sm font-medium text-ink">
             {words === 1 ? t("draftFoundOne") : t("draftFound", { n: words })}
           </p>
-          <p className="mt-0.5 truncate text-xs text-muted">{draft.promptTitle}</p>
+          <p className="mt-xs truncate text-xs text-muted">{draft.promptTitle}</p>
         </div>
       </div>
       {!analysable && !resumable && <p className="text-xs text-muted">{t("draftTooShort")}</p>}
@@ -83,7 +83,7 @@ export function DraftBanner() {
           {t("draftSaveFailed")}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-sm">
         {resumable && (
           <Button variant="patina" disabled={busy} onClick={() => navigate(resumeHref)}>
             {t("draftResume")}

@@ -1,5 +1,6 @@
 @import "./tokens.css";
 @import "tailwindcss";
+@import "./spacing.css";
 
 @theme {
   /* ——— Fakundiae semantic tokens ———
@@ -135,13 +136,16 @@ p {
   color: var(--fakundiae-vellum);
 }
 
-/* The prompt gets the lectern treatment */
-.lectern {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  letter-spacing: -0.01em;
-  line-height: 1.28;
-  text-wrap: balance;
+/* The prompt gets the lectern treatment. In the components layer so a
+   leading-* utility on the same element wins; it sets no line-height of its
+   own — that comes from the text size, which is on the 4px grid. */
+@layer components {
+  .lectern {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
 }
 
 /* Quoted user phrases inside coaching copy */
@@ -447,7 +451,7 @@ p {
    .snap-section only keeps anchored scrolls (scrollIntoView) clear of the
    sticky mobile header. */
 :root {
-  --header-h: 96px;
+  --header-h: 104px;
 }
 @media (min-width: 1024px) {
   :root {
@@ -456,7 +460,7 @@ p {
 }
 
 .snap-section {
-  scroll-margin-top: calc(env(safe-area-inset-top) + var(--header-h) + 10px);
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--header-h) + var(--spacing-sm));
 }
 
 /* The page must stay reachable past the last box */

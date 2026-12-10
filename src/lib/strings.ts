@@ -30,18 +30,12 @@ export const strings = {
   streakNone: { en: "Start your streak today", de: "Starte heute deine Serie" },
   todayChallenge: { en: "Today's challenge", de: "Heutige Aufgabe" },
   wordOfDay: { en: "Word of the day", de: "Wort des Tages" },
-  wordOfDayHint: {
-    en: "Work it into today's recording.",
-    de: "Baue es in deine heutige Aufnahme ein.",
-  },
-  wordRevealHint: { en: "Tap to reveal", de: "Zum Aufdecken tippen" },
+  wordOfDayHint: { en: "Use it today.", de: "Bau es heute ein." },
+  wordRevealHint: { en: "Tap to reveal", de: "Antippen" },
   beginSession: { en: "Take the stage", de: "Auf die Bühne" },
   doneToday: { en: "Day {n} complete", de: "Tag {n} geschafft" },
-  doneTodaySub: {
-    en: "The next challenge unlocks tomorrow. Keep sharp with a scenario.",
-    de: "Die nächste Aufgabe wartet morgen. Bleib scharf – in den Szenarien.",
-  },
-  reviewFeedback: { en: "Review today's feedback", de: "Heutiges Feedback ansehen" },
+  doneTodaySub: { en: "The next challenge unlocks tomorrow.", de: "Morgen wartet die nächste Aufgabe." },
+  reviewFeedback: { en: "View feedback", de: "Feedback ansehen" },
   practiceScenario: { en: "Practice a scenario", de: "Ein Szenario üben" },
   newChallenge: { en: "New challenge", de: "Neue Aufgabe" },
   difficulty: { en: "Difficulty", de: "Schwierigkeit" },
@@ -50,17 +44,14 @@ export const strings = {
     en: "Couldn't draw a new challenge. Try again in a moment.",
     de: "Keine neue Aufgabe gezogen. Versuch es gleich noch einmal.",
   },
-  dailyTipsTitle: { en: "Today's communication insights", de: "Kommunikations-Impulse des Tages" },
-  tipDoneXp: { en: "Tick off an insight: +10 XP each", de: "Impuls abhaken: je +10 XP" },
+  dailyTipsTitle: { en: "Today's insights", de: "Impulse des Tages" },
+  tipDoneXp: { en: "+10 XP per insight", de: "+10 XP pro Impuls" },
   tipCheckLabel: { en: "Mark as done: {title}", de: "Als erledigt markieren: {title}" },
   tipSaveFailed: { en: "Couldn't save that tick. Try again.", de: "Haken konnte nicht gespeichert werden. Versuch es erneut." },
 
   // Library (speaking & communication techniques)
   tipsTitle: { en: "Library", de: "Bibliothek" },
-  tipsSub: {
-    en: "{n} speaking & communication techniques.",
-    de: "{n} Sprech- und Kommunikationstechniken.",
-  },
+  tipsSub: { en: "{n} techniques", de: "{n} Techniken" },
   searchTips: { en: "Search techniques…", de: "Techniken durchsuchen…" },
   tipsContextFilter: { en: "Context", de: "Kontext" },
   tipsEffectFilter: { en: "Effect", de: "Wirkung" },
@@ -69,10 +60,7 @@ export const strings = {
 
   // Scenarios
   libraryTitle: { en: "Scenarios", de: "Szenarien" },
-  librarySub: {
-    en: "{n} scenarios to practice.",
-    de: "{n} Szenarien zum Üben.",
-  },
+  librarySub: { en: "{n} scenarios", de: "{n} Szenarien" },
   allCategories: { en: "All", de: "Alle" },
   surpriseMe: { en: "Surprise me", de: "Überrasch mich" },
   viewDeck: { en: "Cards", de: "Karten" },
@@ -80,16 +68,9 @@ export const strings = {
   viewToggle: { en: "Layout", de: "Ansicht" },
   scenarios: { en: "{n} scenarios", de: "{n} Szenarien" },
   searchScenarios: { en: "Search scenarios…", de: "Szenarien durchsuchen…" },
-  noResults: {
-    en: "Nothing matches — try another word or filter.",
-    de: "Kein Treffer — versuch ein anderes Wort oder einen anderen Filter.",
-  },
-  recommendedNext: { en: "Recommended next", de: "Empfohlen als Nächstes" },
-  recommendedBadge: { en: "Recommended", de: "Empfohlen" },
-  recommendedReason: {
-    en: "Your lowest score last session was {dim} — this scenario trains exactly that.",
-    de: "Dein niedrigster Wert zuletzt war {dim} — dieses Szenario trainiert genau das.",
-  },
+  noResults: { en: "Nothing matches. Change the search or filter.", de: "Kein Treffer. Ändere Suche oder Filter." },
+  recommendedNext: { en: "Recommended", de: "Empfohlen" },
+  recommendedReason: { en: "Trains {dim}, your weakest score last time.", de: "Trainiert {dim}, zuletzt dein schwächster Wert." },
   difficultyBeginner: { en: "Beginner", de: "Einsteiger" },
   difficultyIntermediate: { en: "Intermediate", de: "Fortgeschritten" },
   difficultyAdvanced: { en: "Advanced", de: "Profi" },
@@ -105,23 +86,16 @@ export const strings = {
 
   // Session / recording
   ready: { en: "Ready when you are.", de: "Bereit, wenn du es bist." },
-  micHint: {
-    en: "Speak clearly toward your microphone. The transcript builds as you talk.",
-    de: "Sprich klar in dein Mikrofon. Das Transkript entsteht, während du redest.",
-  },
   startRecording: { en: "Start speaking", de: "Los sprechen" },
   stopRecording: { en: "Finish", de: "Fertig" },
   discard: { en: "Discard", de: "Verwerfen" },
   listening: { en: "Listening…", de: "Ich höre zu…" },
-  analyzing: { en: "Your coach is listening back…", de: "Dein Coach hört sich alles an…" },
+  analyzing: { en: "Your coach is listening back…", de: "Dein Coach hört zu…" },
   micDenied: {
     en: "Microphone access was blocked. Allow it in your browser's site settings, then try again.",
     de: "Der Mikrofon-Zugriff wurde blockiert. Erlaube ihn in den Website-Einstellungen deines Browsers und versuch es erneut.",
   },
-  speechUnsupported: {
-    en: "This browser doesn't support live transcription. Use Chrome, Edge, or Safari — or type your speech below to practice anyway.",
-    de: "Dieser Browser unterstützt keine Live-Transkription. Nutze Chrome, Edge oder Safari — oder tippe deine Rede unten ein und übe trotzdem.",
-  },
+  speechUnsupported: { en: "This browser can't transcribe live. Use Chrome, Edge or Safari, or type your speech below.", de: "Dieser Browser schreibt nicht live mit. Nutze Chrome, Edge oder Safari oder tippe deine Rede unten ein." },
   typeFallbackLabel: { en: "Type your speech", de: "Tippe deine Rede" },
   typeFallbackSubmit: { en: "Add to transcript", de: "Zum Transkript hinzufügen" },
   typeInstead: { en: "Type instead", de: "Stattdessen tippen" },
@@ -129,10 +103,7 @@ export const strings = {
     en: "That was too short to coach. Give it at least ten words.",
     de: "Das war zu kurz für Feedback. Gib mir mindestens zehn Wörter.",
   },
-  tooShortCount: {
-    en: "Keep going: the coach needs at least 10 words ({n} so far).",
-    de: "Sprich noch weiter: der Coach braucht mindestens 10 Wörter (bisher {n}).",
-  },
+  tooShortCount: { en: "Too short: {n} of 10 words.", de: "Noch zu kurz: {n} von 10 Wörtern." },
   finishingTake: { en: "Wrapping up…", de: "Wird abgeschlossen…" },
   recognitionLost: {
     en: "Speech recognition stopped — check your microphone or headset, then start again. Anything already transcribed is kept.",
@@ -142,24 +113,12 @@ export const strings = {
     en: "Paused because you left the app or something took the microphone. Your words so far are kept.",
     de: "Pausiert, weil du die App verlassen hast oder etwas das Mikrofon übernommen hat. Deine bisherigen Worte sind gesichert.",
   },
-  takeRestored: {
-    en: "We kept your unfinished take. Tap Resume to keep going, or Finish to get your feedback.",
-    de: "Wir haben deine unfertige Aufnahme behalten. Tippe auf Fortsetzen, um weiterzumachen, oder auf Fertig für dein Feedback.",
-  },
-  draftFound: {
-    en: "You have an unfinished take ({n} words). It's safe.",
-    de: "Du hast eine unfertige Aufnahme ({n} Wörter). Sie ist gesichert.",
-  },
-  draftFoundOne: {
-    en: "You have an unfinished take (1 word). It's safe.",
-    de: "Du hast eine unfertige Aufnahme (1 Wort). Sie ist gesichert.",
-  },
+  takeRestored: { en: "Your unfinished take is saved. Resume, or tap Finish for feedback.", de: "Deine Aufnahme ist gesichert. Setz sie fort oder tippe auf Fertig." },
+  draftFound: { en: "Unfinished take saved ({n} words).", de: "Unfertige Aufnahme gesichert ({n} Wörter)." },
+  draftFoundOne: { en: "Unfinished take saved (1 word).", de: "Unfertige Aufnahme gesichert (1 Wort)." },
   draftResume: { en: "Resume", de: "Fortsetzen" },
   draftAnalyse: { en: "Get feedback", de: "Auswerten" },
-  draftTooShort: {
-    en: "Too short for feedback (the coach needs at least 10 words). Resume it or discard it.",
-    de: "Zu kurz für Feedback (der Coach braucht mindestens 10 Wörter). Setz sie fort oder verwirf sie.",
-  },
+  draftTooShort: { en: "Under 10 words: too short for feedback.", de: "Unter 10 Wörtern: zu kurz für Feedback." },
   draftSaveFailed: {
     en: "Couldn't save it right now. It's still kept here; try again in a moment.",
     de: "Konnte gerade nicht gespeichert werden. Sie bleibt hier erhalten; versuch es gleich noch mal.",
@@ -172,16 +131,13 @@ export const strings = {
   useWord: { en: "Bonus: use “{w}”", de: "Bonus: Verwende „{w}“" },
   idealRange: { en: "Ideal: {a}–{b}", de: "Ideal: {a}–{b}" },
   maxTime: { en: "Max: {t}", de: "Max.: {t}" },
-  overMaxHint: { en: "Over the max — bring it home", de: "Über dem Maximum — komm zum Schluss" },
-  waitingForSpeech: { en: "Listening — waiting for speech…", de: "Ich höre zu — warte auf deine Stimme…" },
+  overMaxHint: { en: "Over time. Wrap up.", de: "Zeit um. Komm zum Schluss." },
+  waitingForSpeech: { en: "Listening…", de: "Ich höre zu…" },
   pauseRecording: { en: "Pause", de: "Pause" },
   resumeRecording: { en: "Resume", de: "Fortsetzen" },
   pausedLabel: { en: "Recording paused", de: "Aufnahme pausiert" },
   discardConfirmTitle: { en: "Discard this recording?", de: "Diese Aufnahme verwerfen?" },
-  discardConfirmBody: {
-    en: "What you've said so far will be lost. This can't be undone.",
-    de: "Das bisher Gesagte geht verloren. Das kann nicht rückgängig gemacht werden.",
-  },
+  discardConfirmBody: { en: "What you've said will be lost for good.", de: "Das Gesagte geht endgültig verloren." },
   discardConfirmYes: { en: "Yes, discard", de: "Ja, verwerfen" },
   discardConfirmCancel: { en: "Keep recording", de: "Weiter aufnehmen" },
   deckPrev: { en: "Previous", de: "Zurück" },
@@ -375,7 +331,7 @@ export const strings = {
     de: "Geh online für deine volle Bewertung.",
   },
   levelUpTitle: { en: "Level up", de: "Aufgestiegen" },
-  viewStats: { en: "View your stats", de: "Deine Statistik ansehen" },
+  viewStats: { en: "View stats", de: "Zur Statistik" },
   improveTitle: { en: "Two things to work on", de: "Zwei Dinge zum Üben" },
   sinceLastTime: { en: "Since last time", de: "Seit dem letzten Mal" },
   stylisticTitle: { en: "Stylistic devices", de: "Stilmittel" },
@@ -404,7 +360,7 @@ export const strings = {
   xpTotal: { en: "{n} XP total", de: "{n} XP gesamt" },
   levelLabel: { en: "Level {n}", de: "Stufe {n}" },
   dateToday: { en: "Today", de: "Heute" },
-  radarTapHint: { en: "Tap a skill on the chart for the coach's note", de: "Tippe auf eine Fähigkeit im Diagramm für die Notiz des Coaches" },
+  radarTapHint: { en: "Tap a skill for the coach's note", de: "Tippe auf eine Fähigkeit für die Coach-Notiz" },
   dateYesterday: { en: "Yesterday", de: "Gestern" },
   xpToNext: { en: "{n} XP to {rank}", de: "{n} XP bis {rank}" },
   maxRank: { en: "Max rank", de: "Höchster Rang" },
@@ -412,20 +368,12 @@ export const strings = {
 
   // Progress
   progressTitle: { en: "Your journey", de: "Deine Reise" },
-  progressSub: {
-    en: "Every session, scored and remembered — on this device only.",
-    de: "Jede Übung, bewertet und gespeichert — nur auf diesem Gerät.",
-  },
   sessionsCount: { en: "Sessions", de: "Übungen" },
   avgScore: { en: "Avg. score", de: "Ø-Punkte" },
   bestScore: { en: "Best", de: "Bestwert" },
   trendTitle: { en: "Score trend", de: "Punkteverlauf" },
   historyTitle: { en: "History", de: "Verlauf" },
   focusTitle: { en: "Focus point", de: "Fokus-Punkt" },
-  focusBody: {
-    en: "Your lowest metric over the last {n} sessions — train this first.",
-    de: "Deine schwächste Metrik der letzten {n} Übungen — trainiere zuerst das.",
-  },
   focusClarity: {
     en: "Before you speak, name your point in one sentence — then say that sentence first.",
     de: "Bevor du sprichst: Fasse deinen Punkt in einem Satz — und sag diesen Satz zuerst.",
@@ -458,28 +406,18 @@ export const strings = {
     en: "Plant one deliberate device per speech: a rule of three, a contrast, or a question.",
     de: "Setz pro Rede ein bewusstes Stilmittel: eine Dreierfigur, einen Kontrast oder eine Frage.",
   },
-  emptyProgress: {
-    en: "No sessions yet. Your first recording starts the record.",
-    de: "Noch keine Übungen. Deine erste Aufnahme eröffnet die Chronik.",
-  },
+  emptyProgress: { en: "No sessions yet.", de: "Noch keine Übungen." },
   emptyProgressCta: { en: "Record your first session", de: "Nimm deine erste Übung auf" },
 
   // Settings
   settingsTitle: { en: "Settings", de: "Einstellungen" },
-  settingsSub: {
-    en: "Your progress lives on this device, and in your account when you sign in.",
-    de: "Dein Fortschritt liegt auf diesem Gerät – und in deinem Konto, wenn du dich anmeldest.",
-  },
   accountTitle: { en: "Account", de: "Konto" },
   accountEmail: { en: "Email", de: "E-Mail" },
   accountPassword: { en: "Password", de: "Passwort" },
   accountSignedInAs: { en: "Signed in as {email}", de: "Angemeldet als {email}" },
   accountSyncing: { en: "Saving your progress…", de: "Fortschritt wird gesichert…" },
   accountSynced: { en: "Progress saved to your account.", de: "Fortschritt in deinem Konto gesichert." },
-  accountSyncError: {
-    en: "Couldn't reach the server, so recent changes are only on this device. They'll be saved when you're back online.",
-    de: "Der Server war nicht erreichbar, neue Änderungen liegen nur auf diesem Gerät. Sie werden gesichert, sobald du wieder online bist.",
-  },
+  accountSyncError: { en: "Couldn't reach the server. Recent changes are saved once you're back online.", de: "Server nicht erreichbar. Neue Änderungen werden gesichert, sobald du online bist." },
   accountSignOut: { en: "Sign out", de: "Abmelden" },
   accountSignOutTitle: { en: "Sign out?", de: "Abmelden?" },
   accountSignOutBody: {
@@ -655,21 +593,12 @@ export const strings = {
     de: "Die Anmeldung funktioniert gerade nicht. Dein Fortschritt ist weiter auf diesem Gerät – versuch es später erneut.",
   },
   settingsPrivacyTitle: { en: "Privacy", de: "Datenschutz" },
-  settingsPrivacyBody: {
-    en: "Your sessions, scores and transcripts are stored on this device, and in your account if you sign in. To write your coaching report, the text of a transcript is sent to Anthropic (the maker of Claude) and is not kept by Fakundiae. Your browser's speech recognition may also send your audio to its own provider (Chrome uses Google) to turn it into text.",
-    de: "Deine Übungen, Bewertungen und Transkripte werden auf diesem Gerät gespeichert – und in deinem Konto, wenn du dich anmeldest. Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic (den Hersteller von Claude) gesendet; Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet deine Audioaufnahme eventuell an ihren eigenen Anbieter (Chrome nutzt Google), um sie in Text umzuwandeln.",
-  },
+  settingsPrivacyBody: { en: "Sessions, scores and transcripts are stored on this device and in your account. For feedback, the transcript text is sent to Anthropic (the maker of Claude) and is not kept by Fakundiae. Your browser's speech recognition may send audio to its own provider (Chrome uses Google).", de: "Übungen, Bewertungen und Transkripte liegen auf diesem Gerät und in deinem Konto. Für das Feedback geht der Transkript-Text an Anthropic (Hersteller von Claude); Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet Audio eventuell an ihren Anbieter (Chrome nutzt Google)." },
   settingsLanguage: { en: "Language", de: "Sprache" },
   settingsDataTitle: { en: "Data", de: "Daten" },
   resetDataTitle: { en: "Reset app data", de: "App-Daten zurücksetzen" },
-  resetDataDesc: {
-    en: "Wipe all progress and preferences from this device and start over from day one.",
-    de: "Löscht allen Fortschritt und alle Einstellungen von diesem Gerät — du startest wieder bei Tag eins.",
-  },
-  resetDataDescAccount: {
-    en: "Delete your account and all its progress, on this device and on the server, and start over from day one.",
-    de: "Löscht dein Konto und allen Fortschritt darin – auf diesem Gerät und auf dem Server – und du startest wieder bei Tag eins.",
-  },
+  resetDataDesc: { en: "Wipe all progress from this device and start again at day one.", de: "Löscht allen Fortschritt auf diesem Gerät. Du startest bei Tag eins." },
+  resetDataDescAccount: { en: "Delete your account and all progress, here and on the server, and start again at day one.", de: "Löscht dein Konto und allen Fortschritt, hier und auf dem Server. Du startest bei Tag eins." },
   resetDataButton: { en: "Reset data", de: "Daten zurücksetzen" },
   resetConfirmTitle: { en: "Reset everything?", de: "Wirklich alles zurücksetzen?" },
   resetConfirmBody: {
@@ -699,10 +628,7 @@ export const strings = {
     de: "Das Zurücksetzen ist nicht durchgelaufen — deine Daten sind noch da. Schließe andere Tabs mit Fakundiae und versuch es erneut.",
   },
   storageTitle: { en: "Storage", de: "Speicher" },
-  installNudgeTitle: {
-    en: "Install the app to keep your history safe",
-    de: "Installier die App, damit dein Verlauf sicher bleibt",
-  },
+  installNudgeTitle: { en: "Install the app to keep your history", de: "Installier die App, um deinen Verlauf zu sichern" },
   installNudgeBody: {
     en: "Your practice history lives only on this device. In a browser tab, the browser may delete it, for example after a week without a visit.",
     de: "Dein Übungsverlauf ist nur auf diesem Gerät gespeichert. In einem Browser-Tab kann der Browser ihn löschen, etwa nach einer Woche ohne Besuch.",
@@ -717,18 +643,9 @@ export const strings = {
   },
   installNudgeLater: { en: "Remind me later", de: "Später erinnern" },
   installNudgeHow: { en: "How?", de: "Wie?" },
-  storagePersisted: {
-    en: "Your practice history is marked as persistent, so the browser won't evict it to reclaim space.",
-    de: "Dein Übungsverlauf ist als dauerhaft markiert — der Browser löscht ihn nicht, um Platz zu schaffen.",
-  },
-  storageSynced: {
-    en: "Your history is backed up to your account, so clearing the browser or losing this device won't lose it.",
-    de: "Dein Verlauf ist in deinem Konto gesichert – auch wenn der Browser ihn löscht oder du das Gerät verlierst, bleibt er erhalten.",
-  },
-  storageBestEffort: {
-    en: "Your history is stored on a best-effort basis: the browser may delete it if the device runs low on space, and there is no backup. Complete a session to request persistent storage.",
-    de: "Dein Verlauf wird nur „so gut es geht“ gespeichert: Bei Speichermangel kann der Browser ihn löschen, und es gibt kein Backup. Schließe eine Übung ab, um dauerhaften Speicher anzufordern.",
-  },
+  storagePersisted: { en: "Your history is stored permanently.", de: "Dein Verlauf ist dauerhaft gespeichert." },
+  storageSynced: { en: "Your history is backed up to your account.", de: "Dein Verlauf ist in deinem Konto gesichert." },
+  storageBestEffort: { en: "Your history isn't stored permanently: the browser may delete it when space runs low. Complete a session to fix this.", de: "Dein Verlauf ist nicht dauerhaft gesichert: Bei Speichermangel kann der Browser ihn löschen. Schließe eine Übung ab, um das zu ändern." },
 
   // Storage / load failures
   dataUnavailableTitle: {

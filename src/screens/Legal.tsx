@@ -12,11 +12,11 @@ function LegalPage({ title, sections }: LegalPageProps) {
   return (
     <article>
       <h1 className="text-2xl font-semibold text-ink">{t(title)}</h1>
-      <p className="mt-1 max-w-prose text-sm text-muted">{t("legalShortVersion")}</p>
+      <p className="mt-xs max-w-prose text-sm text-muted">{t("legalShortVersion")}</p>
       {sections.map(([heading, body]) => (
-        <section key={heading} className="mt-8">
+        <section key={heading} className="mt-xl">
           <h2 className="label-caps">{t(heading)}</h2>
-          <p className="mt-3 max-w-prose text-base leading-relaxed text-ink">{t(body)}</p>
+          <p className="mt-sm max-w-prose text-base leading-28 text-ink">{t(body)}</p>
         </section>
       ))}
     </article>

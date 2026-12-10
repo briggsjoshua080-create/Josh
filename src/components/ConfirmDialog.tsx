@@ -63,17 +63,17 @@ export function ConfirmDialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="w-full max-w-sm bg-transparent p-0 backdrop:bg-obsidian/70"
+      className="w-full max-w-(--container-sm) bg-transparent p-0 backdrop:bg-obsidian/70"
       // A click landing on the dialog element itself is a backdrop click: the
       // card below stops propagation for anything inside it.
       onClick={busy ? undefined : onCancel}
     >
-      <div className="box w-full p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="box w-full p-lg" onClick={(e) => e.stopPropagation()}>
         <h2 id={titleId} className="text-lg font-semibold text-ink">
           {title}
         </h2>
-        <div className="mt-3 text-sm leading-relaxed text-muted">{children}</div>
-        <div className="mt-6 flex flex-col gap-2">
+        <div className="mt-ms text-sm leading-24 text-muted">{children}</div>
+        <div className="mt-lg flex flex-col gap-sm">
           <Button variant="ghost" className="w-full" autoFocus disabled={busy} onClick={onCancel}>
             {cancelLabel}
           </Button>

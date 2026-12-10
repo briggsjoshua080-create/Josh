@@ -165,7 +165,7 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
   });
 
   return (
-    <div className="relative w-full" style={{ height: 190 }} data-testid="trend-chart">
+    <div className="relative w-full" style={{ height: 192 }} data-testid="trend-chart">
       <Line data={data} options={options} plugins={[avgLabel]} aria-label={summary} />
     </div>
   );

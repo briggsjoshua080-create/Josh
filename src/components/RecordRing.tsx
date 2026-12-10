@@ -146,7 +146,7 @@ export function RecordRing({ elapsed, ideal, maxSec, size = 240 }: RecordRingPro
         >
           {timeStr}
         </span>
-        <span className="mt-1.5 text-xs" style={{ color: ZONE_TEXT[visual] }}>
+        <span className="mt-sm text-xs" style={{ color: ZONE_TEXT[visual] }}>
           {t(ZONE_LABEL_KEY[visual])}
         </span>
       </div>

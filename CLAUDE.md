@@ -66,3 +66,5 @@ snapping/jacking); delete anything that doesn't improve usability.
 Lessons from the audits so far: don't show the same number twice on one screen
 (streak/XP live in the header only); one heading style (`.label-caps`) for sections;
 German copy is native German (Aufgabe, Übung, Punkte), not English loanwords.
+Spacing uses only the named tokens in `src/styles/spacing.css` (see DESIGN.md § Spacing);
+keep German copy short: cut any label or sentence the screen works without.

@@ -257,13 +257,13 @@ export function Feedback() {
 
   if (phase === "missing") {
     return (
-      <div className="pt-2 lg:pt-0">
-        <div className="box mt-8 flex flex-col items-center gap-4 p-6 text-center">
-          <Icon name="info" size={22} className="text-bad" />
+      <div className="pt-md lg:pt-0">
+        <div className="box mt-xl flex flex-col items-center gap-md p-lg text-center">
+          <Icon name="info" size={24} className="text-bad" />
           <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
             {t("sessionMissing")}
           </p>
-          <Link to="/" className="text-sm text-accent underline underline-offset-4">
+          <Link to="/" className="inline-flex min-h-tap items-center text-sm text-accent underline underline-offset-4">
             {t("backToToday")}
           </Link>
         </div>
@@ -305,7 +305,7 @@ export function Feedback() {
   const fixes = report?.improvements?.slice(0, 2) ?? [];
 
   return (
-    <div className="pt-2 lg:pt-0">
+    <div className="pt-md lg:pt-0">
       <span role="status" aria-live="polite" className="sr-only">
         {doneMessage}
       </span>
@@ -313,7 +313,7 @@ export function Feedback() {
         <p className="text-sm text-muted">{session.promptTitle}</p>
 
         {/* ——— Hero: the score in its ring, then the XP moment ——— */}
-        <div className="mt-6 flex flex-col items-center text-center">
+        <div className="mt-md flex flex-col items-center text-center">
           {phase === "loading" ? (
             <CoachListening />
           ) : (
@@ -325,21 +325,21 @@ export function Feedback() {
               )}
 
               {/* XP chips */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-md flex flex-wrap items-center justify-center gap-sm">
                 {session.progress?.xpPending === false && session.progress.xpEarned > 0 && (
                   <ParticleBurst key={earned ? "burst" : "static"} count={earned ? 14 : 0}>
-                    <span className="tnum rounded-full bg-accent/12 px-3.5 py-1 text-sm font-semibold text-accent">
+                    <span className="tnum rounded-full bg-accent/12 px-ms py-xs text-sm font-semibold text-accent">
                       {earned ? <CountUp value={earned.xp} prefix="+" suffix=" XP" delay={0.4} /> : `+${session.progress.xpEarned} XP`}
                     </span>
                   </ParticleBurst>
                 )}
                 {session.progress?.wordOfDayUsed && session.progress.xpPending === false && (
-                  <span className="rounded-full border border-line px-3 py-1 text-xs text-accent-dim">
+                  <span className="rounded-full border border-line px-ms py-xs text-xs text-accent-dim">
                     {t("wordBonusChip")}
                   </span>
                 )}
                 {(unanalysed || session.progress?.xpPending !== false) && (
-                  <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">
+                  <span className="rounded-full border border-line px-ms py-xs text-xs text-muted">
                     {t("xpPendingChip")}
                   </span>
                 )}
@@ -350,7 +350,7 @@ export function Feedback() {
           )}
 
           {/* Delivery stats — pace, length and the filler count, always visible */}
-          <div className="tnum mt-6 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-muted">
+          <div className="tnum mt-md flex flex-wrap justify-center gap-x-md gap-y-xs text-sm text-muted">
             {/* A typed transcript has no speaking tempo; showing typing speed
                 as "wpm" would be a made-up number. */}
             {!m.typed && (
@@ -375,9 +375,9 @@ export function Feedback() {
 
       {/* Rate-limited: saved, but retrying now is the one thing that can't help. */}
       {busy && (
-        <div className="box mt-8 flex flex-col gap-3 p-5">
-          <div className="flex items-center gap-2.5">
-            <Icon name="clock" size={18} className="shrink-0 text-warn" />
+        <div className="box mt-xl flex flex-col gap-sm p-md">
+          <div className="flex items-center gap-sm">
+            <Icon name="clock" size={20} className="shrink-0 text-warn" />
             <p className="text-base font-medium text-ink">{t("coachBusyTitle")}</p>
           </div>
           <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
@@ -388,9 +388,9 @@ export function Feedback() {
 
       {/* Failed / timed-out analysis — the 45s ceiling lives in lib/feedback.ts */}
       {offline && (
-        <div className="box mt-8 flex flex-col gap-3 p-5">
-          <div className="flex items-center gap-2.5">
-            <Icon name="clock" size={18} className="shrink-0 text-bad" />
+        <div className="box mt-xl flex flex-col gap-sm p-md">
+          <div className="flex items-center gap-sm">
+            <Icon name="clock" size={20} className="shrink-0 text-bad" />
             <p className="text-base font-medium text-ink">
               {coachError === "timeout" ? t("coachTimeout") : t("coachOfflineTitle")}
             </p>
@@ -419,12 +419,12 @@ export function Feedback() {
       )}
 
       {/* ——— The eight metrics, as one shape ——— */}
-      <section className="snap-section mt-10">
+      <section className="snap-section mt-xl">
         <h2 className="label-caps">{t("radarTitleFeedback")}</h2>
         {phase === "loading" ? (
-          <div className="mt-4"><MetricRadarSkeleton /></div>
+          <div className="mt-md"><MetricRadarSkeleton /></div>
         ) : (
-          <div className="mt-4">
+          <div className="mt-md">
             <MetricRadar
               primary={eight}
               overlay={previous}
@@ -435,30 +435,30 @@ export function Feedback() {
             />
           </div>
         )}
-        {unanalysed && <p className="mt-3 text-sm text-muted">{t("reconnectNote")}</p>}
+        {unanalysed && <p className="mt-sm text-sm text-muted">{t("reconnectNote")}</p>}
       </section>
 
       {report && phase === "ready" && (
         <>
           {/* Did last session's top fix show up this time? */}
           {report.progressNote?.trim() && (
-            <section className="snap-section mt-6 box p-5">
+            <section className="snap-section mt-md box p-md">
               <h2 className="label-caps">{t("sinceLastTime")}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{report.progressNote}</p>
+              <p className="mt-sm text-sm leading-24 text-muted">{report.progressNote}</p>
             </section>
           )}
 
           {/* One thing that worked */}
           {win && (
-            <section className="snap-section mt-6 box p-5">
+            <section className="snap-section mt-md box p-md">
               <h2 className="label-caps">{t("whatWorked")}</h2>
-              <div className="mt-3 flex items-start gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-patina/15 text-patina-light">
-                  <Icon name="check" size={13} />
+              <div className="mt-sm flex items-start gap-sm">
+                <span className="mt-xs flex h-lg w-lg shrink-0 items-center justify-center rounded-full bg-patina/15 text-patina-light">
+                  <Icon name="check" size={12} />
                 </span>
                 <span>
                   <span className="text-base font-medium text-ink">{win.point}</span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-muted">{win.detail}</span>
+                  <span className="mt-xs block text-sm leading-24 text-muted">{win.detail}</span>
                 </span>
               </div>
             </section>
@@ -466,18 +466,18 @@ export function Feedback() {
 
           {/* Two things to work on */}
           {fixes.length > 0 && (
-            <section className="snap-section mt-6 box p-5">
+            <section className="snap-section mt-md box p-md">
               <h2 className="label-caps">{t("improveTitle")}</h2>
-              <ol className="mt-3 flex flex-col gap-3">
+              <ol className="mt-sm flex flex-col gap-sm">
                 {fixes.map((item, i) => (
-                  <li key={item.issue} className="flex items-start gap-3">
+                  <li key={item.issue} className="flex items-start gap-sm">
                     <span className="tnum shrink-0 text-base font-semibold text-accent-dim">{i + 1}.</span>
                     {/* The problem, then the fix on its own line. Run together
                         they read as one broken sentence: "Fillers at the
                         start Take a breath…" */}
-                    <span className="min-w-0 text-sm leading-relaxed">
+                    <span className="min-w-0 text-sm leading-24">
                       <span className="block font-medium text-ink">{item.issue}</span>
-                      <span className="mt-0.5 block text-muted">{item.action}</span>
+                      <span className="mt-xs block text-muted">{item.action}</span>
                     </span>
                   </li>
                 ))}
@@ -488,8 +488,8 @@ export function Feedback() {
       )}
 
       {/* ——— Everything else, folded away ——— */}
-      <details className="disclosure snap-section mt-6 box px-5 py-2" data-testid="more-detail">
-        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium text-muted hover:text-ink">
+      <details className="disclosure snap-section mt-md box px-md py-sm" data-testid="more-detail">
+        <summary className="flex min-h-tap cursor-pointer items-center justify-between gap-sm text-sm font-medium text-muted hover:text-ink">
           {t("moreDetail")}
           <Icon name="chevronDown" size={16} className="disclosure-chevron shrink-0" />
         </summary>
@@ -497,21 +497,21 @@ export function Feedback() {
         {report && phase === "ready" && (
           <>
             {report.tighten.quote && (
-              <div className="mt-5 border-t hairline pt-5">
+              <div className="mt-md border-t hairline pt-md">
                 <h3 className="label-caps">{t("sayItBetter")}</h3>
-                <p className="mt-3 text-sm text-muted">
+                <p className="mt-sm text-sm text-muted">
                   {t("yourVersion")}: <span className="quoted-phrase text-ink/70">{quoted(report.tighten.quote, lang)}</span>
                 </p>
-                <p className="mt-2 text-sm text-muted">
+                <p className="mt-sm text-sm text-muted">
                   {t("betterVersion")}: <span className="quoted-phrase text-accent">{quoted(report.tighten.rewrite, lang)}</span>
                 </p>
               </div>
             )}
 
-            <div className="mt-5 border-t hairline pt-5">
+            <div className="mt-md border-t hairline pt-md">
               <h3 className="label-caps">{t("vocalDeliveryTitle")}</h3>
               {wpmValues.length >= 2 && (
-                <div className="mt-4">
+                <div className="mt-md">
                   <Sparkline
                     values={wpmValues}
                     band={band}
@@ -521,7 +521,7 @@ export function Feedback() {
                   />
                 </div>
               )}
-              <div className="mt-5 flex flex-col gap-3">
+              <div className="mt-md flex flex-col gap-sm">
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm text-muted">{t("articulationLabel")}</span>
                   <span className="lectern tnum text-lg text-ink">
@@ -533,7 +533,7 @@ export function Feedback() {
                 {report.hardToCatch.length > 0 && (
                   <div>
                     <span className="text-sm text-muted">{t("hardToCatchLabel")}</span>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-sm flex flex-wrap gap-sm">
                       {report.hardToCatch.map((w) => (
                         <WordChip key={w} word={w} />
                       ))}
@@ -544,14 +544,14 @@ export function Feedback() {
             </div>
 
             {eight.confidence !== null && (
-              <div className="mt-5 border-t hairline pt-5">
+              <div className="mt-md border-t hairline pt-md">
                 <div className="flex items-baseline justify-between">
                   <h3 className="label-caps">{t("confidenceTitle")}</h3>
                   <span className="text-sm font-medium text-accent-dim">
                     {t(CONFIDENCE_LABEL_KEY[report.confidenceLabel] ?? "confLabelSteady")}
                   </span>
                 </div>
-                <div className="mt-4">
+                <div className="mt-md">
                   <Meter
                     value={eight.confidence / 100}
                     leftLabel={t("meterTentative")}
@@ -559,19 +559,19 @@ export function Feedback() {
                     ariaLabel={`${t("confidenceTitle")}: ${eight.confidence}/100`}
                   />
                 </div>
-                {report.confidenceNote && <p className="mt-3 text-sm text-muted">{report.confidenceNote}</p>}
+                {report.confidenceNote && <p className="mt-sm text-sm text-muted">{report.confidenceNote}</p>}
               </div>
             )}
 
             {!m.typed && (
-              <div className="mt-5 border-t hairline pt-5">
+              <div className="mt-md border-t hairline pt-md">
                 <div className="flex items-baseline justify-between">
                   <h3 className="label-caps">{t("paceSectionTitle")}</h3>
                   <span className="tnum text-sm font-medium text-ink">
                     {m.wpm} {t("wpmUnit")}
                   </span>
                 </div>
-                <div className="mt-4">
+                <div className="mt-md">
                   <Meter
                     value={paceFrac(m.wpm)}
                     band={[paceFrac(band[0]), paceFrac(band[1])]}
@@ -580,18 +580,18 @@ export function Feedback() {
                     ariaLabel={`${t("paceSectionTitle")}: ${m.wpm} ${t("wpmUnit")}`}
                   />
                 </div>
-                {report.oneLiners.pace && <p className="mt-3 text-sm text-muted">{report.oneLiners.pace}</p>}
+                {report.oneLiners.pace && <p className="mt-sm text-sm text-muted">{report.oneLiners.pace}</p>}
               </div>
             )}
 
             {(report.stylisticDevices?.length ?? 0) > 0 && (
-              <div className="mt-5 border-t hairline pt-5">
+              <div className="mt-md border-t hairline pt-md">
                 <h3 className="label-caps">{t("stylisticTitle")}</h3>
-                <ul className="mt-3 flex flex-col gap-2.5">
+                <ul className="mt-sm flex flex-col gap-sm">
                   {report.stylisticDevices!.slice(0, 2).map((d) => (
-                    <li key={d.device} className="flex items-baseline gap-3">
+                    <li key={d.device} className="flex items-baseline gap-sm">
                       <span className="shrink-0 text-base font-medium text-ink">{d.device}</span>
-                      <span className="text-sm leading-relaxed text-muted">{d.note}</span>
+                      <span className="text-sm leading-24 text-muted">{d.note}</span>
                     </li>
                   ))}
                 </ul>
@@ -600,13 +600,13 @@ export function Feedback() {
           </>
         )}
 
-        <div className="mt-5 border-t hairline pb-3 pt-5">
+        <div className="mt-md border-t hairline pb-ms pt-md">
           <h3 className="label-caps">{t("transcriptTitle")}</h3>
-          <p className="lectern mt-3 text-base leading-relaxed text-ink/80">{session.transcript}</p>
+          <p className="lectern mt-sm text-base leading-28 text-ink/80">{session.transcript}</p>
         </div>
       </details>
 
-      <div className="mt-10 flex flex-col gap-3 pb-6">
+      <div className="mt-xl flex flex-col gap-sm pb-lg">
         <Link to="/progress" className={`w-full ${buttonClass("patina")}`}>
           {t("viewStats")}
           <Icon name="arrowRight" size={16} />
@@ -615,7 +615,7 @@ export function Feedback() {
           {t("backToToday")}
         </Link>
         {session.kind === "scenario" && (
-          <Link to="/scenarios" className="text-center text-sm text-muted hover:text-ink underline underline-offset-4">
+          <Link to="/scenarios" className="inline-flex min-h-tap items-center justify-center text-center text-sm text-muted hover:text-ink underline underline-offset-4">
             {t("anotherScenario")}
           </Link>
         )}
@@ -628,7 +628,7 @@ function LevelUpFlourish({ state, lang, title }: { state: LevelState; lang: "en"
   const reduced = useReducedMotion();
   return (
     <motion.div
-      className="mt-4 flex items-center gap-3 box px-5 py-3"
+      className="mt-md flex items-center gap-sm box px-md py-ms"
       initial={reduced ? false : { opacity: 0, scale: 0.9, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 180, damping: 16, delay: 0.9 }}
@@ -645,7 +645,7 @@ function LevelUpFlourish({ state, lang, title }: { state: LevelState; lang: "en"
 function WordChip({ word, count, strong }: { word: string; count?: number; strong?: boolean }) {
   return (
     <span
-      className={`rounded-full border border-line px-3 py-1 text-sm ${strong ? "text-accent-dim" : "text-muted"}`}
+      className={`rounded-full border border-line px-ms py-xs text-sm ${strong ? "text-accent-dim" : "text-muted"}`}
     >
       {word}
       {count !== undefined && count > 1 && <span className="tnum text-xs text-faint"> ×{count}</span>}
@@ -655,13 +655,13 @@ function WordChip({ word, count, strong }: { word: string; count?: number; stron
 
 function FeedbackSkeleton() {
   return (
-    <div className="pt-2 lg:pt-0">
-      <div className="skeleton h-4 w-40" />
-      <div className="mx-auto mt-8 flex flex-col items-center gap-4">
-        <div className="skeleton h-52 w-52 rounded-full" />
-        <div className="skeleton h-6 w-56" />
+    <div className="pt-md lg:pt-0">
+      <div className="skeleton h-md w-[160px]" />
+      <div className="mx-auto mt-xl flex flex-col items-center gap-md">
+        <div className="skeleton h-[208px] w-[208px] rounded-full" />
+        <div className="skeleton h-lg w-[224px]" />
       </div>
-      <div className="mt-10"><MetricRadarSkeleton /></div>
+      <div className="mt-xl"><MetricRadarSkeleton /></div>
     </div>
   );
 }

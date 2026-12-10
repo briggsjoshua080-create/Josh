@@ -1,0 +1,80 @@
+/* ——— Spacing & sizing: the only values the app may use ———
+
+   Scale: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Tailwind's open number scale
+   (p-5, gap-2.5, mt-10 …) is switched off, so those classes produce no CSS at
+   all; tests/spacing-scale.test.ts also fails the build if one creeps back in.
+
+   How a screen uses it — three rhythms, so grouping is visible at a glance:
+     sm  (8)   inside a group: label → its content, title → its subtitle
+     md  (16)  between items: cards in a stack, list rows, card padding
+     xl  (32)  between sections
+   xs, ms and lg live inside components (icon ↔ label, button padding). */
+@theme {
+  --spacing: initial;
+  --spacing-*: initial;
+
+  --spacing-0: 0px;
+  --spacing-px: 1px; /* hairlines only */
+  --spacing-hair: 2px; /* strokes: meters, active-tab marker */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-ms: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+
+  /* Element sizes — multiples of 8 */
+  --spacing-dot: 8px; /* recording dot, legend dot */
+  --spacing-avatar: 40px; /* score circle, done-today badge */
+  --spacing-tap: 48px; /* minimum hit area: iOS 44pt and Android 48dp */
+  --spacing-cta: 56px; /* large buttons, inputs, stop bar */
+  --spacing-mic: 96px; /* record button */
+  --spacing-tabbar: 112px; /* room under the content for the mobile tab bar */
+
+  /* Line heights on the 4px grid. Tailwind's defaults gave 30.8px (xl),
+     37.3px (2xl) and 48.9px (4xl). */
+  --text-xl--line-height: 28px;
+  --text-2xl--line-height: 36px;
+  --text-3xl--line-height: 40px;
+  --text-4xl--line-height: 48px;
+  --leading-16: 16px;
+  --leading-20: 20px;
+  --leading-24: 24px;
+  --leading-28: 28px;
+  --leading-32: 32px;
+}
+
+/* One screen-edge margin on every screen. max() keeps content clear of the
+   notch when the phone is turned sideways. */
+:root {
+  --edge: 16px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --edge: 32px;
+  }
+}
+
+@utility px-edge {
+  padding-left: max(var(--edge), env(safe-area-inset-left));
+  padding-right: max(var(--edge), env(safe-area-inset-right));
+}
+
+/* Bleed a sticky bar out to the screen edge (Session's stop bar). */
+@utility -mx-edge {
+  margin-left: calc(max(var(--edge), env(safe-area-inset-left)) * -1);
+  margin-right: calc(max(var(--edge), env(safe-area-inset-right)) * -1);
+}
+
+/* Safe areas: the notch / Dynamic Island on top, the home indicator below. */
+@utility pt-safe {
+  padding-top: calc(env(safe-area-inset-top) + var(--spacing-sm));
+}
+@utility pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--spacing-md));
+}
+@utility pb-inset {
+  padding-bottom: env(safe-area-inset-bottom);
+}

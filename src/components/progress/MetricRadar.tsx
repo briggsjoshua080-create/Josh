@@ -10,6 +10,7 @@ import { letterGrade } from "@/lib/grade";
 import { scoreColorVar } from "@/lib/scoreColor";
 import { resolveScoreColor, resolveToken } from "@/lib/charts";
 import { GradeLetter } from "@/components/GradeLetter";
+import { space } from "@/lib/spacing";
 
 interface MetricRadarProps {
   /** The solid, filled polygon. null renders the empty state. */
@@ -49,7 +50,7 @@ function withAlpha(hex: string, alpha: number): string {
  * of one label independently, so both lines render uniform gold.
  */
 /** Shared with the skeleton below so the two can't drift apart. */
-const RADAR_CANVAS_WRAPPER = "mx-auto w-full max-w-[340px] py-4";
+const RADAR_CANVAS_WRAPPER = "mx-auto w-full max-w-[336px] py-md";
 
 /**
  * Placeholder with the same footprint as the real radar.
@@ -61,16 +62,16 @@ const RADAR_CANVAS_WRAPPER = "mx-auto w-full max-w-[340px] py-4";
 export function MetricRadarSkeleton() {
   return (
     <div aria-hidden="true">
-      <div className="skeleton mx-auto h-4 w-48" />
+      <div className="skeleton mx-auto h-md w-[192px]" />
       <div className={RADAR_CANVAS_WRAPPER}>
         <div className="skeleton aspect-square w-full rounded-(--radius-card)" />
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-sm">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="skeleton h-11 w-24 rounded-(--radius-pill)" />
+          <div key={i} className="skeleton h-tap w-mic rounded-(--radius-pill)" />
         ))}
       </div>
-      <div className="skeleton mt-4 h-28 rounded-(--radius-card)" />
+      <div className="skeleton mt-md h-[112px] rounded-(--radius-card)" />
     </div>
   );
 }
@@ -146,7 +147,7 @@ export function MetricRadar({
 
   if (!primary) {
     return (
-      <p className="box-border py-8 text-center text-sm text-claret-light" style={{ overflowWrap: "break-word" }}>
+      <p className="box-border py-xl text-center text-sm text-claret-light" style={{ overflowWrap: "break-word" }}>
         {t("radarEmpty")}
       </p>
     );
@@ -211,7 +212,7 @@ export function MetricRadar({
     aspectRatio: 1,
     // Symmetric padding so the widest label ("Confidence") can't steal radius
     // from one side only.
-    layout: { padding: { top: 6, bottom: 6, left: 14, right: 14 } },
+    layout: { padding: { top: space.sm, bottom: space.sm, left: space.md, right: space.md } },
     animation: reduced
       ? false
       : {
@@ -229,7 +230,7 @@ export function MetricRadar({
         grid: { color: colors.wineShadow },
         angleLines: { color: colors.wineShadow },
         pointLabels: {
-          padding: 10,
+          padding: space.sm,
           // The selected axis reads brighter and bolder: it is the one the
           // detail card below is about.
           color: (ctx) => (METRIC_KEYS[ctx.index] === selected ? colors.vellum : colors.gold),
@@ -252,19 +253,20 @@ export function MetricRadar({
 
   return (
     <div className="box-border w-full">
-      {/* Custom HTML legend — the built-in one is not registered */}
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        <span className="flex items-center gap-1.5 text-[11px] text-muted">
-          <span aria-hidden="true" className="inline-block h-[3px] w-2.5 rounded-full bg-gold" />
-          {primaryLabel}
-        </span>
-        {overlay && overlayLabel && (
-          <span className="flex items-center gap-1.5 text-[11px] text-muted">
-            <span aria-hidden="true" className="inline-block h-0 w-2.5 border-t-2 border-dashed border-bronze" />
+      {/* Custom HTML legend — the built-in one is not registered. A legend
+          with one entry explains nothing, so it only appears with a comparison. */}
+      {overlay && overlayLabel && (
+        <div className="flex flex-wrap items-center justify-center gap-x-md gap-y-xs">
+          <span className="flex items-center gap-sm text-[11px] leading-16 text-muted">
+            <span aria-hidden="true" className="inline-block h-[3px] w-dot rounded-full bg-gold" />
+            {primaryLabel}
+          </span>
+          <span className="flex items-center gap-sm text-[11px] leading-16 text-muted">
+            <span aria-hidden="true" className="inline-block h-0 w-dot border-t-2 border-dashed border-bronze" />
             {overlayLabel}
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className={RADAR_CANVAS_WRAPPER}>
         <div className="relative aspect-square w-full">
@@ -308,17 +310,17 @@ export function MetricRadar({
         </div>
       </div>
 
-      <p className="-mt-2 mb-2 text-center text-xs text-muted">{t("radarTapHint")}</p>
+      <p className="-mt-sm mb-sm text-center text-xs text-muted">{t("radarTapHint")}</p>
 
       {/* Detail card for the selected axis */}
       <div
-        className="snap-section mt-3 box-border rounded-(--radius-control) border border-wine bg-deep-wine p-4"
+        className="snap-section mt-sm box-border rounded-(--radius-control) border border-wine bg-deep-wine p-md"
         style={{ minHeight: 96 }}
       >
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[15px] font-medium text-vellum">{t(METRIC_META[selected].nameKey)}</span>
+        <div className="flex flex-wrap items-baseline gap-x-sm gap-y-xs">
+          <span className="text-[15px] leading-20 font-medium text-vellum">{t(METRIC_META[selected].nameKey)}</span>
           {detail.score !== null && (
-            <span className="tnum flex items-baseline gap-1 text-[15px] font-semibold" style={{ color: detail.color }}>
+            <span className="tnum flex items-baseline gap-xs text-[15px] leading-20 font-semibold" style={{ color: detail.color }}>
               {detail.score} · <GradeLetter grade={letterGrade(detail.score)} />
             </span>
           )}
@@ -330,13 +332,13 @@ export function MetricRadar({
           )}
         </div>
         {detail.overlayScore !== null && overlayLabel && (
-          <p className="tnum mt-1 text-xs text-claret-light">
+          <p className="tnum mt-xs text-xs text-claret-light">
             {overlayLabel}: {detail.overlayScore}
           </p>
         )}
         <p
-          className={`mt-2 text-[13px] ${detail.sentence ? "text-gold" : "text-claret-light"}`}
-          style={{ lineHeight: 1.6, overflowWrap: "anywhere" }}
+          className={`mt-sm text-[13px] leading-20 ${detail.sentence ? "text-gold" : "text-claret-light"}`}
+          style={{ overflowWrap: "anywhere" }}
         >
           {detail.sentence ?? t("metricNoNote")}
         </p>

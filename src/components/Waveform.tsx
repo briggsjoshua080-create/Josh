@@ -42,7 +42,7 @@ export function Waveform({ levelRef }: { levelRef: RefObject<number> }) {
 
   if (reduced) return null;
   return (
-    <div className="flex h-10 w-full items-center justify-center" aria-hidden="true" style={{ gap: 4 }}>
+    <div className="flex h-avatar w-full items-center justify-center" aria-hidden="true" style={{ gap: 4 }}>
       {Array.from({ length: BARS }, (_, i) => (
         <span
           key={i}

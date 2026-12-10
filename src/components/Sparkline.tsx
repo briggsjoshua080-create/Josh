@@ -81,7 +81,7 @@ export function Sparkline({ values, band, bandLabel, ariaLabel, unit }: Sparklin
           {values[active]} {unit}
         </text>
       </svg>
-      <figcaption className="mt-1 flex justify-between text-xs text-faint">
+      <figcaption className="mt-xs flex justify-between text-xs text-faint">
         <span>
           {band[0]}–{band[1]} {bandLabel}
         </span>

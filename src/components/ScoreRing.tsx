@@ -101,7 +101,7 @@ export function ScoreRing({ value, active = true, size = 208 }: ScoreRingProps) 
         )}
       </svg>
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-xs">
         <span className="lectern tnum text-[4rem] font-semibold leading-none">
           <AnimatedScore value={value} active={active} />
         </span>

@@ -41,15 +41,15 @@ export function InstallNudge() {
   // but it should not be the first thing read every morning. "How" opens the
   // explanation; the cross snoozes it like "Remind me later" did.
   return (
-    <div className="snap-section mb-6 border-b hairline pb-3" role="note" data-testid="install-nudge">
-      <div className="flex items-center gap-2">
+    <div className="snap-section mb-md border-b hairline pb-ms" role="note" data-testid="install-nudge">
+      <div className="flex items-center gap-sm">
         <Icon name="info" size={16} className="shrink-0 text-accent" />
         <p className="min-w-0 flex-1 text-sm text-ink">{t("installNudgeTitle")}</p>
         <button
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex min-h-11 shrink-0 items-center px-2 text-sm text-accent underline underline-offset-4 hover:text-ink"
+          className="flex min-h-tap shrink-0 items-center px-sm text-sm text-accent underline underline-offset-4 hover:text-ink"
         >
           {t("installNudgeHow")}
         </button>
@@ -61,13 +61,13 @@ export function InstallNudge() {
             snoozeNudge();
             setShow(false);
           }}
-          className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-muted hover:text-ink"
+          className="-mr-ms flex h-tap w-tap shrink-0 items-center justify-center text-muted hover:text-ink"
         >
           <Icon name="x" size={16} />
         </button>
       </div>
       {open && (
-        <p className="mt-1 max-w-prose pl-6 text-sm leading-relaxed text-muted">
+        <p className="mt-xs max-w-prose pl-lg text-sm leading-24 text-muted">
           {t("installNudgeBody")} {isAppleMobile() ? t("installNudgeHowIos") : t("installNudgeHowOther")}
         </p>
       )}

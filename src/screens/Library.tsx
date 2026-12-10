@@ -49,20 +49,20 @@ export function Library() {
   }, [list.length, lang]);
 
   return (
-    <div className="pt-2 lg:pt-0">
+    <div className="pt-md lg:pt-0">
       <section className="snap-section">
       <h1 className="text-2xl font-semibold text-ink">{t("tipsTitle")}</h1>
-      <p className="mt-1 text-sm text-muted">{t("tipsSub", { n: LIBRARY_CARDS.length })}</p>
+      <p className="mt-xs text-sm text-muted">{t("tipsSub", { n: LIBRARY_CARDS.length })}</p>
 
       {/* Search — on-device, against the local JSON only */}
-      <div className="relative mt-6">
+      <div className="relative mt-md">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchTips")}
           aria-label={t("searchTips")}
-          className="box-control h-11 w-full px-4 text-base"
+          className="box-control h-tap w-full px-md text-base"
         />
       </div>
 
@@ -88,9 +88,9 @@ export function Library() {
       </span>
 
       {list.length === 0 ? (
-        <p className="mt-10 text-center text-sm text-muted">{t("noResults")}</p>
+        <p className="mt-xl text-center text-sm text-muted">{t("noResults")}</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-2" data-testid="library-list">
+        <ul className="mt-md flex flex-col gap-sm" data-testid="library-list">
           {list.map((card) => (
             <TechniqueCard
               key={card.id}
@@ -122,9 +122,9 @@ function FilterRow({
   lang: Lang;
 }) {
   return (
-    <div className="mt-3">
+    <div className="mt-sm">
       <span className="label-caps">{label}</span>
-      <div className="scroll-fade-x mt-1.5 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
+      <div className="scroll-fade-x mt-sm flex gap-sm overflow-x-auto pb-sm -mx-md px-md lg:mx-0 lg:px-0 lg:flex-wrap">
         {tags.map((tag) => (
           <FilterPill key={tag} active={active === tag} onClick={() => onPick(tag)}>
             {tagLabel(tag, lang)}
@@ -183,13 +183,13 @@ function TechniqueCard({
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={open ? regionId : undefined}
-          className="flex w-full items-start justify-between gap-3 p-5 text-left text-base font-medium text-ink transition-colors hover:bg-surface-2/40"
+          className="flex w-full items-start justify-between gap-sm p-md text-left text-base font-medium text-ink transition-colors hover:bg-surface-2/40"
         >
           {card.title[lang]}
           <Icon
             name="chevronDown"
             size={16}
-            className={`mt-1 shrink-0 text-faint transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+            className={`mt-xs shrink-0 text-faint transition-transform duration-150 ${open ? "rotate-180" : ""}`}
           />
         </button>
       </h3>
@@ -198,9 +198,9 @@ function TechniqueCard({
           and every tag even when closed, which made 29 cards a nine-screen
           wall — and the tags only repeated the filters above. */}
       {open && (
-        <div id={regionId} className="px-5 pb-5">
-          <p className="max-w-prose text-sm leading-relaxed text-ink/85">{card.technique[lang]}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+        <div id={regionId} className="px-md pb-md">
+          <p className="max-w-prose text-sm leading-24 text-ink/85">{card.technique[lang]}</p>
+          <div className="mt-sm flex flex-wrap gap-sm">
             {card.context_tags.map((tag) => (
               <TagChip key={tag} tag={tag} lang={lang} />
             ))}
@@ -209,11 +209,11 @@ function TechniqueCard({
             ))}
           </div>
           {card.caveat && (
-            <p className="mt-3 text-xs leading-relaxed text-warn">
+            <p className="mt-sm text-xs leading-24 text-warn">
               {caveatLabel}: {card.caveat[lang]}
             </p>
           )}
-          <p className="mt-3 text-xs leading-relaxed text-faint">
+          <p className="mt-sm text-xs leading-24 text-faint">
             {sourceLabel}: {card.source}
           </p>
         </div>
@@ -226,7 +226,7 @@ function TechniqueCard({
 function TagChip({ tag, effect, lang }: { tag: string; effect?: boolean; lang: Lang }) {
   return (
     <span
-      className={`rounded-full border border-line px-2 py-0.5 text-xs ${effect ? "text-accent-dim" : "text-muted"}`}
+      className={`rounded-full border border-line px-sm py-xs text-xs ${effect ? "text-accent-dim" : "text-muted"}`}
     >
       {tagLabel(tag, lang)}
     </span>

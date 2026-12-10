@@ -1,3 +1,4 @@
+import { space, TAP } from "../lib/spacing";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 /**
@@ -52,8 +53,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: 16,
-          padding: 24,
+          gap: space.md,
+          padding: space.lg,
           textAlign: "center",
           background: "#170609",
           color: "#efdfbb",
@@ -61,12 +62,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
         }}
       >
         <h1 style={{ fontSize: "1.375rem", fontWeight: 600 }}>{copy.title}</h1>
-        <p style={{ maxWidth: "32ch", lineHeight: 1.6, color: "#c9a876" }}>{copy.body}</p>
+        <p style={{ maxWidth: "32ch", lineHeight: "24px", color: "#c9a876" }}>{copy.body}</p>
         <button
           onClick={() => window.location.reload()}
           style={{
-            minHeight: 44,
-            padding: "0 20px",
+            minHeight: TAP,
+            padding: `0 ${space.md}px`,
             borderRadius: 999,
             border: "1px solid #7a5a31",
             background: "#4a1420",

@@ -7,7 +7,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-(--radius-control) font-medium select-none " +
+  "inline-flex items-center justify-center gap-sm rounded-(--radius-control) font-medium select-none " +
   "transition-[background-color,border-color,color,opacity] duration-150 " +
   "disabled:opacity-40 disabled:pointer-events-none";
 
@@ -30,8 +30,8 @@ const VARIANTS: Record<string, string> = {
 // longer than English — a fixed 44px box makes a wrapped label spill instead of
 // growing. Padding keeps the single-line height identical to before.
 const SIZES: Record<string, string> = {
-  md: "min-h-11 py-2.5 px-5 text-base",
-  lg: "min-h-13 py-3 px-7 text-lg",
+  md: "min-h-tap py-ms px-md text-base",
+  lg: "min-h-cta py-ms px-lg text-lg",
 };
 
 /**

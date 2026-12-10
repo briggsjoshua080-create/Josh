@@ -150,3 +150,16 @@ Text containment is a standing rule, not polish: text boxes use `border-box` +
 Mobile-first, max-w-md center column on phones; content widens to a two-column rehearsal/
 history layout ≥1024px. Bottom tab bar on mobile (Today / Scenarios / Library / Progress),
 left rail on desktop. Semantic z-scale: nav 10 · sheet-backdrop 40 · sheet 50 · toast 60.
+
+## Spacing
+
+One scale, defined in `src/styles/spacing.css`: **4 · 8 · 12 · 16 · 24 · 32 · 48 · 64**
+(`xs · sm · ms · md · lg · xl · 2xl · 3xl`). Tailwind's number scale is switched off, so
+`p-5` renders nothing; `tests/spacing-scale.test.ts` fails the build if one appears.
+
+- **Three rhythms per screen:** `sm` (8) inside a group, `md` (16) between items and as card
+  padding, `xl` (32) between sections. `xs`, `ms` and `lg` stay inside components.
+- **One screen edge:** `px-edge`, 16px on phones and 32px on desktop, and never under the notch.
+- **Tap targets:** at least `tap` (48px) both ways; large actions are `cta` (56px).
+- **Line heights** land on the 4px grid (`leading-16…32`); never `leading-relaxed`.
+- Canvas charts and inline styles take numbers from `src/lib/spacing.ts`.

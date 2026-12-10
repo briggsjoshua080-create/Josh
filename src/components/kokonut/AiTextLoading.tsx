@@ -24,7 +24,7 @@ export function AiTextLoading({ phrases, intervalMs = 2400 }: { phrases: string[
     // once by the parent's live region (see CoachListening).
     <div
       aria-hidden="true"
-      className="box-border flex min-h-24 w-full items-center justify-center rounded-(--radius-card) bg-obsidian px-6 py-8"
+      className="box-border flex min-h-mic w-full items-center justify-center rounded-(--radius-card) bg-obsidian px-lg py-xl"
     >
       {reduced ? (
         <span className="text-sm text-gold">{phrases[0]}</span>

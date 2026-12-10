@@ -39,21 +39,21 @@ export function AccountSection() {
     sync === "syncing" ? "accountSyncing" : sync === "error" ? "accountSyncError" : "accountSynced";
 
   return (
-    <section className="mt-8">
+    <section className="mt-xl">
       <h2 className="label-caps">{t("accountTitle")}</h2>
-      <p className="mt-3 break-all text-base text-ink">{t("accountSignedInAs", { email: account.email })}</p>
+      <p className="mt-sm break-all text-base text-ink">{t("accountSignedInAs", { email: account.email })}</p>
       <p
         role="status"
-        className={`mt-1 max-w-prose text-sm leading-relaxed ${sync === "error" ? "text-bad" : "text-muted"}`}
+        className={`mt-xs max-w-prose text-sm leading-24 ${sync === "error" ? "text-bad" : "text-muted"}`}
       >
         {t(status)}
       </p>
       {error && (
-        <p role="alert" className="mt-3 max-w-prose rounded-(--radius-control) bg-bad/10 px-4 py-3 text-sm text-bad">
+        <p role="alert" className="mt-sm max-w-prose rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
           {t(error)}
         </p>
       )}
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-md flex flex-wrap gap-sm">
         {sync === "error" && (
           <Button variant="ghost" onClick={() => void syncNow()}>
             {t("retry")}

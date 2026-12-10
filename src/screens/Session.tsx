@@ -327,13 +327,13 @@ export function Session() {
   // recorder with no prompt, then save the take with an empty prompt.
   if (kind === "scenario" && !scenario) {
     return (
-      <div className="pt-2 lg:pt-0">
-        <div className="box mt-8 flex flex-col items-center gap-4 p-6 text-center">
-          <Icon name="info" size={22} className="text-bad" />
+      <div className="pt-md lg:pt-0">
+        <div className="box mt-xl flex flex-col items-center gap-md p-lg text-center">
+          <Icon name="info" size={24} className="text-bad" />
           <p role="alert" className="text-sm text-muted">
             {t("scenarioMissing")}
           </p>
-          <Link to="/scenarios" className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4">
+          <Link to="/scenarios" className="inline-flex min-h-tap items-center text-sm text-accent underline underline-offset-4">
             {t("anotherScenario")}
           </Link>
         </div>
@@ -343,11 +343,11 @@ export function Session() {
 
   if (kind === "daily" && !dailyScenario) {
     return (
-      <div className="pt-2 lg:pt-0">
-        <div className="skeleton h-4 w-40" />
-        <div className="skeleton mt-3 h-24" />
-        <div className="mt-10 flex flex-1 flex-col items-center justify-center py-10">
-          <div className="skeleton h-24 w-24 rounded-full" />
+      <div className="pt-md lg:pt-0">
+        <div className="skeleton h-md w-[160px]" />
+        <div className="skeleton mt-sm h-mic" />
+        <div className="mt-xl flex flex-1 flex-col items-center justify-center py-xl">
+          <div className="skeleton h-mic w-mic rounded-full" />
         </div>
       </div>
     );
@@ -534,14 +534,14 @@ export function Session() {
   const zone = ringZone(elapsed, targetSec, maxSec);
 
   return (
-    <div className="flex min-h-[calc(100dvh-160px)] flex-col pt-2 lg:min-h-[calc(100dvh-120px)] lg:pt-0">
+    <div className="flex min-h-[calc(100dvh-160px)] flex-col pt-sm lg:min-h-[calc(100dvh-120px)] lg:pt-0">
       {/* Prompt */}
-      <div className="border-b hairline pb-5">
+      <div className="border-b hairline pb-md">
         <p className="text-sm text-muted">{promptTitle}</p>
-        <p className="lectern mt-2 text-lg leading-relaxed text-ink/90">{promptText}</p>
+        <p className="lectern mt-sm text-lg leading-28 text-ink/90">{promptText}</p>
         {word && phase !== "analyzing" && (
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-accent-dim">
-            <Icon name="sparkle" size={14} />
+          <p className="mt-sm flex items-center gap-sm text-sm text-accent-dim">
+            <Icon name="sparkle" size={16} />
             {t("useWord", { w: word.word })}
           </p>
         )}
@@ -557,43 +557,42 @@ export function Session() {
 
       {/* Body */}
       {phase === "idle" && (
-        <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center py-xl text-center">
           <p className="text-xl font-medium text-ink">{t("ready")}</p>
-          <p className="mt-2 max-w-xs text-sm text-muted">{t("micHint")}</p>
           <button
             onClick={() => start()}
             aria-label={t("startRecording")}
-            className="mt-10 flex h-24 w-24 items-center justify-center rounded-full bg-patina text-accent-ink transition-colors duration-150 hover:brightness-105 active:bg-patina-dark active:text-vellum"
+            className="mt-xl flex h-mic w-mic items-center justify-center rounded-full bg-patina text-accent-ink transition-colors duration-150 hover:brightness-105 active:bg-patina-dark active:text-vellum"
           >
-            <Icon name="mic" size={38} />
+            <Icon name="mic" size={40} />
           </button>
-          <p className="mt-4 text-sm font-medium text-muted">{t("startRecording")}</p>
+          <p className="mt-md text-sm font-medium text-muted">{t("startRecording")}</p>
         </div>
       )}
 
       {phase === "recording" && (
-        <div className="flex flex-1 flex-col py-6">
+        <div className="flex flex-1 flex-col py-lg">
           {/* Recording indicator: 8px bole dot, 2s pulse */}
           <div className="flex items-center justify-center">
-            <span className="flex items-center gap-2 text-sm text-muted">
-              <span className="rec-pulse h-2 w-2 rounded-full bg-bole" />
+            <span className="flex items-center gap-sm text-sm text-muted">
+              <span className="rec-pulse h-dot w-dot rounded-full bg-bole" />
               {t("recordingLabel")}
             </span>
           </div>
 
           {/* Central gauge — mic-level glow now lives on the ring, not the button */}
-          <div className="mt-5 flex flex-col items-center">
+          <div className="mt-md flex flex-col items-center">
             <div ref={glowRef} className="spotlight-glow rounded-full">
               <RecordRing elapsed={elapsed} ideal={targetSec} maxSec={maxSec} />
             </div>
-            <div className="tnum mt-3 flex items-center gap-4 text-xs text-muted">
+            <div className="tnum mt-sm flex items-center gap-md text-xs text-muted">
               <span>{t("idealRange", { a: fmtTime(targetSec[0]), b: fmtTime(targetSec[1]) })}</span>
               <span aria-hidden="true">·</span>
               <span>{t("maxTime", { t: fmtTime(maxSec) })}</span>
             </div>
             {zone === "max" && (
-              <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-bad" data-testid="over-max">
-                <span className="rec-pulse h-1.5 w-1.5 rounded-full bg-bad" />
+              <p className="mt-sm flex items-center gap-sm text-sm font-medium text-bad" data-testid="over-max">
+                <span className="rec-pulse h-dot w-dot rounded-full bg-bad" />
                 {t("overMaxHint")}
               </p>
             )}
@@ -602,7 +601,7 @@ export function Session() {
           {/* Live transcript: capped strip, top fade, interim words fade in */}
           <div
             ref={transcriptBoxRef}
-            className="box box-border mt-5 min-h-24 overflow-y-auto p-5"
+            className="box box-border mt-md min-h-mic overflow-y-auto p-md"
             style={{
               maxHeight: 160,
               maskImage: "linear-gradient(to bottom, transparent 0, black 40px)",
@@ -610,8 +609,8 @@ export function Session() {
             }}
           >
             <p
-              className="lectern text-base text-ink"
-              style={{ lineHeight: 1.7, overflowWrap: "break-word" }}
+              className="lectern text-base leading-28 text-ink"
+              style={{ overflowWrap: "break-word" }}
               data-testid="live-transcript"
             >
               {finalText}{" "}
@@ -623,12 +622,12 @@ export function Session() {
           </div>
 
           {/* Live level waveform — visual confirmation the mic is capturing */}
-          <div className="mt-3">
+          <div className="mt-sm">
             <Waveform levelRef={levelRef} />
           </div>
 
           {(error === "unsupported" || showType) && (
-            <div className="mt-4 flex gap-2">
+            <div className="mt-md flex gap-sm">
               <input
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
@@ -636,7 +635,7 @@ export function Session() {
                 placeholder={t("typeFallbackLabel")}
                 aria-label={t("typeFallbackLabel")}
                 data-testid="typed-fallback"
-                className="box-control h-11 flex-1 px-4 text-base"
+                className="box-control h-tap flex-1 px-md text-base"
               />
               <Button variant="ghost" onClick={injectTyped}>
                 {t("typeFallbackSubmit")}
@@ -647,34 +646,34 @@ export function Session() {
           {error !== "unsupported" && (
             <button
               onClick={() => setShowType((v) => !v)}
-              className="mt-1 flex min-h-11 items-center gap-1.5 self-center px-3 text-xs text-muted transition-colors hover:text-ink"
+              className="mt-xs flex min-h-tap items-center gap-sm self-center px-ms text-xs text-muted transition-colors hover:text-ink"
             >
-              <Icon name="keyboard" size={14} />
+              <Icon name="keyboard" size={16} />
               {t("typeInstead")}
             </button>
           )}
 
           {/* Pinned to the bottom of the screen: on a phone the controls used to
               sit below the fold while you were speaking. */}
-          <div className="sticky bottom-0 -mx-5 mt-4 flex flex-col items-center gap-1 bg-bg/95 px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2 backdrop-blur-sm lg:mx-0 lg:px-0">
-            <div className="flex items-center gap-2">
+          <div className="sticky bottom-0 -mx-edge mt-md flex flex-col items-center gap-xs bg-bg/95 px-edge pb-safe pt-sm backdrop-blur-sm lg:mx-0 lg:px-0">
+            <div className="flex items-center gap-sm">
               <button
                 onClick={pause}
-                className="flex min-h-11 items-center gap-1.5 px-3 text-sm text-muted transition-colors hover:text-ink"
+                className="flex min-h-tap items-center gap-sm px-ms text-sm text-muted transition-colors hover:text-ink"
               >
-                <Icon name="pause" size={14} />
+                <Icon name="pause" size={16} />
                 {t("pauseRecording")}
               </button>
               <button
                 onClick={() => setConfirmingDiscard(true)}
-                className="flex min-h-11 items-center gap-1.5 px-3 text-sm text-muted transition-colors hover:text-ink"
+                className="flex min-h-tap items-center gap-sm px-ms text-sm text-muted transition-colors hover:text-ink"
               >
-                <Icon name="x" size={14} />
+                <Icon name="x" size={16} />
                 {t("discard")}
               </button>
             </div>
             {shortCount !== null && (
-              <p role="status" className="mb-1 text-center text-sm text-warn" data-testid="too-short">
+              <p role="status" className="mb-xs text-center text-sm text-warn" data-testid="too-short">
                 {t("tooShortCount", { n: shortCount })}
               </p>
             )}
@@ -683,7 +682,7 @@ export function Session() {
               disabled={finishing}
               aria-busy={finishing}
               data-testid="finish-recording"
-              className="flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-(--radius-pill) border border-bronze bg-claret text-base font-medium text-vellum transition-transform duration-150 active:scale-[0.98] disabled:opacity-80"
+              className="flex h-cta w-full touch-manipulation items-center justify-center gap-sm rounded-(--radius-pill) border border-bronze bg-claret text-base font-medium text-vellum transition-transform duration-150 active:scale-[0.98] disabled:opacity-80"
             >
               {finishing ? t("finishingTake") : t("stopRecording")}
             </button>
@@ -692,11 +691,11 @@ export function Session() {
       )}
 
       {phase === "paused" && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-12 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-md py-xl text-center">
           <p className="tnum text-lg text-muted">{fmtTime(elapsed)}</p>
           <p className="text-base font-medium text-ink">{t("pausedLabel")}</p>
           <Button variant="patina" size="lg" className="w-full" onClick={() => start(true)}>
-            <Icon name="mic" size={18} />
+            <Icon name="mic" size={20} />
             {t("resumeRecording")}
           </Button>
           <Button
@@ -712,18 +711,18 @@ export function Session() {
           </Button>
           <button
             onClick={() => setConfirmingDiscard(true)}
-            className="flex min-h-11 items-center gap-1.5 px-3 text-sm text-muted transition-colors hover:text-ink"
+            className="flex min-h-tap items-center gap-sm px-ms text-sm text-muted transition-colors hover:text-ink"
           >
-            <Icon name="x" size={14} />
+            <Icon name="x" size={16} />
             {t("discard")}
           </button>
         </div>
       )}
 
       {phase === "analyzing" && (
-        <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center py-xl text-center">
           <CoachListening />
-          <p className="mt-6 text-lg text-ink">{t("analyzing")}</p>
+          <p className="mt-md text-lg text-ink">{t("analyzing")}</p>
         </div>
       )}
 
@@ -745,7 +744,7 @@ function Notice({ tone, children }: { tone: "bad" | "warn"; children: string }) 
   return (
     <p
       role="alert"
-      className={`mt-4 rounded-(--radius-control) px-4 py-3 text-sm ${
+      className={`mt-md rounded-(--radius-control) px-md py-ms text-sm ${
         tone === "bad" ? "bg-bad/10 text-bad" : "bg-warn/10 text-warn"
       }`}
     >

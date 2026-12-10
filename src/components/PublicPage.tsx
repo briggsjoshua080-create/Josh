@@ -11,12 +11,12 @@ import { Icon } from "./Icon";
 export function PublicPage({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-5 pb-12 pt-[calc(env(safe-area-inset-top)+8px)]">
-      <Link to="/" className="-ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm text-muted hover:text-ink">
-        <Icon name="back" size={18} />
+    <main className="mx-auto min-h-dvh max-w-(--container-md) px-edge pb-safe pt-safe">
+      <Link to="/" className="-ml-sm inline-flex min-h-tap items-center gap-xs px-sm text-sm text-muted hover:text-ink">
+        <Icon name="back" size={20} />
         {t("legalBack")}
       </Link>
-      <div className="mt-4">{children}</div>
+      <div className="mt-md">{children}</div>
     </main>
   );
 }

@@ -50,13 +50,13 @@ export function CardDeck<T>({ items, keyOf, renderCard, renderAction }: CardDeck
     <div>
       <div
         ref={scrollerRef}
-        className="deck-scroller h-[min(65dvh,540px)] overflow-y-auto rounded-(--radius-card)"
+        className="deck-scroller h-[min(65dvh,544px)] overflow-y-auto rounded-(--radius-card)"
         data-testid="deck-scroller"
       >
         {items.map((item) => (
           <div
             key={keyOf(item)}
-            className="deck-card flex h-full flex-col box p-6"
+            className="deck-card flex h-full flex-col box p-md"
           >
             <div className="min-h-0 flex-1 overflow-hidden">{renderCard(item)}</div>
             {renderAction(item)}
@@ -65,7 +65,7 @@ export function CardDeck<T>({ items, keyOf, renderCard, renderAction }: CardDeck
       </div>
 
       {/* Non-gesture navigation + position */}
-      <div className="mt-4 flex items-center justify-center gap-6">
+      <div className="mt-md flex items-center justify-center gap-md">
         <DeckArrow dir="up" label={t("deckPrev")} onClick={() => go(-1)} disabled={index === 0} />
         <span className="tnum text-sm text-muted">
           {index + 1} / {n}
@@ -92,7 +92,7 @@ function DeckArrow({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-gold/70 transition-colors hover:text-gold hover:bg-card disabled:opacity-35"
+      className="flex h-tap w-tap items-center justify-center rounded-full border border-gold/40 text-gold/70 transition-colors hover:text-gold hover:bg-card disabled:opacity-35"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         {dir === "up" ? <path d="M5 15l7-7 7 7" /> : <path d="M5 9l7 7 7-7" />}

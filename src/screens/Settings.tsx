@@ -57,27 +57,26 @@ export function Settings() {
   }
 
   return (
-    <div className="pt-2 lg:pt-0">
+    <div className="pt-md lg:pt-0">
       <h1 className="text-2xl font-semibold text-ink">{t("settingsTitle")}</h1>
-      <p className="mt-1 text-sm text-muted">{t("settingsSub")}</p>
 
       <AccountSection />
 
       {/* Language */}
-      <section className="mt-10">
+      <section className="mt-xl">
         <h2 className="label-caps">{t("settingsLanguage")}</h2>
         {/* aria-pressed buttons, not role="radio": a radiogroup owes the user
             arrow-key navigation over a single tab stop, which these never had.
             Tabbing to each button and pressing it is the behaviour that is
             actually implemented here. */}
-        <div className="mt-3 flex box p-1" role="group" aria-label={t("settingsLanguage")}>
+        <div className="mt-sm flex box p-xs" role="group" aria-label={t("settingsLanguage")}>
           {(["en", "de"] as Lang[]).map((l) => (
             <button
               key={l}
               type="button"
               aria-pressed={lang === l}
               onClick={() => setLang(l)}
-              className={`flex-1 rounded-(--radius-control) px-4 py-3 text-sm font-medium transition-colors duration-150 ${
+              className={`min-h-tap flex-1 rounded-(--radius-control) px-md text-sm font-medium transition-colors duration-150 ${
                 lang === l ? "bg-surface-2 text-ink" : "text-muted hover:text-ink"
               }`}
             >
@@ -89,45 +88,45 @@ export function Settings() {
 
       {/* Storage — whether this device holds the only copy is worth stating. */}
       {(account || persisted !== null) && (
-        <section className="mt-10">
+        <section className="mt-xl">
           <h2 className="label-caps">{t("storageTitle")}</h2>
-          <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
+          <p className="mt-sm max-w-prose text-sm leading-24 text-muted">
             {account ? t("storageSynced") : persisted ? t("storagePersisted") : t("storageBestEffort")}
           </p>
         </section>
       )}
 
       {/* Privacy — what leaves the device, stated plainly. */}
-      <section className="mt-10">
+      <section className="mt-xl">
         <h2 className="label-caps">{t("settingsPrivacyTitle")}</h2>
-        <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">{t("settingsPrivacyBody")}</p>
-        <p className="mt-2 text-sm text-muted">
-          <Link to="/terms" className="inline-block py-2 underline underline-offset-4 hover:text-ink">
+        <p className="mt-sm max-w-prose text-sm leading-24 text-muted">{t("settingsPrivacyBody")}</p>
+        <p className="mt-sm text-sm text-muted">
+          <Link to="/terms" className="inline-flex min-h-tap items-center underline underline-offset-4 hover:text-ink">
             {t("legalTerms")}
           </Link>
-          <span aria-hidden="true" className="mx-2">
+          <span aria-hidden="true" className="mx-sm">
             ·
           </span>
-          <Link to="/privacy" className="inline-block py-2 underline underline-offset-4 hover:text-ink">
+          <Link to="/privacy" className="inline-flex min-h-tap items-center underline underline-offset-4 hover:text-ink">
             {t("legalPrivacy")}
           </Link>
         </p>
       </section>
 
       {/* Data */}
-      <section className="mt-10">
+      <section className="mt-xl">
         <h2 className="label-caps">{t("settingsDataTitle")}</h2>
-        <div className="mt-3 box p-5">
+        <div className="mt-sm box p-md">
           <h3 className="text-base font-medium text-ink">{t("resetDataTitle")}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">{account ? t("resetDataDescAccount") : t("resetDataDesc")}</p>
+          <p className="mt-sm text-sm leading-24 text-muted">{account ? t("resetDataDescAccount") : t("resetDataDesc")}</p>
           {resetFailed && (
-            <p role="alert" className="mt-3 rounded-(--radius-control) bg-bad/10 px-4 py-3 text-sm text-bad">
+            <p role="alert" className="mt-sm rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
               {t("resetFailed")}
             </p>
           )}
           <Button
             variant="ghost"
-            className="mt-4 border-bad/60 text-bad hover:bg-bad/10 active:bg-bad/15"
+            className="mt-md border-bad/60 text-bad hover:bg-bad/10 active:bg-bad/15"
             onClick={() => setConfirming(true)}
           >
             {t("resetDataButton")}
@@ -145,7 +144,7 @@ export function Settings() {
         onConfirm={reset}
       >
         <p className="font-medium text-ink">{t("resetConfirmBody")}</p>
-        <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
+        <ul className="mt-sm flex list-disc flex-col gap-xs pl-md">
           {resetItems.map((key) => (
             <li key={key}>{t(key)}</li>
           ))}

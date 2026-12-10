@@ -56,10 +56,10 @@ export function Progress() {
 
   if (sessions.length === 0) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center pt-2 text-center">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center pt-sm text-center">
         <Icon name="chart" size={40} className="text-faint" />
-        <p className="mt-4 max-w-xs text-base text-muted">{t("emptyProgress")}</p>
-        <Link to="/" className={`mt-6 ${buttonClass("patina")}`}>
+        <p className="mt-md max-w-(--container-xs) text-base text-muted">{t("emptyProgress")}</p>
+        <Link to="/" className={`mt-md ${buttonClass("patina")}`}>
           {t("emptyProgressCta")}
         </Link>
       </div>
@@ -84,19 +84,19 @@ export function Progress() {
   const average = scored.length > 0 ? averageEight(scored.map((s) => s.progress!.scores)) : null;
 
   return (
-    <div className="pt-2 lg:pt-0">
+    <div className="pt-md lg:pt-0">
       {/* ——— Level hero ——— */}
       <section className="snap-section">
       {/* The streak and total XP live in the header on every screen; this
           block used to repeat both (streak three times on one screen). */}
-      <div className="mt-2">
+      <div className="mt-sm">
         <p className="text-sm text-muted">{t("levelLabel", { n: level.level })}</p>
-        <h1 className="lectern mt-1 text-3xl text-ink">{level.rank.name[lang]}</h1>
+        <h1 className="lectern mt-xs text-3xl text-ink">{level.rank.name[lang]}</h1>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-md">
         <XpBar progress={level.progress} />
-        <p className="tnum mt-2 text-xs text-muted">
+        <p className="tnum mt-sm text-xs text-muted">
           {level.nextRank
             ? t("xpToNext", { n: level.xpToNext, rank: level.nextRank.name[lang] })
             : t("maxRank")}
@@ -105,16 +105,16 @@ export function Progress() {
       </section>
 
       {/* ——— Headline aggregates across all sessions ——— */}
-      <section className="snap-section mt-8 grid grid-cols-3 gap-4" data-testid="progress-stats">
+      <section className="snap-section mt-xl grid grid-cols-3 gap-md" data-testid="progress-stats">
         <StatTile label={t("sessionsCount")} value={sessions.length} />
         <StatTile label={t("avgScore")} value={avgScore} />
         <StatTile label={t("bestScore")} value={bestScore} />
       </section>
 
       {/* ——— Speaking profile radar (replaces the eight-bar list + Focus Point) ——— */}
-      <section className="snap-section mt-10">
+      <section className="snap-section mt-xl">
         <h2 className="label-caps">{t("radarTitle")}</h2>
-        <div className="mt-4">
+        <div className="mt-md">
           <MetricRadar
             primary={average}
             overlay={scored.length > 1 ? (latest?.progress?.scores ?? null) : null}
@@ -129,9 +129,9 @@ export function Progress() {
 
       {/* Trend */}
       {sessions.length >= 2 && (
-        <section className="snap-section mt-10 border-t hairline pt-6">
+        <section className="snap-section mt-xl border-t hairline pt-lg">
           <h2 className="label-caps">{t("trendTitle")}</h2>
-          <div className="mt-3">
+          <div className="mt-sm">
             <TrendChart
               points={sessions.map((s) => ({
                 id: s.id!,
@@ -145,14 +145,14 @@ export function Progress() {
       )}
 
       {/* History */}
-      <section className="snap-section mt-8">
+      <section className="snap-section mt-xl">
         <h2 className="label-caps">{t("historyTitle")}</h2>
-        <ul className="mt-3 flex flex-col">
+        <ul className="mt-sm flex flex-col">
           {[...sessions].reverse().map((s) => (
             <li key={s.id} className="border-b hairline">
-              <Link to={`/feedback/${s.id}`} className="flex items-center gap-4 py-3.5 hover:bg-surface/50 -mx-2 px-2 rounded-(--radius-control) transition-colors">
+              <Link to={`/feedback/${s.id}`} className="flex items-center gap-md py-ms hover:bg-surface/50 -mx-sm px-sm rounded-(--radius-control) transition-colors">
                 <span
-                  className="tnum flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-semibold"
+                  className="tnum flex h-avatar w-avatar shrink-0 items-center justify-center rounded-full bg-surface text-sm font-semibold"
                   style={{ color: scoreColorVar(s.progress?.overallScore ?? s.scores.overall) }}
                 >
                   {s.progress?.overallScore ?? s.scores.overall}
@@ -186,7 +186,7 @@ function StatTile({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <p className="lectern tnum text-2xl font-semibold text-ink">{value}</p>
-      <p className="mt-0.5 text-xs text-muted">{label}</p>
+      <p className="mt-xs text-xs text-muted">{label}</p>
     </div>
   );
 }
@@ -194,7 +194,7 @@ function StatTile({ label, value }: { label: string; value: number }) {
 function XpBar({ progress }: { progress: number }) {
   const reduced = useReducedMotion();
   return (
-    <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-dot overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
       <motion.div
         className="h-full rounded-full bg-patina"
         initial={reduced ? { width: `${progress * 100}%` } : { width: 0 }}
@@ -207,12 +207,12 @@ function XpBar({ progress }: { progress: number }) {
 
 function ProgressSkeleton() {
   return (
-    <div className="pt-2 lg:pt-0">
-      <div className="mt-2 skeleton h-16 w-56" />
-      <div className="mt-6 skeleton h-2 w-full" />
-      <div className="mt-10 flex flex-col gap-5">
+    <div className="pt-md lg:pt-0">
+      <div className="mt-sm skeleton h-3xl w-[224px]" />
+      <div className="mt-md skeleton h-dot w-full" />
+      <div className="mt-xl flex flex-col gap-md">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="skeleton h-10" />
+          <div key={i} className="skeleton h-avatar" />
         ))}
       </div>
     </div>

@@ -30,7 +30,7 @@ export function PasswordField({
 }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-sm">
       <label htmlFor={id} className="text-sm font-medium text-ink">
         {t(label)}
       </label>
@@ -48,7 +48,7 @@ export function PasswordField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={describedBy}
-          className="box-control h-13 w-full pl-4 pr-13 text-base"
+          className="box-control h-cta w-full pl-md pr-2xl text-base"
         />
         <button
           type="button"
@@ -56,7 +56,7 @@ export function PasswordField({
           aria-pressed={visible}
           aria-label={t(visible ? "passwordHide" : "passwordShow")}
           title={t(visible ? "passwordHide" : "passwordShow")}
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-(--radius-control) text-muted transition-colors duration-150 hover:text-ink"
+          className="absolute inset-y-0 right-0 flex w-2xl items-center justify-center rounded-(--radius-control) text-muted transition-colors duration-150 hover:text-ink"
         >
           <Icon name={visible ? "eyeOff" : "eye"} size={20} />
         </button>

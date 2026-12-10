@@ -28,7 +28,7 @@ const BACK: Record<Exclude<Step, "start">, Step> = {
   forgotSent: "login",
 };
 
-const INPUT = "box-control h-13 w-full px-4 text-base";
+const INPUT = "box-control h-cta w-full px-md text-base";
 const LINK = "underline underline-offset-4 hover:text-ink";
 
 /** Fills {name} slots in a translated sentence with elements, so links keep their grammar in both languages. */
@@ -128,19 +128,19 @@ export function AuthScreen() {
   }
 
   const errorLine = error && (
-    <p role="alert" className="rounded-(--radius-control) bg-bad/10 px-4 py-3 text-sm text-bad">
+    <p role="alert" className="rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
       {t(error)}
     </p>
   );
 
   /** The email that was typed, with a way back to change it. */
   const emailRow = (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-sm">
       <p className="min-w-0 break-all text-base text-ink">{email.trim()}</p>
       <button
         type="button"
         onClick={() => goTo("email")}
-        className="min-h-11 shrink-0 text-sm text-muted underline underline-offset-4 hover:text-ink"
+        className="min-h-tap shrink-0 text-sm text-muted underline underline-offset-4 hover:text-ink"
       >
         {t("authChange")}
       </button>
@@ -152,7 +152,7 @@ export function AuthScreen() {
     label: StringKey,
     props: { type: string; value: string; set: (v: string) => void; autoComplete: string; autoFocus?: boolean },
   ) => (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-sm">
       <label htmlFor={id} className="text-sm font-medium text-ink">
         {t(label)}
       </label>
@@ -182,10 +182,10 @@ export function AuthScreen() {
   let body: ReactNode;
   if (waiting && account) {
     body = (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-md">
         <div>
           <h1 className="text-base font-medium text-ink">{t("accountUnverifiedTitle")}</h1>
-          <p className="mt-1 text-sm leading-relaxed text-muted">
+          <p className="mt-xs text-sm leading-24 text-muted">
             {t("accountUnverifiedBody", { email: account.email })}
           </p>
         </div>
@@ -226,7 +226,7 @@ export function AuthScreen() {
           type="button"
           disabled={busy}
           onClick={() => void run(() => signOut())}
-          className="min-h-11 self-start text-sm text-muted underline underline-offset-4 hover:text-ink"
+          className="min-h-tap self-start text-sm text-muted underline underline-offset-4 hover:text-ink"
         >
           {t("accountOtherEmail")}
         </button>
@@ -240,7 +240,7 @@ export function AuthScreen() {
     );
   } else if (step === "email") {
     body = (
-      <form onSubmit={submitEmail} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={submitEmail} className="flex flex-col gap-md" noValidate>
         {emailField}
         {errorLine}
         <Button type="submit" size="lg" variant="patina" className="w-full" disabled={busy || !email.trim()}>
@@ -250,7 +250,7 @@ export function AuthScreen() {
     );
   } else if (step === "login") {
     body = (
-      <form onSubmit={submitLogin} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={submitLogin} className="flex flex-col gap-md" noValidate>
         {emailRow}
         <PasswordField
           id="auth-password"
@@ -269,7 +269,7 @@ export function AuthScreen() {
         <button
           type="button"
           onClick={() => goTo("forgot")}
-          className="min-h-11 self-start text-sm text-muted underline underline-offset-4 hover:text-ink"
+          className="min-h-tap self-start text-sm text-muted underline underline-offset-4 hover:text-ink"
         >
           {t("accountForgot")}
         </button>
@@ -277,7 +277,7 @@ export function AuthScreen() {
     );
   } else if (step === "create") {
     body = (
-      <form onSubmit={submitCreate} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={submitCreate} className="flex flex-col gap-md" noValidate>
         {emailRow}
         <p className="text-sm text-muted">{t("authNewHint")}</p>
         <PasswordField
@@ -300,7 +300,7 @@ export function AuthScreen() {
           autoComplete="new-password"
         />
         {errorLine}
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-sm leading-24 text-muted">
           {withParts(t("authConsent"), {
             terms: (
               <Link to="/terms" className={LINK}>
@@ -321,8 +321,8 @@ export function AuthScreen() {
     );
   } else if (step === "forgot") {
     body = (
-      <form onSubmit={submitForgot} className="flex flex-col gap-4" noValidate>
-        <p className="text-sm leading-relaxed text-muted">{t("accountForgotIntro")}</p>
+      <form onSubmit={submitForgot} className="flex flex-col gap-md" noValidate>
+        <p className="text-sm leading-24 text-muted">{t("accountForgotIntro")}</p>
         {emailField}
         {errorLine}
         <Button type="submit" size="lg" variant="patina" className="w-full" disabled={busy || !email.trim()}>
@@ -332,8 +332,8 @@ export function AuthScreen() {
     );
   } else {
     body = (
-      <div className="flex flex-col gap-4">
-        <p role="status" className="text-base leading-relaxed text-ink">
+      <div className="flex flex-col gap-md">
+        <p role="status" className="text-base leading-28 text-ink">
           {t("accountForgotSent", { email: email.trim() })}
         </p>
         <Button size="lg" variant="ghost" className="w-full" onClick={() => goTo("login")}>
@@ -345,36 +345,36 @@ export function AuthScreen() {
 
   return (
     <main className="fixed inset-0 overflow-y-auto bg-bg">
-      <div className="mx-auto flex min-h-full max-w-md flex-col px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-[calc(env(safe-area-inset-top)+8px)]">
-        <div className="h-11">
+      <div className="mx-auto flex min-h-full max-w-(--container-md) flex-col px-edge pb-safe pt-safe">
+        <div className="h-tap">
           {!waiting && step !== "start" && (
             <button
               type="button"
               onClick={() => goTo(BACK[step])}
-              className="-ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm text-muted hover:text-ink"
+              className="-ml-sm inline-flex min-h-tap items-center gap-xs px-sm text-sm text-muted hover:text-ink"
             >
-              <Icon name="back" size={18} />
+              <Icon name="back" size={20} />
               {t("authBack")}
             </button>
           )}
         </div>
 
-        <div className="flex flex-1 items-center justify-center py-6">
+        <div className="flex flex-1 items-center justify-center py-lg">
           <FakundiaeMark drawing={false} style={{ width: "clamp(88px, 21dvh, 184px)", height: "auto" }} />
         </div>
 
         {body}
 
-        <footer className="mt-8 text-center text-sm leading-relaxed text-muted">
+        <footer className="mt-xl text-center text-sm leading-24 text-muted">
           <p>{t("authDevNote")}</p>
-          <p className="mt-1">
-            <Link to="/terms" className={`${LINK} inline-block py-2`}>
+          <p className="mt-xs">
+            <Link to="/terms" className={`${LINK} inline-flex min-h-tap items-center`}>
               {t("legalTerms")}
             </Link>
-            <span aria-hidden="true" className="mx-2">
+            <span aria-hidden="true" className="mx-sm">
               ·
             </span>
-            <Link to="/privacy" className={`${LINK} inline-block py-2`}>
+            <Link to="/privacy" className={`${LINK} inline-flex min-h-tap items-center`}>
               {t("legalPrivacy")}
             </Link>
           </p>

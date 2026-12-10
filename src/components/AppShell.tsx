@@ -143,8 +143,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         end={item.to === "/"}
         data-nav={item.to}
         className={({ isActive }) =>
-          `relative flex items-center gap-3 rounded-(--radius-control) px-3 py-2 transition-colors duration-150 ` +
-          `max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:gap-1 max-lg:px-2 max-lg:py-1.5 max-lg:text-xs lg:text-base ` +
+          `relative flex items-center gap-ms rounded-(--radius-control) px-ms py-sm transition-colors duration-150 ` +
+          `max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:gap-xs max-lg:px-sm max-lg:py-sm max-lg:text-xs lg:text-base ` +
           (isActive ? (item.to === "/progress" ? "text-patina-light" : "text-gold") : "text-muted hover:text-ink")
         }
       >
@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="transition-transform duration-150"
               style={{ transform: isActive ? "scale(1.06)" : "scale(1)" }}
             >
-              <Icon name={item.icon} size={22} />
+              <Icon name={item.icon} size={24} />
             </span>
             <span className="max-w-full truncate font-medium">{t(item.key)}</span>
           </>
@@ -165,22 +165,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[220px_1fr]" onClickCapture={guardLinks}>
       {/* Desktop rail */}
-      <aside onPointerDown={(e) => glideMarkerOnPress(e, "rail")} className="hidden lg:flex flex-col gap-1 border-r hairline px-4 py-6 sticky top-0 h-dvh">
-        <div className="mb-8 flex flex-col items-center gap-3 px-3">
-          <Logo size={52} />
+      <aside onPointerDown={(e) => glideMarkerOnPress(e, "rail")} className="hidden lg:flex flex-col gap-xs border-r hairline px-md py-lg sticky top-0 h-dvh">
+        <div className="mb-xl flex flex-col items-center gap-ms px-ms">
+          <Logo size={56} />
           <HeaderStats />
         </div>
         {navItems()}
         <NavMarker pathname={pathname} surface="rail" />
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto flex flex-col gap-ms">
           <NavLink
             to="/settings"
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-(--radius-control) px-3 py-2 text-base transition-colors duration-150 ` +
+              `flex items-center gap-ms rounded-(--radius-control) px-ms py-sm text-base transition-colors duration-150 ` +
               (isActive ? "text-gold" : "text-muted hover:text-ink")
             }
           >
-            <Icon name="gear" size={22} />
+            <Icon name="gear" size={24} />
             <span className="font-medium">{t("navSettings")}</span>
           </NavLink>
         </div>
@@ -193,16 +193,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Sticky: the streak it now carries used to be a fixed pin, and the
             snap scroller would otherwise park it off-screen on the first flick. */}
         <header
-          className="lg:hidden sticky top-0 bg-bg/95 backdrop-blur-sm px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-2.5"
+          className="lg:hidden sticky top-0 bg-bg/95 backdrop-blur-sm px-edge pt-safe pb-ms"
           style={{ zIndex: "var(--z-nav)" }}
         >
           {/* Three equal columns keep the mark optically centred. The left one
               is empty: the language switch lives in Settings only — a one-tap
               header toggle flipped the whole app by accident, and it showed the
               language you would switch to, not the one in use. */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-sm">
             <div aria-hidden="true" />
-            <Logo size={44} />
+            <Logo size={48} />
             {/* While a take is live the header goes quiet: no settings, no
                 streak or XP — just the prompt and the speaker. */}
             {recording ? (
@@ -214,7 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className={({ isActive }) =>
                 // 44px hit area around the 20px glyph; the negative margin keeps
                 // the glyph exactly where it sat.
-                `-mr-3 inline-flex h-11 w-11 items-center justify-center justify-self-end transition-colors duration-150 ${isActive ? "text-gold" : "text-muted hover:text-ink"}`
+                `-mr-ms inline-flex h-tap w-tap items-center justify-center justify-self-end transition-colors duration-150 ${isActive ? "text-gold" : "text-muted hover:text-ink"}`
               }
             >
               <Icon name="gear" size={20} />
@@ -222,7 +222,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
           {!recording && (
-            <div className="mt-2">
+            <div className="mt-sm">
               <HeaderStats />
             </div>
           )}
@@ -239,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           tabIndex={-1}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
-          className="mx-auto w-full max-w-md flex-1 px-5 pb-28 focus:outline-none lg:max-w-3xl lg:px-10 lg:py-10 lg:pb-10 overflow-x-clip"
+          className="mx-auto w-full max-w-(--container-md) flex-1 px-edge pb-tabbar focus:outline-none lg:max-w-(--container-3xl) lg:py-xl lg:pb-xl overflow-x-clip"
         >
           {/* Screens slide in horizontally, matching the swipe direction */}
           <motion.div
@@ -259,7 +259,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {!recording && (
           <nav
             onPointerDown={(e) => glideMarkerOnPress(e, "tabs")}
-            className="lg:hidden fixed inset-x-0 bottom-0 flex justify-around border-t hairline bg-bg/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] pt-1"
+            className="lg:hidden fixed inset-x-0 bottom-0 flex justify-around border-t hairline bg-bg/95 backdrop-blur-sm pb-inset pt-xs"
             style={{ zIndex: "var(--z-nav)" }}
           >
             {navItems()}
