@@ -161,8 +161,13 @@ function TechniqueCard({
   const ref = useRef<HTMLLIElement>(null);
 
   // Opening a card snaps it flush to the top so its full text is on screen.
+  // Only on a real change: a kept-alive tab re-runs its effects when it comes
+  // back, and that must not yank the page away from where it was restored.
+  const wasOpen = useRef(open);
   useEffect(() => {
-    if (!open) return;
+    const changed = wasOpen.current !== open;
+    wasOpen.current = open;
+    if (!open || !changed) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     ref.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }, [open]);

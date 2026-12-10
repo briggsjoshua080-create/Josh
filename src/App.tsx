@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import { AppShell } from "./components/AppShell";
+import { KeepAliveTabs, type KeptTab } from "./components/KeepAliveTabs";
 import FakundiaeSplash from "./components/FakundiaeSplash";
 import { Today } from "./screens/Today";
 import { Scenarios } from "./screens/Scenarios";
@@ -17,18 +18,25 @@ import { Terms, Privacy } from "./screens/Legal";
 import { PublicPage } from "./components/PublicPage";
 import { useAccount } from "./lib/account";
 
+/** Tab screens stay alive between visits (see KeepAliveTabs). */
+const TABS: KeptTab[] = [
+  { path: "/", element: <Today /> },
+  { path: "/scenarios", element: <Scenarios /> },
+  { path: "/library", element: <Library /> },
+  { path: "/progress", element: <Progress /> },
+];
+
 /** The app itself. Only rendered for someone who is logged in with a confirmed email. */
 function SignedInApp() {
   return (
     <AppShell>
+      <KeepAliveTabs tabs={TABS} />
       <Routes>
-        <Route path="/" element={<Today />} />
-        <Route path="/scenarios" element={<Scenarios />} />
-        <Route path="/library" element={<Library />} />
         <Route path="/session" element={<Session />} />
         <Route path="/feedback/:id" element={<Feedback />} />
-        <Route path="/progress" element={<Progress />} />
         <Route path="/settings" element={<Settings />} />
+        {/* The tabs render above; nothing more to show for them here. */}
+        <Route path="*" element={null} />
       </Routes>
     </AppShell>
   );

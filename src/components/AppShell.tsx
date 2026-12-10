@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { motion } from "motion/react";
 import { Icon } from "./Icon";
 import { HeaderStats } from "./HeaderStats";
 import { FloatingTabBar } from "./FloatingTabBar";
 import { tick } from "@/lib/haptics";
 import { useChromeHidden } from "@/lib/useChromeHidden";
+import { TAB_ORDER, isTabPath } from "@/lib/tabs";
 import { useI18n } from "@/lib/i18n";
 import { getHoldsUnsavedWork, subscribeUnsavedWork } from "@/lib/appUpdate";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -18,9 +18,6 @@ const NAV = [
   { to: "/library", icon: "library", key: "navLibrary" as const },
   { to: "/progress", icon: "chart", key: "navProgress" as const },
 ];
-
-/** Tab order for swipe navigation — matches the bottom bar left to right. */
-const TAB_ORDER = ["/", "/scenarios", "/library", "/progress"];
 
 /** What each route is called, for the navigation announcement. */
 function routeNameKey(pathname: string) {
@@ -63,18 +60,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Direction of the current screen change: +1 slides in from the right
-  // (moving to a later tab), -1 from the left, 0 for non-tab navigations.
-  // Computed during render so the incoming screen animates on its first frame;
-  // the ref keeps the result stable across StrictMode's double render.
-  const histRef = useRef<{ path: string; dir: number }>({ path: pathname, dir: 0 });
-  if (histRef.current.path !== pathname) {
-    const from = TAB_ORDER.indexOf(histRef.current.path);
-    const to = TAB_ORDER.indexOf(pathname);
-    histRef.current = { path: pathname, dir: from !== -1 && to !== -1 ? Math.sign(to - from) : 0 };
-  }
-  const slideDir = histRef.current.dir;
-
   // While a take exists only in memory, every in-app link is a way to lose it
   // with one stray tap. The tab bar is hidden (it also frees room for the
   // recording controls) and any other link asks first.
@@ -113,7 +98,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     // A new screen starts at its top. Without this the previous screen's scroll
     // offset carried over, and a plain focus() then scrolled <main> flush with
     // the viewport top — underneath the sticky mobile header, hiding the title.
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    // Tabs are the exception: KeepAliveTabs puts each back where it was left.
+    if (!isTabPath(pathname)) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     mainRef.current?.focus({ preventScroll: true });
     // `t` changes identity every render; the pathname is what this reacts to.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -251,18 +237,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           onTouchEnd={onTouchEnd}
           className="mx-auto w-full max-w-(--container-md) flex-1 px-edge pb-tabbar focus:outline-none lg:max-w-(--container-3xl) lg:py-xl lg:pb-xl overflow-x-clip"
         >
-          {/* Screens slide in horizontally, matching the swipe direction */}
-          <motion.div
-            key={pathname}
-            initial={slideDir !== 0 ? { x: slideDir * 72, opacity: 0 } : false}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {/* An unfinished take, offered back wherever the user lands. The
-                recorder restores its own, so not there. */}
-            {!recording && pathname !== "/session" && <DraftBanner />}
-            {children}
-          </motion.div>
+          {/* An unfinished take, offered back wherever the user lands. The
+              recorder restores its own, so not there. Tab screens slide in on
+              their own (see KeepAliveTabs). */}
+          {!recording && pathname !== "/session" && <DraftBanner />}
+          {children}
         </main>
 
         {/* Mobile tab bar: a floating pill, hidden while a take is being recorded */}
