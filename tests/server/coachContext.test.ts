@@ -87,3 +87,17 @@ describe("coach request context (target length, category, history)", () => {
     }
   });
 });
+
+describe("drill in the history", () => {
+  it("accepts a drill and prints it under its session for the coach", () => {
+    const h = [{ daysAgo: 1, title: "t", overall: 70, fixes: ["a b"], drill: "Open with your point." }];
+    const req = validate({ ...base(), history: h });
+    expect(req).not.toBeNull();
+    expect(buildUserMessage(req!)).toContain("  drill: Open with your point.");
+  });
+
+  it("rejects an oversized drill, which is interpolated into a paid call", () => {
+    const h = [{ daysAgo: 1, title: "t", overall: 70, fixes: ["a"], drill: "x".repeat(401) }];
+    expect(validate({ ...base(), history: h })).toBeNull();
+  });
+});

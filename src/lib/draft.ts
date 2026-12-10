@@ -50,7 +50,10 @@ export function subscribeDraft(fn: () => void): () => void {
 
 export function saveDraft(d: DraftInput, now = Date.now()): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...d, v: 1, savedAt: now }));
+    // The microphone trace is large and only useful for the take's own
+    // scoring; a recovered draft is analysed without the vocal measurements.
+    const legs = d.legs.map(({ audio: _audio, ...leg }) => leg);
+    localStorage.setItem(KEY, JSON.stringify({ ...d, legs, v: 1, savedAt: now }));
   } catch {
     // Storage full or blocked: the take is still in memory, nothing else to do.
   }

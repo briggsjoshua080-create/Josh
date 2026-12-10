@@ -1,4 +1,5 @@
-import type { Lang, PauseEvent, SpeechSegment } from "./types";
+import type { AudioTrace, Lang, PauseEvent, SpeechSegment } from "./types";
+import { VocalSampler } from "./vocalSampler";
 
 /**
  * Web Speech API wrapper: continuous recognition with auto-restart (Chrome
@@ -59,6 +60,12 @@ export interface RecorderResult {
    * time before the first word is not counted as slow speech.
    */
   speech: { startMs: number; endMs: number } | null;
+  /**
+   * Level and pitch of the microphone signal, one row per ~50 ms, for the
+   * on-device vocal measurements. Absent when the browser could not analyse the
+   * microphone, and from snapshot() (a draft never carries it).
+   */
+  audio?: AudioTrace;
 }
 
 /**
@@ -88,6 +95,7 @@ export class SpeechSession {
   private audioCtx: AudioContext | null = null;
   private mediaStream: MediaStream | null = null;
   private levelRaf: number | null = null;
+  private vocal: VocalSampler | null = null;
   private failedRestarts = 0;
 
   constructor(
@@ -291,6 +299,16 @@ export class SpeechSession {
       const analyser = this.audioCtx.createAnalyser();
       analyser.fftSize = 512;
       source.connect(analyser);
+      // Vocal measurements are an enhancement too: if the browser cannot read
+      // float samples, the take is simply scored without them.
+      try {
+        if (VocalSampler.supported(ctx)) {
+          this.vocal = new VocalSampler(ctx, source, this.startedAt);
+          this.vocal.start();
+        }
+      } catch {
+        this.vocal = null;
+      }
       const data = new Uint8Array(analyser.frequencyBinCount);
       const loop = () => {
         if (!this.running) return;
@@ -419,6 +437,8 @@ export class SpeechSession {
     } catch {
       /* noop */
     }
+    const audio = this.vocal?.stop();
+    this.vocal = null;
     this.mediaStream?.getTracks().forEach((t) => t.stop());
     this.audioCtx?.close().catch(() => {});
     delete (window as unknown as Record<string, unknown>).__fakundiaeInjectSpeech;
@@ -437,6 +457,7 @@ export class SpeechSession {
       pauses: this.pauses,
       durationSec: this.legDurationSec(endedAt, wallEndedAt),
       speech,
+      ...(audio && audio.tMs.length > 0 ? { audio } : {}),
     };
   }
 }

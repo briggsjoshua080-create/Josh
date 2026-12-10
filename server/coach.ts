@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { RUBRIC, RUBRIC_METRICS, RubricError, rubricPrompt, scoreMetric, trimEvidence } from "./rubric.js";
 
 /**
  * Shared Claude-proxy logic: used by api/feedback.ts (Vercel, production) and
@@ -16,7 +17,7 @@ interface FeedbackRequest {
   /** What kind of speech this was meant to be — lets the coach judge length and standard. */
   scenario?: { category: string; difficulty: number; targetSec: [number, number] };
   /** The speaker's last few analysed sessions, newest first, with the fixes they were given. */
-  history?: { daysAgo: number; title: string; overall: number | null; fixes: string[] }[];
+  history?: { daysAgo: number; title: string; overall: number | null; fixes: string[]; drill?: string }[];
   metrics: {
     wpm: number;
     wordCount: number;
@@ -25,43 +26,91 @@ interface FeedbackRequest {
     pauses: { count: number; longestMs: number };
     vocab: { unique: number; ttr: number; avgWordLen: number };
     hedges?: { total: number; perMin: number; counts: Record<string, number> };
+    softeners?: { total: number; perMin: number; counts: Record<string, number> };
+    /** Measured on the device from the audio; the audio itself never leaves it. */
+    vocal?: {
+      pitchSdSt: number;
+      pitchRangeSt: number;
+      volumeSdDb: number;
+      voicedSec: number;
+      pauses: { count: number; perMin: number; medianMs: number | null; over2s: number; atBoundaryShare: number | null };
+      varietyScore: number;
+      pauseScore: number;
+    };
+    paceWpmScore?: number;
     paceScore: number;
     fillerScore: number;
     fluencyScore: number;
   };
 }
 
-const METRIC_KEYS = [
-  "clarity",
-  "confidence",
-  "structure",
+/**
+ * Metrics that get a one-line coaching sentence: all eleven, including pace
+ * and vocal variety, which the app measures itself. Only RUBRIC_METRICS are judged by the model.
+ */
+const ONELINER_KEYS = [
   "pace",
   "fluency",
-  "wordPower",
+  "confidence",
+  "vocalVariety",
+  "clarity",
+  "message",
+  "structure",
   "conciseness",
+  "wordPower",
   "engagement",
+  "audienceFocus",
 ] as const;
 
 /**
- * 0–100 is stated in the prompt and enforced by normalizeReport(), NOT in the
- * schema: Anthropic's structured output rejects `minimum`/`maximum` on integers
- * ("properties maximum, minimum are not supported") and answers every request
- * with a 400. Adding bounds back here breaks the coach for everyone.
+ * Which scoring rules the report was produced under. The client keeps its own
+ * copy (SCORE_VERSION in src/lib/progression.ts); a test holds the two equal.
  */
-const SCORE_FIELD = { type: "integer" } as const;
+export const SCORE_VERSION = 2;
 
-const SCORES = {
-  type: "object",
-  additionalProperties: false,
-  required: [...METRIC_KEYS],
-  properties: Object.fromEntries(METRIC_KEYS.map((k) => [k, SCORE_FIELD])),
+/** Every check id across all metrics; ids are unique, so the id alone says which metric it belongs to. */
+const CHECK_IDS = RUBRIC_METRICS.flatMap((m) => RUBRIC[m].map((d) => d.id));
+
+/**
+ * A flat list instead of one object per metric: nested objects with ~30 distinct
+ * property names made the compiled grammar too large for the API (400). The
+ * list is checked for completeness in normalizeReport, so a reply that skips a
+ * check still fails instead of being scored.
+ */
+const RUBRIC_SCHEMA = {
+  type: "array",
+  items: {
+    type: "object",
+    additionalProperties: false,
+    required: ["check", "evidence", "pass"],
+    properties: { check: { type: "string", enum: CHECK_IDS }, evidence: { type: "string" }, pass: { type: "boolean" } },
+  },
 } as const;
+
+/** Rebuild { metric: { checkId: {evidence, pass} } } from the flat list; nested input passes through. */
+function nestRubric(rubric: unknown): unknown {
+  if (!Array.isArray(rubric)) return rubric;
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const metric of RUBRIC_METRICS) {
+    out[metric] = {};
+    for (const def of RUBRIC[metric]) {
+      const hit = rubric.find((c) => typeof c === "object" && c !== null && (c as { check?: unknown }).check === def.id);
+      if (hit) {
+        const { evidence, pass } = hit as { evidence?: unknown; pass?: unknown };
+        out[metric][def.id] = { evidence, pass };
+      }
+    }
+  }
+  return out;
+}
+
+const SCORE_FIELD = { type: "integer" } as const;
 
 const ONE_LINERS = {
   type: "object",
   additionalProperties: false,
-  required: [...METRIC_KEYS],
-  properties: Object.fromEntries(METRIC_KEYS.map((k) => [k, { type: "string" }])),
+  required: [...ONELINER_KEYS],
+  properties: Object.fromEntries(ONELINER_KEYS.map((k) => [k, { type: "string" }])),
 } as const;
 
 /** Array of { <a>: string, <b>: string } pairs — the shape of every list section. */
@@ -81,7 +130,7 @@ export const REPORT_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: [
-    "scores",
+    "rubric",
     "oneLiners",
     "whatWorked",
     "improvements",
@@ -94,9 +143,11 @@ export const REPORT_SCHEMA = {
     "confidenceNote",
     "wpmOverTime",
     "progressNote",
+    "drill",
   ],
   properties: {
-    scores: SCORES,
+    /** No numeric scores: the app derives them from these checks (see rubric.ts). */
+    rubric: RUBRIC_SCHEMA,
     oneLiners: ONE_LINERS,
     whatWorked: pairList("point", "detail"),
     improvements: pairList("issue", "action"),
@@ -115,6 +166,8 @@ export const REPORT_SCHEMA = {
     wpmOverTime: { type: "array", items: { type: "number" } },
     /** One sentence on whether last session's top fix was applied; "" with no history. */
     progressNote: { type: "string" },
+    /** One 60-second exercise tied to improvements[0]. */
+    drill: { type: "string" },
   },
 } as const;
 
@@ -128,16 +181,15 @@ Respond with ONLY a single JSON object matching the required schema — no markd
 Rules:
 - Respond entirely in English (the language the user spoke).
 - Quote the user's OWN phrases back verbatim when praising or correcting — specificity is the product.
-- "scores": grade all eight metrics as 0–100 integers. Calibrate honestly across the full range: below 50 = needs fundamental work, 50–69 = developing, 70–84 = solid, 85–94 = compelling, 95+ = exceptional. Do not cluster everything at 70–80.
-  • "clarity": how easily a listener follows the ideas — precise wording, concrete referents, no tangled sentences.
-  • "confidence": how assured the speaker sounds — committed claims, firm sentence endings, no trailing off. Hedge words ("I think", "maybe", "sort of") are counted in the metrics and penalised separately by the app, so do NOT lower confidence for them a second time.
-  • "structure": a clear arc — opening, body, close — with signposted transitions.
-  • "pace": the delivery metrics are ground truth; score consistency with the wpm they report. wpm and the per-minute rates are measured from the speaker's first word to their last ("speakingSec" when present), so silence before the first word is not counted as slow speech.
-  • "fluency": flow. The filler and repetition metrics are ground truth and the app already weights them heavily in this score, so do not count them again: judge only what counting cannot capture — abandoned sentences, restarts, tangled constructions, and how smoothly one idea hands over to the next.
-  • "wordPower": strong, vivid, precise words versus weak, vague, or clichéd ones.
-  • "conciseness": economy — no rambling, no redundant restatement, every sentence earns its place.
-  • "engagement": rhetorical devices actually used (rule of three, contrast, rhetorical questions, anaphora, metaphor), vividness, story.
-- "oneLiners": for each metric, EXACTLY ONE coach sentence — a specific observation or an imperative move for next time, ideally quoting their words. One sentence, never two.
+- "rubric": you do not type in scores. "rubric" is a flat list with one entry for EVERY check listed below (all of them, in the order shown), each entry written as {"check": the check id, "evidence", "pass"}. For EACH entry write "check" first, then "evidence": a verbatim quote from the transcript, fewer than 15 words, that your verdict rests on (for a "no" the passage that fails the check; for a "yes" on a check about something being absent, the passage you examined most closely). Only THEN write "pass" (true or false). A check without a quote counts as "no", so never leave "evidence" empty. Be strict and consistent: "pass" is true only when the transcript clearly shows it; when unsure, false. The app turns the share of passed checks into the 0–100 score, so judge every check on its own merits and never try to steer the total.
+${rubricPrompt("en")}
+  Boundaries between metrics (never charge one flaw to two metrics):
+  • "confidence": hedge words ("I think", "maybe", "sort of") and softeners ("just", "sorry", "a little bit") are counted in the metrics and penalised separately by the app, so do NOT fail a confidence check for them a second time.
+  • "fluency": the filler and repetition metrics are ground truth and the app already weights them heavily in this score, so do not count them again: judge only what counting cannot capture — abandoned sentences, restarts, tangled constructions, and how smoothly one idea hands over to the next.
+  • "message" is WHAT the one takeaway is; "structure" is the SHAPE of the speech (opening, order, signposts, close); "clarity" is how easily single sentences are followed.
+  • "vocalVariety" and the pause part of "pace" are measured by the app from the audio, on the device. You never score them and must NOT re-score or second-guess them. When the metrics contain a "vocal" block (pitchSdSt and pitchRangeSt in semitones around the speaker's own average, volumeSdDb, and the "pauses" counts), use those numbers in your coaching text and one-liners, and only say what they show: a pitchSdSt under about 1.5 means a flat delivery ("your pitch stayed flat through the middle"), 2.5 to 5 is lively; pauses over 2 s are dead air; "atBoundaryShare" is the share of pauses at sentence ends (null = not measurable). Never invent pitch or pause detail the numbers do not show. If there is no "vocal" block, the "vocalVariety" one-liner is an empty string.
+  • "pace" is not judged by you: the app measures it. wpm and the per-minute rates are measured from the speaker's first word to their last ("speakingSec" when present), so silence before the first word is not slow speech. Your "pace" one-liner must agree with the reported wpm.
+- "oneLiners": for each of the eleven metrics (pace, fluency, confidence, vocalVariety, clarity, message, structure, conciseness, wordPower, engagement, audienceFocus), EXACTLY ONE coach sentence — a specific observation or an imperative move for next time, ideally quoting their words. One sentence, never two.
 - "whatWorked": EXACTLY 1 item — the single strongest thing they did, the one worth repeating. "point" = the strength in a short phrase, "detail" = ONE sentence of evidence, quoting their words where possible. Never empty praise; if the speech was weak, find the least weak real thing and say it plainly.
 - "improvements": EXACTLY 2 items, the two highest-impact fixes, most important first. Each item: "issue" = one short sentence naming the problem, "action" = one concrete step to fix it next time. Specific to THIS speech, not generic advice. Two is a hard limit — leaving a third fix unsaid is the point.
 - "stylisticDevices": rhetorical/stylistic techniques found in the transcript (repetition, rule of three, contrast, metaphor, rhetorical question, anaphora, deliberate pauses/pacing, …). Each item: "device" = the technique name, "note" = one sentence on the effect it had or how to use it more deliberately. If none were used, return 1 device that would suit this speech, with the note framed as how to add it. At most 2 items.
@@ -147,9 +199,10 @@ Rules:
 - "cleanSpeechSeconds": your estimate of the longest unbroken, filler-free stretch, in seconds, from the metrics.
 - "confidenceLabel": exactly one of "Tentative", "Hesitant", "Steady", "Assured", "Commanding". "confidenceNote": one sentence on how the confidence comes across and how to raise it.
 - "wpmOverTime": return [] — the app computes this on-device.
-- If the transcript addresses a different topic than the prompt, reflect it in the structure and clarity one-liners without being pedantic.
-- If a TARGET LENGTH is given, compare it with RECORDED. A take clearly outside the range (under about two thirds of the lower end, or over about one and a half times the upper end) must show up in the conciseness or structure score and, if it is among the two highest-impact problems, in "improvements". A take inside the range needs no comment on length. Use the SCENARIO category and difficulty to judge the speech against what that kind of speech needs, not against a generic standard.
-- "progressNote": if PREVIOUS SESSIONS are given, ONE sentence on whether the speaker acted on the top fix from their MOST RECENT previous session in THIS speech — name that fix and point to evidence in the transcript, and say plainly if it did not happen. Never credit progress the transcript does not show. A fix already applied must not come back as a new "improvements" item. If no PREVIOUS SESSIONS are given, return an empty string.`,
+- If the transcript addresses a different topic than the prompt, reflect it in the message and clarity one-liners without being pedantic.
+- If a TARGET LENGTH is given, compare it with RECORDED. A take clearly outside the range (under about two thirds of the lower end, or over about one and a half times the upper end) must show up in the conciseness "length_fits" check and, if it is among the two highest-impact problems, in "improvements". A take inside the range needs no comment on length. Use the SCENARIO category and difficulty to judge the speech against what that kind of speech needs, not against a generic standard.
+- "drill": ONE concrete exercise the speaker can do in 60 seconds, tied directly to improvements[0]: say exactly what to say or record and what to do differently, as an imperative (for example "Record the same answer again and open with one sentence that states your point"). Specific to this speech, never generic advice. Under 35 words.
+- "progressNote": if PREVIOUS SESSIONS are given, at most two short sentences. First: whether the speaker acted on the top fix from their MOST RECENT previous session in THIS speech — name that fix and point to evidence in the transcript, and say plainly if it did not happen. Second, only if that session also lists a "drill": whether the transcript shows the drill was practised (for example the opening or phrasing it asked for). Never credit progress the transcript does not show. A fix already applied must not come back as a new "improvements" item. If no PREVIOUS SESSIONS are given, return an empty string.`,
   de: `Du bist ein Weltklasse-Rhetorik- und Kommunikationscoach — die Sorte, die Kandidaten auf Debatten, Führungskräfte auf Keynotes und Erzähler auf die Bühne vorbereitet. Du bist offen, präzise und respektvoll. Du gibst nie leeres Lob und erfindest keine Probleme, die nicht da sind.
 
 Du erhältst: die Sprechaufgabe, das rohe Transkript (aus Spracherkennung — ignoriere fehlende Interpunktion und wahrscheinliche Fehltranskriptionen von Eigennamen) sowie deterministisch berechnete Vortragsmetriken. Manchmal erhältst du zusätzlich Kategorie, Schwierigkeit und TARGET LENGTH des Szenarios sowie die PREVIOUS SESSIONS der Person mit den Korrekturen, die sie bekommen hat.
@@ -159,16 +212,15 @@ Antworte NUR mit einem einzigen JSON-Objekt nach dem geforderten Schema — kein
 Regeln:
 - Antworte vollständig auf Deutsch (die Sprache, in der gesprochen wurde). Duze die Person.
 - Zitiere ihre EIGENEN Formulierungen wörtlich, wenn du lobst oder korrigierst — Präzision ist das Produkt.
-- "scores": Bewerte alle acht Metriken als ganze Zahlen von 0–100. Kalibriere ehrlich über die gesamte Skala: unter 50 = grundlegende Arbeit nötig, 50–69 = im Aufbau, 70–84 = solide, 85–94 = überzeugend, 95+ = außergewöhnlich. Nicht alles bei 70–80 clustern.
-  • "clarity": Wie mühelos ein Zuhörer den Gedanken folgt — präzise Wortwahl, konkrete Bezüge, keine verschachtelten Sätze.
-  • "confidence": Wie souverän die Person klingt — klare Behauptungen, feste Satzenden, kein Verklingen. Relativierungen („ich glaube", „vielleicht", „irgendwie") werden in den Metriken gezählt und von der App separat abgezogen — senke den Wert dafür NICHT ein zweites Mal.
-  • "structure": Ein klarer Bogen — Einstieg, Hauptteil, Schluss — mit markierten Übergängen.
-  • "pace": Die Vortragsmetriken sind Fakten; bewerte konsistent mit den gemessenen WpM. WpM und die Raten pro Minute werden vom ersten bis zum letzten gesprochenen Wort gemessen („speakingSec“, falls vorhanden) — Stille vor dem ersten Wort zählt nicht als langsames Sprechen.
-  • "fluency": Redefluss. Füllwort- und Wiederholungsmetriken sind Fakten und fließen in der App bereits stark in diesen Wert ein — zähle sie nicht noch einmal: beurteile nur, was Zählen nicht erfasst — abgebrochene Sätze, Neuanfänge, verschachtelte Konstruktionen und wie geschmeidig ein Gedanke in den nächsten übergeht.
-  • "wordPower": Starke, bildhafte, präzise Wörter gegenüber schwachen, vagen oder abgegriffenen.
-  • "conciseness": Ökonomie — kein Abschweifen, keine redundanten Wiederholungen, jeder Satz verdient seinen Platz.
-  • "engagement": Tatsächlich eingesetzte Stilmittel (Dreierfigur, Kontrast, rhetorische Fragen, Anapher, Metapher), Bildhaftigkeit, Erzählung.
-- "oneLiners": Pro Metrik GENAU EIN Coach-Satz — eine konkrete Beobachtung oder ein imperativer Kniff fürs nächste Mal, idealerweise mit wörtlichem Zitat. Ein Satz, nie zwei.
+- "rubric": Du trägst keine Punktzahlen ein. "rubric" ist eine flache Liste mit einem Eintrag für JEDE unten aufgeführte Prüfung (alle, in der angegebenen Reihenfolge), jeder Eintrag als {"check": die Prüfungs-ID, "evidence", "pass"}. Schreibe bei JEDEM Eintrag zuerst "check", dann "evidence": ein wörtliches Zitat aus dem Transkript, weniger als 15 Wörter, auf dem dein Urteil beruht (bei „nein“ die Stelle, die die Prüfung nicht besteht; bei „ja“ zu einer Prüfung über etwas Fehlendes die Stelle, die du am genauesten angesehen hast). ERST DANACH schreibst du "pass" (true oder false). Eine Prüfung ohne Zitat zählt als „nein“ — lass "evidence" also nie leer. Sei streng und konsistent: "pass" ist nur true, wenn das Transkript es klar zeigt; im Zweifel false. Die App macht aus dem Anteil bestandener Prüfungen die Punktzahl von 0–100 — beurteile also jede Prüfung für sich und versuche nie, die Summe zu steuern.
+${rubricPrompt("de")}
+  Abgrenzung zwischen den Metriken (nie einen Fehler zwei Metriken anlasten):
+  • "confidence": Relativierungen („ich glaube“, „vielleicht“, „irgendwie“) und Weichmacher („nur“, „tut mir leid“, „ein bisschen“) werden in den Metriken gezählt und von der App separat abgezogen — lass dafür KEINE Souveränitäts-Prüfung ein zweites Mal durchfallen.
+  • "fluency": Füllwort- und Wiederholungsmetriken sind Fakten und fließen in der App bereits stark in diesen Wert ein — zähle sie nicht noch einmal: beurteile nur, was Zählen nicht erfasst — abgebrochene Sätze, Neuanfänge, verschachtelte Konstruktionen und wie geschmeidig ein Gedanke in den nächsten übergeht.
+  • "message" ist WAS die eine Kernaussage ist; "structure" ist die FORM der Rede (Einstieg, Ordnung, Wegweiser, Schluss); "clarity" ist, wie mühelos man einzelnen Sätzen folgt.
+  • „vocalVariety“ und der Pausenanteil von „pace“ werden von der App aus dem Audio gemessen, auf dem Gerät. Du bewertest sie nie und darfst sie NICHT neu bewerten oder anzweifeln. Enthalten die Metriken einen „vocal“-Block (pitchSdSt und pitchRangeSt in Halbtönen um den eigenen Durchschnitt der Person, volumeSdDb und die „pauses“-Zahlen), nutze diese Zahlen in Coaching-Text und One-Linern und sage nur, was sie zeigen: ein pitchSdSt unter etwa 1,5 bedeutet flaches Sprechen („deine Tonhöhe blieb in der Mitte flach“), 2,5 bis 5 ist lebendig; Pausen über 2 s sind Leerlauf; „atBoundaryShare“ ist der Anteil der Pausen an Satzenden (null = nicht messbar). Erfinde nie Tonhöhen- oder Pausendetails, die die Zahlen nicht zeigen. Gibt es keinen „vocal“-Block, ist der „vocalVariety“-One-Liner ein leerer String.
+  • "pace" beurteilst du nicht: die App misst es. WpM und die Raten pro Minute werden vom ersten bis zum letzten gesprochenen Wort gemessen („speakingSec“, falls vorhanden) — Stille vor dem ersten Wort zählt nicht als langsames Sprechen. Dein „pace“-One-Liner muss zu den gemessenen WpM passen.
+- "oneLiners": Pro Metrik (pace, fluency, confidence, vocalVariety, clarity, message, structure, conciseness, wordPower, engagement, audienceFocus) GENAU EIN Coach-Satz — eine konkrete Beobachtung oder ein imperativer Kniff fürs nächste Mal, idealerweise mit wörtlichem Zitat. Ein Satz, nie zwei.
 - "whatWorked": GENAU 1 Eintrag — die eine stärkste Sache, die es zu wiederholen lohnt. "point" = die Stärke als kurze Wendung, "detail" = EIN Satz Beleg, möglichst mit wörtlichem Zitat. Kein Füll-Lob; war die Rede schwach, benenne schlicht das am wenigsten Schwache.
 - "improvements": GENAU 2 Einträge, die zwei wirkungsvollsten Korrekturen, das Wichtigste zuerst. Pro Eintrag: "issue" = ein kurzer Satz, der das Problem benennt, "action" = ein konkreter Schritt fürs nächste Mal. Spezifisch für DIESE Rede, keine Allgemeinplätze. Zwei ist eine harte Grenze — einen dritten Punkt wegzulassen ist der Sinn der Sache.
 - "stylisticDevices": im Transkript gefundene rhetorische Stilmittel (Wiederholung, Dreierfigur, Kontrast, Metapher, rhetorische Frage, Anapher, bewusste Pausen/Tempo, …). Pro Eintrag: "device" = Name des Stilmittels, "note" = ein Satz zur Wirkung oder dazu, wie es gezielter eingesetzt wird. Wurden keine verwendet, gib 1 passendes Stilmittel zurück, mit der Notiz, wie man es einbaut. Höchstens 2 Einträge.
@@ -178,9 +230,10 @@ Regeln:
 - "cleanSpeechSeconds": deine Schätzung der längsten ununterbrochenen, füllwortfreien Passage in Sekunden, aus den Metriken.
 - "confidenceLabel": genau eines von "Tentative", "Hesitant", "Steady", "Assured", "Commanding". "confidenceNote": ein Satz dazu, wie die Souveränität wirkt und wie sie steigt.
 - "wpmOverTime": gib [] zurück — die App berechnet das auf dem Gerät.
-- Behandelt das Transkript ein anderes Thema als die Aufgabe, spiegle das in den One-Linern zu structure und clarity, ohne kleinlich zu sein.
-- Ist eine TARGET LENGTH angegeben, vergleiche sie mit RECORDED. Eine Aufnahme deutlich außerhalb des Bereichs (unter etwa zwei Dritteln der Untergrenze oder über etwa dem Eineinhalbfachen der Obergrenze) muss sich im Wert für conciseness oder structure zeigen und, wenn sie zu den zwei wirkungsvollsten Problemen gehört, in „improvements“. Liegt die Aufnahme im Bereich, braucht die Länge keinen Kommentar. Nutze Kategorie und Schwierigkeit aus SCENARIO, um die Rede an dem zu messen, was diese Art Rede braucht — nicht an einem allgemeinen Maßstab.
-- "progressNote": Sind PREVIOUS SESSIONS angegeben, EIN Satz dazu, ob die Person die wichtigste Korrektur aus ihrer LETZTEN früheren Session in DIESER Rede umgesetzt hat — nenne diese Korrektur und belege es am Transkript; sage klar, wenn es nicht geschehen ist. Würdige nie einen Fortschritt, den das Transkript nicht zeigt. Eine bereits umgesetzte Korrektur darf nicht als neuer „improvements“-Punkt wiederkehren. Sind keine PREVIOUS SESSIONS angegeben, gib einen leeren String zurück.`,
+- Behandelt das Transkript ein anderes Thema als die Aufgabe, spiegle das in den One-Linern zu message und clarity, ohne kleinlich zu sein.
+- Ist eine TARGET LENGTH angegeben, vergleiche sie mit RECORDED. Eine Aufnahme deutlich außerhalb des Bereichs (unter etwa zwei Dritteln der Untergrenze oder über etwa dem Eineinhalbfachen der Obergrenze) muss sich in der conciseness-Prüfung „length_fits“ zeigen und, wenn sie zu den zwei wirkungsvollsten Problemen gehört, in „improvements“. Liegt die Aufnahme im Bereich, braucht die Länge keinen Kommentar. Nutze Kategorie und Schwierigkeit aus SCENARIO, um die Rede an dem zu messen, was diese Art Rede braucht — nicht an einem allgemeinen Maßstab.
+- "drill": EINE konkrete Übung, die die Person in 60 Sekunden machen kann, direkt verknüpft mit improvements[0]: sage genau, was sie sagen oder aufnehmen und was sie anders machen soll, als Aufforderung (zum Beispiel „Nimm dieselbe Antwort noch einmal auf und beginne mit einem Satz, der deine Kernaussage nennt“). Spezifisch für diese Rede, nie ein Allgemeinplatz. Unter 35 Wörtern.
+- "progressNote": Sind PREVIOUS SESSIONS angegeben, höchstens zwei kurze Sätze. Erst: ob die Person die wichtigste Korrektur aus ihrer LETZTEN früheren Session in DIESER Rede umgesetzt hat — nenne diese Korrektur und belege es am Transkript; sage klar, wenn es nicht geschehen ist. Dann, nur wenn diese Session auch eine „drill“-Übung nennt: ob das Transkript zeigt, dass die Übung gemacht wurde (zum Beispiel der geforderte Einstieg oder die geforderte Formulierung). Würdige nie einen Fortschritt, den das Transkript nicht zeigt. Eine bereits umgesetzte Korrektur darf nicht als neuer „improvements“-Punkt wiederkehren. Sind keine PREVIOUS SESSIONS angegeben, gib einen leeren String zurück.`,
 };
 
 /**
@@ -196,19 +249,53 @@ const clampInt = (n: unknown, max: number): unknown =>
   typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : n;
 
 /**
- * Hold the numeric ranges the schema can no longer express. Anything that is
- * not the expected shape is left alone for the client's own validation.
+ * Hold the numeric ranges the schema can no longer express, trim the quoted
+ * evidence, and turn the rubric into the 0–100 scores (scoreVersion 2).
+ *
+ * Throws RubricError when the rubric is present but any required check is
+ * missing or malformed: that is a failed reply, not a low score. Anything that
+ * is not the expected shape is otherwise left alone for the client's own
+ * validation; use `isCompleteReport` to decide whether to relay it.
  */
 export function normalizeReport(report: unknown): unknown {
   if (typeof report !== "object" || report === null) return report;
   const r = report as Record<string, unknown>;
-  const scores = r.scores;
-  if (typeof scores === "object" && scores !== null) {
-    r.scores = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, clampInt(v, 100)]));
-  }
   r.articulation = clampInt(r.articulation, 100);
   r.cleanSpeechSeconds = clampInt(r.cleanSpeechSeconds, 3600);
+
+  const rubric = nestRubric(r.rubric);
+  r.rubric = rubric;
+  if (typeof rubric === "object" && rubric !== null) {
+    const scores: Record<string, number> = {};
+    for (const metric of RUBRIC_METRICS) {
+      const checks = (rubric as Record<string, unknown>)[metric];
+      if (typeof checks === "object" && checks !== null) {
+        for (const check of Object.values(checks)) {
+          const c = check as { evidence?: unknown };
+          if (typeof c === "object" && c !== null && typeof c.evidence === "string") c.evidence = trimEvidence(c.evidence);
+        }
+      }
+      scores[metric] = scoreMetric(metric, checks);
+    }
+    r.scores = scores;
+    r.scoreVersion = SCORE_VERSION;
+  }
   return r;
+}
+
+/**
+ * Whether a normalised reply has everything the app needs. A reply that is
+ * not complete is a failure and goes to the client's retry path — it is never
+ * relayed with the gaps papered over.
+ */
+export function isCompleteReport(report: unknown): boolean {
+  if (typeof report !== "object" || report === null) return false;
+  const r = report as Record<string, unknown>;
+  if (r.scoreVersion !== SCORE_VERSION || typeof r.scores !== "object" || r.scores === null) return false;
+  if (typeof r.oneLiners !== "object" || r.oneLiners === null) return false;
+  const lines = r.oneLiners as Record<string, unknown>;
+  if (ONELINER_KEYS.some((k) => typeof lines[k] !== "string")) return false;
+  return typeof r.drill === "string" && r.drill.trim().length > 0;
 }
 
 /** Remove accidental markdown code fences around a JSON payload. */
@@ -338,6 +425,7 @@ const LIMITS = {
   historyTitle: 200,
   historyFixes: 2,
   historyFixText: 400,
+  historyDrill: 400,
 } as const;
 
 function isString(v: unknown, max: number): v is string {
@@ -367,6 +455,7 @@ function validHistory(v: unknown): boolean {
     if (!isString(e.title, LIMITS.historyTitle)) return false;
     if (e.overall !== null && (typeof e.overall !== "number" || !Number.isFinite(e.overall))) return false;
     if (!Array.isArray(e.fixes) || e.fixes.length > LIMITS.historyFixes) return false;
+    if (e.drill !== undefined && !isString(e.drill, LIMITS.historyDrill)) return false;
     return e.fixes.every((f) => isString(f, LIMITS.historyFixText));
   });
 }
@@ -424,11 +513,12 @@ export function buildUserMessage(req: FeedbackRequest): string {
     req.wordOfDay ? `WORD OF THE DAY TO USE: ${req.wordOfDay}` : null,
     `DURATION: ${minutes} min`,
     history.length > 0
-      ? `PREVIOUS SESSIONS (newest first — the fixes this speaker was given):\n${history
+      ? `PREVIOUS SESSIONS (newest first — the fixes and drills this speaker was given):\n${history
           .map((h) =>
             [
               `- ${ago(h.daysAgo)} · "${h.title}"${h.overall !== null ? ` · overall ${Math.round(h.overall)}` : ""}`,
               ...h.fixes.map((f) => `  fix: ${f}`),
+              ...(h.drill ? [`  drill: ${h.drill}`] : []),
             ].join("\n"),
           )
           .join("\n")}`
@@ -508,8 +598,16 @@ export async function handleFeedback(
     // Defensive: strip accidental ``` fences, validate it parses, then relay
     // the clean JSON.
     const report = normalizeReport(JSON.parse(stripFences(text.text)));
+    // A reply with a missing field is a failure, not a partial report: the
+    // client shows its retry card instead of storing a half-scored session.
+    if (!isCompleteReport(report)) {
+      return { status: 502, body: JSON.stringify({ error: "bad_report" }) };
+    }
     return { status: 200, body: JSON.stringify(report) };
   } catch (err) {
+    if (err instanceof RubricError) {
+      return { status: 502, body: JSON.stringify({ error: "bad_report" }) };
+    }
     if (err instanceof Anthropic.RateLimitError) {
       return { status: 429, body: JSON.stringify({ error: "rate_limited" }) };
     }

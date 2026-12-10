@@ -77,6 +77,6 @@ describe("hedges are counted over the whole transcript, like fillers", () => {
 
   it("counts repeated hedges separately and a longer phrase split mid-way", () => {
     expect(countHedges([seg("maybe"), seg("maybe")], "en").total).toBe(2);
-    expect(countHedges([seg("it was a little"), seg("bit late")], "en").total).toBe(1);
+    expect(countHedges([seg("it was kind"), seg("of late")], "en").total).toBe(1);
   });
 });

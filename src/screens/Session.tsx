@@ -427,6 +427,7 @@ export function Session() {
           pauses: result.pauses,
           durationSec: result.durationSec,
           speech: result.speech,
+          audio: result.audio,
           pausedAfterMs: 0,
         },
       ];

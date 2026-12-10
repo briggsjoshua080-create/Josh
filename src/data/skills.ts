@@ -4,7 +4,7 @@ import type { Bilingual, CategoryId, MetricKey, Scores } from "@/lib/types";
 export type SkillDimension = Exclude<keyof Scores, "overall">;
 
 /**
- * Bridge from the eight metrics that are actually scored today to the older
+ * Bridge from the ten metrics that are actually scored today to the older
  * dimension vocabulary the category metadata below is written in.
  *
  * "Recommended next" used to read the legacy `Session.scores` directly, but
@@ -22,6 +22,9 @@ export const METRIC_TO_DIMENSIONS: Record<MetricKey, SkillDimension[]> = {
   wordPower: ["eloquence", "phrasing"],
   conciseness: ["comprehensiveness", "logic"],
   engagement: ["stylistic", "eloquence"],
+  vocalVariety: ["pace", "stylistic"],
+  message: ["comprehensiveness", "logic"],
+  audienceFocus: ["stylistic", "professionalism"],
 };
 
 export interface SkillInfo {

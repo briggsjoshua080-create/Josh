@@ -16,6 +16,41 @@ export interface PauseEvent {
   durationMs: number;
 }
 
+/**
+ * One row per ~50 ms of microphone signal: level in dB and, for voiced frames,
+ * pitch in semitones (null otherwise). Kept in memory while a take is being
+ * made and reduced to VocalMetrics; never stored with the session, never sent.
+ */
+export interface AudioTrace {
+  tMs: number[];
+  db: number[];
+  st: (number | null)[];
+}
+
+/** What the app measures from the audio. Numbers only. */
+export interface VocalMetrics {
+  /** Spread of pitch in semitones around the speaker's own centre. */
+  pitchSdSt: number;
+  /** 10th to 90th percentile pitch span, semitones. */
+  pitchRangeSt: number;
+  /** Spread of loudness over speaking frames, dB. */
+  volumeSdDb: number;
+  voicedSec: number;
+  pauses: {
+    count: number;
+    perMin: number;
+    medianMs: number | null;
+    /** Pauses of two seconds or more. */
+    over2s: number;
+    /** Share (0–1) of pauses sitting at a sentence boundary; null when not measurable. */
+    atBoundaryShare: number | null;
+  };
+  /** 0–100, from pitch and volume variation against bands. */
+  varietyScore: number;
+  /** 0–100, how well-placed and well-sized the pauses were. */
+  pauseScore: number;
+}
+
 export interface Metrics {
   durationSec: number;
   /**
@@ -62,21 +97,76 @@ export interface Metrics {
    */
   hedges?: { total: number; perMin: number; counts: Record<string, number> };
   /**
+   * Softeners ("just", "sorry", "nur", "tut mir leid", …) counted on-device in
+   * a weakening position only. Charged to Confidence, never to fillers or
+   * hedges. Absent on sessions recorded before scoreVersion 2.
+   */
+  softeners?: { total: number; perMin: number; counts: Record<string, number> };
+  /**
    * True when the transcript came (even partly) from the typed fallback rather
    * than from speech. Pace is meaningless then — typing forty words takes about
    * a minute, which reads as ~40 wpm and floors the pace score — so it must not
    * be scored or averaged into the speaking profile.
    */
   typed?: boolean;
+  /**
+   * Measured from the audio on the device (absent for typed answers, when the
+   * microphone could not be analysed, and on older sessions).
+   */
+  vocal?: VocalMetrics;
+  /** Words-per-minute band score alone, when paceScore blends in pause quality. */
+  paceWpmScore?: number;
   /** Deterministic 0–100 scores computed client-side. */
   paceScore: number;
   fillerScore: number;
   fluencyScore: number;
 }
 
-/* ————— The eight scored metrics (progression system) ————— */
+/* ————— The scored metrics (progression system) ————— */
 
+/**
+ * Every metric a session can score, grouped as the radar draws them: Delivery
+ * first (how it sounded), then Content (what was said). The type is still
+ * called EightScores because it was eight metrics when it was named.
+ */
 export const METRIC_KEYS = [
+  "pace",
+  "fluency",
+  "confidence",
+  "vocalVariety",
+  "clarity",
+  "message",
+  "structure",
+  "conciseness",
+  "wordPower",
+  "engagement",
+  "audienceFocus",
+] as const;
+
+export type MetricKey = (typeof METRIC_KEYS)[number];
+
+/**
+ * The metrics Claude judges (through the rubric); the other one, pace, is
+ * measured on-device. A test keeps this equal to RUBRIC_METRICS in
+ * server/rubric.ts.
+ */
+export const AI_JUDGED_KEYS = [
+  "fluency",
+  "confidence",
+  "clarity",
+  "message",
+  "structure",
+  "conciseness",
+  "wordPower",
+  "engagement",
+  "audienceFocus",
+] as const satisfies readonly MetricKey[];
+
+/**
+ * The eight metrics of scoreVersion 1. Sessions stored before the content
+ * upgrade only ever had these, and keep being read as eight.
+ */
+export const LEGACY_METRIC_KEYS = [
   "clarity",
   "confidence",
   "structure",
@@ -85,18 +175,49 @@ export const METRIC_KEYS = [
   "wordPower",
   "conciseness",
   "engagement",
-] as const;
+] as const satisfies readonly MetricKey[];
 
-export type MetricKey = (typeof METRIC_KEYS)[number];
+/** The metrics scoreVersion 1 never had; absent from older sessions' scores. */
+export const NEWER_METRICS = METRIC_KEYS.filter((k) => !LEGACY_METRIC_KEYS.includes(k as never));
 
-/** 0–100 per metric; null when it couldn't be scored (offline: only pace/fluency). */
+/**
+ * 0–100 per metric; null when it couldn't be scored (offline: only
+ * pace/fluency). A session stored under scoreVersion 1 simply has no entry for
+ * the newer metrics — read it through `scoreOf`, never `scores[key]` directly.
+ */
 export type EightScores = Record<MetricKey, number | null>;
+
+/** A stored score, with "never measured" (missing key) read as null. */
+export function scoreOf(scores: Partial<Record<MetricKey, number | null>>, key: MetricKey): number | null {
+  return scores[key] ?? null;
+}
+
+/** One yes/no rubric check: the quote comes first, the verdict second. */
+export interface RubricCheck {
+  /** Verbatim transcript snippet (under 15 words) the verdict rests on. */
+  evidence: string;
+  pass: boolean;
+}
+
+/** Check id → verdict, per Claude-judged metric (see server/rubric.ts). */
+export type RubricResult = Record<string, RubricCheck>;
 
 /** Structured coaching report returned by /api/feedback (see server/coach.ts). */
 export interface AiReport {
-  scores: Record<MetricKey, number>;
-  /** Exactly one coach sentence per metric. */
-  oneLiners: Record<MetricKey, string>;
+  /**
+   * 0–100 per Claude-judged metric. From scoreVersion 2 on these are derived
+   * from `rubric` by the server (share of passed checks), never typed in by
+   * the model; pace is never in here (it is measured on-device).
+   */
+  scores: Partial<Record<MetricKey, number>>;
+  /** Exactly one coach sentence per metric (older reports: the original eight). */
+  oneLiners: Partial<Record<MetricKey, string>>;
+  /** Which scoring rules produced `scores`. Absent = 1, the holistic 0–100 scores. */
+  scoreVersion?: number;
+  /** The yes/no checks behind each Claude-judged score (scoreVersion 2). */
+  rubric?: Partial<Record<MetricKey, RubricResult>>;
+  /** One concrete 60-second exercise tied to improvements[0] (scoreVersion 2). */
+  drill?: string;
   /** The one thing the speaker did best, with a brief supporting detail. */
   whatWorked?: { point: string; detail: string }[];
   /** Exactly 2 improvements, ranked by impact: one-sentence issue + concrete step. */
@@ -130,13 +251,21 @@ export interface AiReport {
 /** Per-speech progression record, written once analysis is complete. */
 export interface SpeechProgress {
   scores: EightScores;
-  /** round(mean of the 8); null while analysis is pending (offline). */
+  /** The weighted overall (see progression.ts); null while analysis is pending (offline). */
   overallScore: number | null;
   xpEarned: number;
   wordOfDayUsed: boolean;
   wpm: number;
   /** True until a full AI analysis completes — no partial XP is awarded. */
   xpPending: boolean;
+  /**
+   * Which scoring rules produced `scores` and `overallScore`. Absent = 1 (equal
+   * mean of eight metrics). Old sessions keep their old numbers; they are never
+   * recomputed under newer rules.
+   */
+  scoreVersion?: number;
+  /** XP paid on top of the quadratic base; each is already part of xpEarned. */
+  bonuses?: { improvement?: number; daily?: number };
 }
 
 export interface AiRewrite {

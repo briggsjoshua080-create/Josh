@@ -1,5 +1,5 @@
 import type { AiCategory, AiFeedback, AiReport, Lang, Metrics, Session } from "./types";
-import { METRIC_KEYS } from "./types";
+import { AI_JUDGED_KEYS, METRIC_KEYS } from "./types";
 import { coachingCopy, type CoachingVariants, type StringKey } from "./strings";
 import { SCENARIOS } from "@/data/scenarios";
 
@@ -22,12 +22,15 @@ export interface CoachHistoryItem {
   title: string;
   overall: number | null;
   fixes: string[];
+  /** The 60-second exercise that session set, when it set one. */
+  drill?: string;
 }
 
 /** Mirrors the ceilings in server/coach.ts LIMITS — a longer value would be rejected there. */
 const HISTORY_ITEMS = 3;
 const HISTORY_TITLE_MAX = 200;
 const HISTORY_FIX_MAX = 400;
+const HISTORY_DRILL_MAX = 400;
 const DAY_MS = 86_400_000;
 
 /**
@@ -47,6 +50,7 @@ export function buildCoachHistory(sessions: Session[], current: Session): CoachH
       title: s.promptTitle.slice(0, HISTORY_TITLE_MAX),
       overall: s.progress?.overallScore ?? null,
       fixes: s.report!.improvements!.slice(0, 2).map((f) => `${f.issue} ${f.action}`.slice(0, HISTORY_FIX_MAX)),
+      ...(s.report!.drill ? { drill: s.report!.drill.slice(0, HISTORY_DRILL_MAX) } : {}),
     }));
 }
 
@@ -73,7 +77,7 @@ export class CoachUnavailableError extends Error {
 export function coachFailureKey(reason: string, detail?: string): StringKey {
   if (detail === "no_key") return "coachWhyNoKey";
   if (detail === "upstream") return "coachWhyUpstream";
-  if (detail === "refused" || detail === "truncated" || detail === "empty") return "coachWhyReply";
+  if (detail === "refused" || detail === "truncated" || detail === "empty" || detail === "bad_report") return "coachWhyReply";
   if (reason === "bad_json" || reason === "bad_shape") return "coachWhyReply";
   if (reason === "network") return "coachWhyNetwork";
   if (reason === "403" || reason === "405") return "coachWhyBlocked";
@@ -98,7 +102,7 @@ function stripFences(text: string): string {
 }
 
 /**
- * Fetch the structured 8-metric coaching report. Throws CoachUnavailableError
+ * Fetch the structured coaching report. Throws CoachUnavailableError
  * on network failure, non-OK status, timeout, or an unparseable payload —
  * callers show the offline/pending state instead of spinning forever.
  */
@@ -175,7 +179,11 @@ export function requestReportOnce(sessionId: number, req: CoachRequest): Promise
 function isUsableReport(report: AiReport): boolean {
   if (typeof report !== "object" || report === null) return false;
   if (!report.scores || !report.oneLiners) return false;
-  if (METRIC_KEYS.some((k) => typeof report.scores[k] !== "number")) return false;
+  // Pace is measured on-device and is not in the AI's scores; every metric the
+  // AI does judge must have arrived, or the reply is a failure and retried.
+  if (AI_JUDGED_KEYS.some((k) => typeof report.scores[k] !== "number")) return false;
+  if (METRIC_KEYS.some((k) => typeof report.oneLiners[k] !== "string")) return false;
+  if (typeof report.drill !== "string" || report.drill.trim() === "") return false;
 
   // Dereferenced unguarded while rendering the report.
   if (!report.tighten || typeof report.tighten.quote !== "string") return false;

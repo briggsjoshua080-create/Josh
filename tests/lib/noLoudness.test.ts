@@ -57,11 +57,11 @@ describe("what is sent to the coach", () => {
     let sent: { metrics: Record<string, unknown> } | null = null;
     vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
       sent = JSON.parse(init.body);
-      const k = ["clarity", "confidence", "structure", "pace", "fluency", "wordPower", "conciseness", "engagement"];
-      const scores = Object.fromEntries(k.map((x) => [x, 70]));
-      const oneLiners = Object.fromEntries(k.map((x) => [x, "ok"]));
+      const judged = ["fluency", "confidence", "clarity", "message", "structure", "conciseness", "wordPower", "engagement", "audienceFocus"];
+      const scores = Object.fromEntries(judged.map((x) => [x, 70]));
+      const oneLiners = Object.fromEntries([...judged, "pace", "vocalVariety"].map((x) => [x, "ok"]));
       return new Response(
-        JSON.stringify({ scores, oneLiners, tighten: { quote: "q", rewrite: "r" }, hardToCatch: [], articulation: 70, cleanSpeechSeconds: 1, confidenceLabel: "Steady", confidenceNote: "", wpmOverTime: [] }),
+        JSON.stringify({ scores, oneLiners, drill: "Record it again.", scoreVersion: 2, tighten: { quote: "q", rewrite: "r" }, hardToCatch: [], articulation: 70, cleanSpeechSeconds: 1, confidenceLabel: "Steady", confidenceNote: "", wpmOverTime: [] }),
         { status: 200 },
       );
     });
