@@ -51,7 +51,7 @@ export function FloatingTabBar({
     >
       <nav
         aria-label={label}
-        className={`pointer-events-auto relative flex w-full max-w-(--container-sm) gap-xs rounded-full border border-ink/10 bg-bg/40 p-xs shadow-lg backdrop-blur-xl backdrop-saturate-150`}
+        className={`pointer-events-auto relative flex w-full max-w-(--container-sm) gap-xs rounded-full border border-ink/15 bg-bg/20 p-xs backdrop-blur-xl backdrop-saturate-150`}
       >
         <PillMarker pathname={pathname} />
         {items.map((it) => (
