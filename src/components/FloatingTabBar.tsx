@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "./Icon";
@@ -45,9 +46,13 @@ export function FloatingTabBar({
     else window.dispatchEvent(new CustomEvent(TAB_RESET_EVENT, { detail: to }));
   }
 
-  return (
+  // Mounted on <body>, outside the page's flex/min-height layout, and slid by
+  // this plain wrapper rather than by the blurred pill: iOS Safari left a
+  // transformed backdrop-filter element stranded mid-screen when it came back
+  // on scroll-up, while the toolbar was resizing the viewport.
+  return createPortal(
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-edge pb-float lg:hidden"
+      className={`tabbar-dock pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-edge pb-float lg:hidden ${away ? "tabbar-away" : ""}`}
       style={{ zIndex: "var(--z-nav)" }}
     >
       <nav
@@ -55,7 +60,7 @@ export function FloatingTabBar({
         inert={away}
         onFocus={() => setHeld(true)}
         onBlur={() => setHeld(false)}
-        className={`tabbar-pill pointer-events-auto relative flex w-full max-w-(--container-sm) gap-xs rounded-full border hairline bg-bg/80 p-xs backdrop-blur-md ${away ? "tabbar-away" : ""}`}
+        className={`pointer-events-auto relative flex w-full max-w-(--container-sm) gap-xs rounded-full border hairline bg-bg/80 p-xs backdrop-blur-md`}
       >
         <PillMarker pathname={pathname} />
         {items.map((it) => (
@@ -92,7 +97,8 @@ export function FloatingTabBar({
           </NavLink>
         ))}
       </nav>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
