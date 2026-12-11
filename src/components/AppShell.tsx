@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // with one stray tap. The tab bar is hidden (it also frees room for the
   // recording controls) and any other link asks first.
   const recording = useSyncExternalStore(subscribeUnsavedWork, getHoldsUnsavedWork, () => false);
-  // Header and tab bar slide away on scroll down and return on scroll up.
+  // The header slides away on scroll down and returns on scroll up; the tab bar stays.
   // Focus mode: the take is the whole screen, so no tab bar anywhere on Session.
   const focusMode = recording || pathname === "/session";
   const chromeHidden = useChromeHidden(focusMode);
@@ -249,7 +249,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               dotLabel: t("todoBadge"),
             }))}
             pathname={pathname}
-            hidden={chromeHidden}
             label={t("navMain")}
           />
         )}
