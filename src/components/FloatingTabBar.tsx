@@ -75,7 +75,7 @@ export function FloatingTabBar({
                   transition={{ duration: 0.25 }}
                 >
                   <span className="relative block">
-                    <Icon name={it.icon} size={24} />
+                    <Icon name={it.icon} size={32} />
                     {it.dot && (
                       <span aria-hidden="true" className="absolute -right-xs top-0 size-dot rounded-full bg-gold" />
                     )}
