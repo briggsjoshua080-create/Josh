@@ -78,7 +78,8 @@
 @utility pb-inset {
   padding-bottom: env(safe-area-inset-bottom);
 }
-/* The floating tab bar's gap to the bottom of the screen. */
+/* The floating tab bar's gap to the bottom of the screen: it tucks in beside
+   the home indicator, as WhatsApp's does, rather than sitting above it. */
 @utility pb-float {
-  padding-bottom: calc(env(safe-area-inset-bottom) + var(--spacing-sm));
+  padding-bottom: max(var(--spacing-sm), calc(env(safe-area-inset-bottom) - var(--spacing-md)));
 }

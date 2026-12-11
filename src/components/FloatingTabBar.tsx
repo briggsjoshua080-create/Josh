@@ -18,7 +18,7 @@ export interface TabItem {
 const GLIDE = "280ms cubic-bezier(0.16, 1, 0.3, 1)";
 
 /**
- * The phone's tab bar, WhatsApp-style: a flat, full-width bar docked to the bottom edge.
+ * The phone's tab bar, a frosted-glass pill floating just above the bottom edge (WhatsApp-style).
  * Tapping a tab gives a light haptic tick; tapping the active tab scrolls to
  * the top, and tapping again (already at the top) resets the screen.
  */
@@ -52,7 +52,7 @@ export function FloatingTabBar({
   // on scroll-up, while the toolbar was resizing the viewport.
   return createPortal(
     <div
-      className={`tabbar-dock pointer-events-none fixed inset-x-0 bottom-0 flex justify-center lg:hidden ${away ? "tabbar-away" : ""}`}
+      className={`tabbar-dock pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-md pb-float lg:hidden ${away ? "tabbar-away" : ""}`}
       style={{ zIndex: "var(--z-nav)" }}
     >
       <nav
@@ -60,7 +60,7 @@ export function FloatingTabBar({
         inert={away}
         onFocus={() => setHeld(true)}
         onBlur={() => setHeld(false)}
-        className={`pointer-events-auto relative flex w-full gap-xs border-t hairline bg-bg/90 px-edge pt-xs pb-inset backdrop-blur-md`}
+        className={`pointer-events-auto relative flex w-full max-w-(--container-sm) gap-xs rounded-full border border-ink/10 bg-bg/40 p-xs shadow-lg backdrop-blur-xl backdrop-saturate-150`}
       >
         <PillMarker pathname={pathname} />
         {items.map((it) => (
@@ -131,7 +131,7 @@ function PillMarker({ pathname }: { pathname: string }) {
       ref={ref}
       aria-hidden="true"
       data-tab-marker=""
-      className={`pointer-events-none absolute left-0 top-0 rounded-xl ${pathname === "/progress" ? "bg-patina/20" : "bg-gold/20"}`}
+      className={`pointer-events-none absolute left-0 top-0 rounded-full ${pathname === "/progress" ? "bg-patina/25" : "bg-ink/10"}`}
       style={{
         width: box?.w,
         height: box?.h,
