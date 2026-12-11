@@ -62,7 +62,7 @@ export function FloatingTabBar({
             data-nav={it.to}
             onClick={(e) => onTab(e, it.to)}
             className={({ isActive }) =>
-              `relative z-10 flex h-cta min-w-0 flex-1 flex-col items-center justify-center gap-xs rounded-full text-xs font-medium transition-colors duration-150 ` +
+              `relative z-10 flex h-cta min-w-0 flex-1 flex-col items-center justify-center rounded-full text-xs font-medium transition-colors duration-150 ` +
               (isActive ? (it.to === "/progress" ? "text-patina-light" : "text-gold") : "text-muted")
             }
           >
@@ -81,7 +81,8 @@ export function FloatingTabBar({
                     )}
                   </span>
                 </motion.span>
-                <span className="max-w-full truncate">{it.label}</span>
+                {/* Icon only; the name stays for screen readers. */}
+                <span className="sr-only">{it.label}</span>
                 {it.dot && <span className="sr-only">{it.dotLabel}</span>}
               </>
             )}
