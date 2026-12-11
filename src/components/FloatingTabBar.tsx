@@ -52,7 +52,7 @@ export function FloatingTabBar({
   // on scroll-up, while the toolbar was resizing the viewport.
   return createPortal(
     <div
-      className={`tabbar-dock pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-edge pb-float lg:hidden ${away ? "tabbar-away" : ""}`}
+      className={`tabbar-dock pointer-events-none fixed inset-x-0 bottom-0 flex justify-center lg:hidden ${away ? "tabbar-away" : ""}`}
       style={{ zIndex: "var(--z-nav)" }}
     >
       <nav
@@ -60,7 +60,7 @@ export function FloatingTabBar({
         inert={away}
         onFocus={() => setHeld(true)}
         onBlur={() => setHeld(false)}
-        className={`pointer-events-auto relative flex w-full max-w-(--container-sm) gap-xs rounded-full border hairline bg-bg/80 p-xs backdrop-blur-md`}
+        className={`pointer-events-auto relative flex w-full gap-xs border-t hairline bg-bg/90 px-edge pt-xs pb-inset backdrop-blur-md`}
       >
         <PillMarker pathname={pathname} />
         {items.map((it) => (
