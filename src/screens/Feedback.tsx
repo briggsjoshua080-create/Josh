@@ -20,6 +20,7 @@ import { LoadError } from "@/components/LoadError";
 import { ParticleBurst } from "@/components/kokonut/ParticleBurst";
 import { MetricRadar, MetricRadarSkeleton } from "@/components/progress/MetricRadar";
 import { notifyLocalChange } from "@/lib/changes";
+import { pauseReading, pitchReading, runReading } from "@/lib/vocalReading";
 
 /** Pace meter domain: 60–220 wpm covers everything a human plausibly records. */
 const PACE_DOMAIN: [number, number] = [60, 220];
@@ -591,31 +592,40 @@ export function Feedback() {
                     <span className="text-sm text-faint">/100</span>
                   </span>
                 </div>
-                {m.vocal && (
-                  <>
-                    <p className="tnum text-sm text-muted">{t("pitchLine", { n: oneDecimal(m.vocal.pitchSdSt, lang) })}</p>
-                    <p className="tnum text-sm text-muted">
-                      {t("pausesLine", {
-                        n: m.vocal.pauses.count,
-                        s: oneDecimal((m.vocal.pauses.medianMs ?? 0) / 1000, lang),
-                        k: m.vocal.pauses.over2s,
-                      })}
-                    </p>
-                  </>
-                )}
-                {cleanSec > 0 && <p className="text-sm text-muted">{t("cleanSpeechLabel", { n: cleanSec })}</p>}
-                {report.hardToCatch.length > 0 && (
-                  <div>
-                    <span className="text-sm text-muted">{t("hardToCatchLabel")}</span>
-                    <div className="mt-sm flex flex-wrap gap-sm">
-                      {report.hardToCatch.map((w) => (
-                        <WordChip key={w} word={w} />
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
+
+            {(m.vocal || cleanSec > 0) && (
+              <div className="mt-md border-t hairline pt-md" data-testid="melody-section">
+                <h3 className="label-caps">{t("melodyTitle")}</h3>
+                <dl className="mt-md flex flex-col gap-md">
+                  {m.vocal && (
+                    <VocalRow
+                      label={t("melodyPitchLabel")}
+                      value={t("melodyPitchValue", { n: oneDecimal(m.vocal.pitchSdSt, lang) })}
+                      meaning={t(PITCH_KEY[pitchReading(m.vocal.pitchSdSt)])}
+                    />
+                  )}
+                  {m.vocal && (
+                    <VocalRow
+                      label={t("melodyPausesLabel")}
+                      value={t("melodyPausesValue", {
+                        n: m.vocal.pauses.count,
+                        s: oneDecimal((m.vocal.pauses.medianMs ?? 0) / 1000, lang),
+                      })}
+                      meaning={t(PAUSE_KEY[pauseReading(m.vocal.pauses)], { k: m.vocal.pauses.over2s })}
+                    />
+                  )}
+                  {cleanSec > 0 && (
+                    <VocalRow
+                      label={t("melodyRunLabel")}
+                      value={t("melodyRunValue", { n: cleanSec })}
+                      meaning={t(RUN_KEY[runReading(cleanSec)])}
+                    />
+                  )}
+                </dl>
+              </div>
+            )}
 
             {eight.confidence !== null && (
               <div className="mt-md border-t hairline pt-md">
@@ -721,14 +731,26 @@ function LevelUpFlourish({ state, lang, title }: { state: LevelState; lang: "en"
   );
 }
 
-function WordChip({ word, count, strong }: { word: string; count?: number; strong?: boolean }) {
+const PITCH_KEY = { flat: "pitchFlat", calm: "pitchCalm", lively: "pitchLively", wild: "pitchWild" } as const;
+const PAUSE_KEY = {
+  none: "pausesNone",
+  short: "pausesShort",
+  long: "pausesLong",
+  someLong: "pausesSomeLong",
+  good: "pausesGood",
+} as const;
+const RUN_KEY = { choppy: "runChoppy", steady: "runSteady", long: "runLong" } as const;
+
+/** One measured number with a plain sentence on what it means for the speaker. */
+function VocalRow({ label, value, meaning }: { label: string; value: string; meaning: string }) {
   return (
-    <span
-      className={`rounded-full border border-line px-ms py-xs text-sm ${strong ? "text-accent-dim" : "text-muted"}`}
-    >
-      {word}
-      {count !== undefined && count > 1 && <span className="tnum text-xs text-faint"> ×{count}</span>}
-    </span>
+    <div>
+      <div className="flex items-baseline justify-between gap-sm">
+        <dt className="text-sm text-muted">{label}</dt>
+        <dd className="tnum text-base text-ink">{value}</dd>
+      </div>
+      <p className="mt-xs text-sm leading-24 text-muted">{meaning}</p>
+    </div>
   );
 }
 
