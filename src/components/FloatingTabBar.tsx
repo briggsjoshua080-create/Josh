@@ -25,19 +25,13 @@ const GLIDE = "280ms cubic-bezier(0.16, 1, 0.3, 1)";
 export function FloatingTabBar({
   items,
   pathname,
-  hidden,
   label,
 }: {
   items: TabItem[];
   pathname: string;
-  hidden: boolean;
   label: string;
 }) {
   const reduced = useReducedMotion();
-  // Focus inside the bar (keyboard, screen reader): it must never slide away.
-  const [held, setHeld] = useState(false);
-  const away = hidden && !held;
-
   function onTab(e: MouseEvent, to: string) {
     tick();
     if (pathname !== to) return;
@@ -46,20 +40,17 @@ export function FloatingTabBar({
     else window.dispatchEvent(new CustomEvent(TAB_RESET_EVENT, { detail: to }));
   }
 
-  // Mounted on <body>, outside the page's flex/min-height layout, and slid by
-  // this plain wrapper rather than by the blurred pill: iOS Safari left a
-  // transformed backdrop-filter element stranded mid-screen when it came back
-  // on scroll-up, while the toolbar was resizing the viewport.
+  // Mounted on <body>, outside the page's flex/min-height layout, and never
+  // moved by scrolling: iOS Safari left a transformed backdrop-filter element
+  // stranded mid-screen when it came back on scroll-up. The header still
+  // slides away on scroll; this bar stays put.
   return createPortal(
     <div
-      className={`tabbar-dock pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-md pb-float lg:hidden ${away ? "tabbar-away" : ""}`}
+      className="pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-md pb-float lg:hidden"
       style={{ zIndex: "var(--z-nav)" }}
     >
       <nav
         aria-label={label}
-        inert={away}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
         className={`pointer-events-auto relative flex w-full max-w-(--container-sm) gap-xs rounded-full border border-ink/10 bg-bg/40 p-xs shadow-lg backdrop-blur-xl backdrop-saturate-150`}
       >
         <PillMarker pathname={pathname} />
