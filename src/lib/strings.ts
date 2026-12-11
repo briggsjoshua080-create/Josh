@@ -359,14 +359,6 @@ export const strings = {
   viewStats: { en: "View stats", de: "Zur Statistik" },
   improveTitle: { en: "Two things to work on", de: "Zwei Dinge zum Üben" },
   sinceLastTime: { en: "Since last time", de: "Seit dem letzten Mal" },
-  pausesLine: {
-    en: "{n} pauses, median {s} s, {k} over 2 s",
-    de: "{n} Pausen, Median {s} s, {k} über 2 s",
-  },
-  pitchLine: {
-    en: "Pitch moved {n} semitones around your own average",
-    de: "Die Tonhöhe schwankte um {n} Halbtöne um deinen Durchschnitt",
-  },
   drillTitle: { en: "60-second drill", de: "60-Sekunden-Übung" },
   gradeTrendUp: { en: "{n} above your last {k} sessions", de: "{n} über deinen letzten {k} Übungen" },
   gradeTrendDown: { en: "{n} below your last {k} sessions", de: "{n} unter deinen letzten {k} Übungen" },
@@ -380,10 +372,60 @@ export const strings = {
   stylisticTitle: { en: "Stylistic devices", de: "Stilmittel" },
   vocalDeliveryTitle: { en: "Vocal delivery", de: "Stimmlicher Vortrag" },
   articulationLabel: { en: "Articulation", de: "Artikulation" },
-  hardToCatchLabel: { en: "Hard to catch", de: "Schwer zu verstehen" },
-  cleanSpeechLabel: {
-    en: "{n}s of clean, unbroken speech",
-    de: "{n}s sauberes Sprechen am Stück",
+  melodyTitle: { en: "Melody and pauses", de: "Melodie und Pausen" },
+  melodyPitchLabel: { en: "Pitch", de: "Tonhöhe" },
+  melodyPitchValue: { en: "{n} semitones", de: "{n} Halbtöne" },
+  pitchFlat: {
+    en: "Almost a monotone. Raise your voice on key words and let it fall at the end of a sentence.",
+    de: "Fast monoton. Heb die Stimme bei Schlüsselwörtern und lass sie am Satzende sinken.",
+  },
+  pitchCalm: {
+    en: "A little flat. Your voice moves, but a bit more swing on key words would hold attention.",
+    de: "Etwas gleichmäßig. Deine Stimme bewegt sich, bei Schlüsselwörtern darf es mehr sein.",
+  },
+  pitchLively: {
+    en: "Lively. Your voice rises and falls enough to keep listeners with you.",
+    de: "Lebendig. Deine Stimme hebt und senkt sich genug, um Zuhörer mitzunehmen.",
+  },
+  pitchWild: {
+    en: "Very animated. Keep it, but make sure the biggest swings land on what matters most.",
+    de: "Sehr lebhaft. Setz die größten Ausschläge auf das, was am wichtigsten ist.",
+  },
+  melodyPausesLabel: { en: "Pauses", de: "Pausen" },
+  melodyPausesValue: { en: "{n} · typically {s} s", de: "{n} · meist {s} s" },
+  pausesNone: {
+    en: "No clear pauses. Stop for a moment before your key point so it can sink in.",
+    de: "Keine klaren Pausen. Halte vor deiner Kernaussage kurz inne, damit sie wirkt.",
+  },
+  pausesShort: {
+    en: "Your pauses are very short. Give a key point a full breath of silence.",
+    de: "Deine Pausen sind sehr kurz. Gönn einer Kernaussage einen vollen Atemzug Stille.",
+  },
+  pausesLong: {
+    en: "Your pauses run long. Listeners may read them as searching for words.",
+    de: "Deine Pausen sind lang. Zuhörer können das als Wortsuche verstehen.",
+  },
+  pausesSomeLong: {
+    en: "Good length overall, but {k} stretched past 2 s and may sound like hesitation.",
+    de: "Insgesamt gut, aber {k} dauerten über 2 s und klingen schnell nach Zögern.",
+  },
+  pausesGood: {
+    en: "Well sized. Pauses this long add weight instead of breaking the flow.",
+    de: "Gut dosiert. Pausen in dieser Länge geben Gewicht, ohne den Fluss zu stören.",
+  },
+  melodyRunLabel: { en: "Longest flow", de: "Längster Redefluss" },
+  melodyRunValue: { en: "{n} s", de: "{n} s" },
+  runChoppy: {
+    en: "Your speech breaks up often. Finish a thought before you stop.",
+    de: "Deine Rede bricht oft ab. Sprich einen Gedanken zu Ende, bevor du stoppst.",
+  },
+  runSteady: {
+    en: "A good stretch without stalling. Your thoughts come out in one piece.",
+    de: "Ein guter Abschnitt ohne Stocken. Deine Gedanken kommen am Stück.",
+  },
+  runLong: {
+    en: "A very long run without a breath. Add a pause so listeners can keep up.",
+    de: "Sehr lang ohne Atempause. Setz eine Pause, damit Zuhörer mitkommen.",
   },
   easyBandLabel: { en: "easy to follow", de: "gut folgbar" },
   confidenceTitle: { en: "Confidence", de: "Souveränität" },
