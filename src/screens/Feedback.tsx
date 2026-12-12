@@ -20,7 +20,7 @@ import { LoadError } from "@/components/LoadError";
 import { ParticleBurst } from "@/components/kokonut/ParticleBurst";
 import { MetricRadar, MetricRadarSkeleton } from "@/components/progress/MetricRadar";
 import { notifyLocalChange } from "@/lib/changes";
-import { pauseReading, pitchReading, runReading } from "@/lib/vocalReading";
+import { pauseRateReading, pauseReading, pitchReading, placementReading, runReading, volumeReading } from "@/lib/vocalReading";
 
 /** Pace meter domain: 60–220 wpm covers everything a human plausibly records. */
 const PACE_DOMAIN: [number, number] = [60, 220];
@@ -595,7 +595,7 @@ export function Feedback() {
               </div>
             </div>
 
-            {(m.vocal || cleanSec > 0) && (
+            {(!m.typed || cleanSec > 0) && (
               <div className="mt-md border-t hairline pt-md" data-testid="melody-section">
                 <h3 className="label-caps">{t("melodyTitle")}</h3>
                 <dl className="mt-md flex flex-col gap-md">
@@ -608,12 +608,33 @@ export function Feedback() {
                   )}
                   {m.vocal && (
                     <VocalRow
+                      label={t("melodyVolumeLabel")}
+                      value={t("melodyVolumeValue", { n: oneDecimal(m.vocal.volumeSdDb, lang) })}
+                      meaning={t(VOLUME_KEY[volumeReading(m.vocal.volumeSdDb)])}
+                    />
+                  )}
+                  {m.vocal && (
+                    <VocalRow
                       label={t("melodyPausesLabel")}
                       value={t("melodyPausesValue", {
                         n: m.vocal.pauses.count,
                         s: oneDecimal((m.vocal.pauses.medianMs ?? 0) / 1000, lang),
                       })}
                       meaning={t(PAUSE_KEY[pauseReading(m.vocal.pauses)], { k: m.vocal.pauses.over2s })}
+                    />
+                  )}
+                  {m.vocal && m.vocal.pauses.count > 0 && (
+                    <VocalRow
+                      label={t("melodyRateLabel")}
+                      value={t("melodyRateValue", { n: Math.round(m.vocal.pauses.perMin) })}
+                      meaning={t(RATE_KEY[pauseRateReading(m.vocal.pauses.perMin)])}
+                    />
+                  )}
+                  {m.vocal && m.vocal.pauses.atBoundaryShare !== null && (
+                    <VocalRow
+                      label={t("melodyPlacementLabel")}
+                      value={t("melodyPlacementValue", { n: Math.round(m.vocal.pauses.atBoundaryShare * 100) })}
+                      meaning={t(PLACEMENT_KEY[placementReading(m.vocal.pauses.atBoundaryShare)])}
                     />
                   )}
                   {cleanSec > 0 && (
@@ -624,6 +645,7 @@ export function Feedback() {
                     />
                   )}
                 </dl>
+                {!m.typed && !m.vocal && <p className="mt-md text-sm leading-24 text-muted">{t("melodyUnmeasured")}</p>}
               </div>
             )}
 
@@ -739,6 +761,9 @@ const PAUSE_KEY = {
   someLong: "pausesSomeLong",
   good: "pausesGood",
 } as const;
+const VOLUME_KEY = { flat: "volumeFlat", good: "volumeGood", wide: "volumeWide" } as const;
+const RATE_KEY = { few: "rateFew", good: "rateGood", many: "rateMany" } as const;
+const PLACEMENT_KEY = { off: "placementOff", mixed: "placementMixed", good: "placementGood" } as const;
 const RUN_KEY = { choppy: "runChoppy", steady: "runSteady", long: "runLong" } as const;
 
 /** One measured number with a plain sentence on what it means for the speaker. */

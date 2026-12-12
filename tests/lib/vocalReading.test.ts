@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pauseReading, pitchReading, runReading } from "../../src/lib/vocalReading";
+import { pauseRateReading, pauseReading, pitchReading, placementReading, runReading, volumeReading } from "../../src/lib/vocalReading";
 
 const pauses = (over: Partial<{ count: number; medianMs: number | null; over2s: number }> = {}) => ({
   count: 10,
@@ -30,5 +30,17 @@ describe("vocal readings", () => {
     expect(runReading(4)).toBe("choppy");
     expect(runReading(16)).toBe("steady");
     expect(runReading(40)).toBe("long");
+  });
+
+  it("reads loudness spread, pause rate and placement", () => {
+    expect(volumeReading(1.5)).toBe("flat");
+    expect(volumeReading(5)).toBe("good");
+    expect(volumeReading(9)).toBe("wide");
+    expect(pauseRateReading(1)).toBe("few");
+    expect(pauseRateReading(8)).toBe("good");
+    expect(pauseRateReading(30)).toBe("many");
+    expect(placementReading(0.2)).toBe("off");
+    expect(placementReading(0.5)).toBe("mixed");
+    expect(placementReading(0.9)).toBe("good");
   });
 });

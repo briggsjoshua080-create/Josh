@@ -413,6 +413,52 @@ export const strings = {
     en: "Well sized. Pauses this long add weight instead of breaking the flow.",
     de: "Gut dosiert. Pausen in dieser Länge geben Gewicht, ohne den Fluss zu stören.",
   },
+  melodyVolumeLabel: { en: "Loudness", de: "Lautstärke" },
+  melodyVolumeValue: { en: "{n} dB swing", de: "{n} dB Spanne" },
+  volumeFlat: {
+    en: "Very even. Speak a little louder on the point you want remembered.",
+    de: "Sehr gleichmäßig. Sprich die Kernaussage etwas lauter.",
+  },
+  volumeGood: {
+    en: "Your volume shifts enough to put weight on the important parts.",
+    de: "Deine Lautstärke wechselt genug, um Wichtiges zu betonen.",
+  },
+  volumeWide: {
+    en: "Big jumps in volume. Keep the quiet parts audible.",
+    de: "Große Sprünge in der Lautstärke. Halte auch leise Stellen hörbar.",
+  },
+  melodyRateLabel: { en: "Pause rhythm", de: "Pausenrhythmus" },
+  melodyRateValue: { en: "{n} per minute", de: "{n} pro Minute" },
+  rateFew: {
+    en: "Few pauses. Breathe between thoughts so listeners can keep up.",
+    de: "Wenige Pausen. Atme zwischen Gedanken, damit Zuhörer mitkommen.",
+  },
+  rateGood: {
+    en: "A natural rhythm of speaking and stopping.",
+    de: "Ein natürlicher Wechsel aus Sprechen und Innehalten.",
+  },
+  rateMany: {
+    en: "Many stops. Finish the sentence before you pause.",
+    de: "Viele Stopps. Sprich den Satz zu Ende, bevor du pausierst.",
+  },
+  melodyPlacementLabel: { en: "Pauses at sentence ends", de: "Pausen am Satzende" },
+  melodyPlacementValue: { en: "{n}%", de: "{n} %" },
+  placementOff: {
+    en: "Most pauses fall mid-sentence. Save them for the end of a thought.",
+    de: "Die meisten Pausen liegen mitten im Satz. Spar sie für das Ende eines Gedankens auf.",
+  },
+  placementMixed: {
+    en: "Some pauses land mid-sentence. Move them to where a thought ends.",
+    de: "Manche Pausen liegen mitten im Satz. Setz sie ans Ende eines Gedankens.",
+  },
+  placementGood: {
+    en: "Your pauses sit where thoughts end, so each one lands.",
+    de: "Deine Pausen sitzen am Ende von Gedanken, so wirkt jede.",
+  },
+  melodyUnmeasured: {
+    en: "Voice score not measured: too little clear voice in this take. Speak at least 15 seconds close to the microphone.",
+    de: "Stimme nicht gemessen: zu wenig klare Stimme in dieser Aufnahme. Sprich mindestens 15 Sekunden nah am Mikrofon.",
+  },
   melodyRunLabel: { en: "Longest flow", de: "Längster Redefluss" },
   melodyRunValue: { en: "{n} s", de: "{n} s" },
   runChoppy: {
