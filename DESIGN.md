@@ -102,7 +102,11 @@ durations from `--dur-fast/base/slow` (180/420/900ms). The sanctioned set pieces
    steps zone colours over 600ms; the recording dot pulses 2s (state, not decoration).
 4. **Earned-state flourishes** — one champagne sheen across the XP pill per gain (never a
    loop); one champagne shimmer pass per 6s on a streak of 3+.
-5. **Charts** — radar expands from centre 900ms; the trend draws on left-to-right 900ms.
+5. **Charts** — the radar is SVG, the same drawing as the landing page's feedback tour, and plays
+   when it scrolls into view: the web of rings and spokes draws itself, the gold shape opens axis
+   by axis like a wave (about 1.7s), then the dashed outline arrives (the previous session on
+   Feedback, the latest session on Progress) and each label shows how far its axis moved. An
+   unscored axis is left out of the shape, not drawn at 0. The trend draws on left-to-right 900ms.
 6. **Coach reviewing the audio** — a still waveform of the recording with a gold read-head
    crossing it on a 2.4s loop; bars warm bronze → gold as the head reaches them. Shown while
    analysis is in flight, on the recording screen and the feedback screen alike. Transform
@@ -128,8 +132,9 @@ guards, and the global CSS kill switch in theme.css.
 Consistent vocabulary across screens: one button shape, one form vocabulary, one icon style
 (1.5px stroke, rounded caps). Every interactive element ships default/hover/focus/active/
 disabled/loading/error. Skeletons for loading, plus the animated `Spinner` for any wait over two seconds (`Button loading`, `SlowLoader`, `useSlow`; nothing flashes before that), teaching empty states, visible focus rings
-(`outline: 2px solid var(--accent); outline-offset: 2px`). Charts are Chart.js with tokens
-resolved through `src/lib/cssTokens.ts` (canvas cannot read `var()`).
+(`outline: 2px solid var(--accent); outline-offset: 2px`). The trend chart is Chart.js with tokens
+resolved through `src/lib/cssTokens.ts` (canvas cannot read `var()`); the radar is SVG and uses
+`var()` directly.
 
 One radar serves both screens (`MetricRadar`), which is why its props name the drawing role
 rather than the data: `primary` is the solid polygon, `overlay` the dashed ghost. Feedback
@@ -178,9 +183,19 @@ Same tokens, same two faces; three deliberate departures, all confined to the la
   (RecordRing, ScoreRing, `.lectern`, `.box-raised`).
 
 Motion: the hero rises once on load (headline, body, button, 150ms apart) while the mark draws.
-Each product scene plays once when it reaches the middle of the screen (ring fills, transcript
-types, score sweeps, sentence is rewritten) and then keeps its finished state. Reduced motion
-shows every finished state at once. The launch splash is skipped on the landing page.
+The two first scenes (challenge, recording) play once when they reach the middle of the screen
+and keep their finished state; the transcript types letter by letter.
+
+**The feedback tour** (`landing/FeedbackTour.tsx`) is the page's set piece and the one place
+the page is scroll-driven: a tall section whose frame sticks while the visitor scrolls six
+steps (score · profile · vs last session · vs average · coach notes · rewrite). The scroll
+becomes one progress value, smoothed by one spring, and everything reads it: the caption, the
+phone's screen scrolling through the whole feedback page, the score ring sweep, the radar
+(web draws, then the shape opens axis by axis, then the dashed outline arrives as the previous
+session and morphs into the average). Scrolling back plays it in reverse. The radar is drawn
+in SVG, not Chart.js, so the landing chunk stays light. On phones the phone runs off the bottom
+of the frame; only the part above the "Get the app" bar counts as screen. Reduced motion snaps
+each step to its finished state. The launch splash is skipped on the landing page.
 
 "Get the app" leads to the sign-in (`/app/signin`), which opens on the email field. Anything
 clickable on the landing page rises 2px on hover (mouse only, off for reduced motion). `/app` sends

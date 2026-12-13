@@ -149,3 +149,36 @@ html:has(.landing) {
     translate: 0 3px;
   }
 }
+
+/* ——— The feedback tour ———
+   A tall section; the frame inside sticks to the viewport while the visitor
+   scrolls through it, and that scroll drives the phone (FeedbackTour.tsx).
+   Each step gets 70% of a screen of scrolling. */
+.landing-tour {
+  height: calc(100svh + var(--tour-steps) * 70svh);
+}
+.landing-tour-frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+/* The phone's screen with no padding: its content scrolls under a status strip. */
+.landing-phone-screen-bare {
+  padding: 0;
+}
+.landing-phone-screen-bare::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+  background: var(--bg-page);
+  z-index: 1;
+}
+.landing-phone-screen-bare .landing-phone-notch {
+  z-index: 2;
+}
+.landing-tour-content {
+  padding: 56px 16px 24px;
+  will-change: transform;
+}

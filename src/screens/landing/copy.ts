@@ -25,14 +25,6 @@ const en = {
       title: "Talk. It writes along.",
       body: "Press record and speak. Your words appear as you say them, and a ring shows when you’ve hit the right length.",
     },
-    {
-      title: "Scored the same way every time",
-      body: "Pace, filler words and pauses are counted on your phone. The coach grades clarity, structure and delivery against one fixed rubric, so a 78 today means the same as a 78 next month.",
-    },
-    {
-      title: "Your sentence, said better",
-      body: "The coach quotes what you actually said and shows you a stronger way to say it. You get your own line back, rewritten, instead of advice like “be more confident”.",
-    },
   ],
 
   // Phone mockup content
@@ -47,19 +39,66 @@ const en = {
   mockRecording: "Recording",
   mockTranscript:
     "So, um, I think a walk without your phone is really underrated. You basically notice things you’ve walked past for years.",
-  mockOverall: "Overall",
-  mockPace: "Pace",
-  mockPaceValue: "142 wpm",
-  mockFillers: "Filler words",
-  mockFillersValue: "2",
-  mockPauses: "Pauses",
-  mockPausesValue: "well placed",
   mockYouSaid: "You said",
   mockSaid: "So, um, I think a walk without your phone is really underrated.",
   mockBetter: "Say it like this",
   mockRewrite: "Leave your phone at home and take a walk. You’ll see a street you’ve passed a thousand times.",
-  mockWhyLabel: "Why it works",
-  mockWhy: "It opens with something your listener can do today, and the “um” and “I think” are gone. They picture the street before you’ve made your case.",
+
+  // The feedback tour: one phone, the whole feedback screen, driven by scrolling.
+  tourTitle: "Then the coach answers",
+  tour: [
+    {
+      title: "A score that means something",
+      body: "Pace, filler words and pauses are counted on your phone. The coach grades the rest against one fixed rubric, so a 78 today means the same as a 78 next month. Underneath: how today compares with your last five sessions.",
+    },
+    {
+      title: "Eleven skills, one shape",
+      body: "Clarity, structure, pace, fluency, voice and six more, drawn as one profile. Your strengths push outward. The dent shows you what to work on next.",
+    },
+    {
+      title: "Measured against last time",
+      body: "The dashed outline is your previous session. Every skill shows how far it moved, so you see what one day of practice changed: fluency up 8, pace down 3.",
+    },
+    {
+      title: "And against your own average",
+      body: "On the Progress tab, the outline becomes your average across every session. One lucky day can’t fool it. When the shape grows past it, you have really improved.",
+    },
+    {
+      title: "It remembers what it told you",
+      body: "The coach checks whether last session’s advice showed up this time, names what you did well and gives you two things to work on. Not ten. Two.",
+    },
+    {
+      title: "Your sentence, said better",
+      body: "The coach quotes what you actually said and shows you a stronger way to say it. You get your own line back, rewritten, instead of advice like “be more confident”.",
+    },
+  ],
+  tourProgress: "Step {n} of {k}",
+  axes: ["Pace", "Fluency", "Confidence", "Voice", "Clarity", "Message", "Structure", "Concise", "Power", "Engage", "Audience"],
+  fbTrend: "6 above your last 5 sessions",
+  fbWpm: "wpm",
+  fbWords: "words",
+  fbFillers: "fillers",
+  fbProfile: "This session’s profile",
+  fbProfileAll: "Speaking profile",
+  fbLegendNow: "This session",
+  fbLegendPrev: "Previous",
+  fbLegendAvg: "Your average",
+  fbDetailName: "Fluency",
+  fbVsPrev: "vs last session",
+  fbVsAvg: "vs your average",
+  fbDetailNote: "Two fillers in 41 seconds, down from seven. Keep pausing instead of filling.",
+  fbSinceTitle: "Since last time",
+  fbSince: "Last time you rushed the ending. Today you slowed down and landed it.",
+  fbWellTitle: "What you did well",
+  fbWellPoint: "A picture people can see",
+  fbWellDetail: "“Things you’ve walked past for years” puts the listener on that street.",
+  fbFixTitle: "Two things to work on",
+  fbFixes: [
+    { issue: "A filler before the first word", action: "Take a breath instead of saying “so, um”." },
+    { issue: "Hedging", action: "Drop “I think”. The listener already knows it’s your view." },
+  ],
+  fbBetterTitle: "Say it better",
+
 
   insideTitle: "What’s inside",
   inside: [
@@ -149,14 +188,6 @@ const de: LandingCopy = {
       title: "Du sprichst. Es schreibt mit.",
       body: "Tippe auf Aufnahme und leg los. Deine Worte erscheinen, während du sprichst, und ein Ring zeigt dir, wann die Länge passt.",
     },
-    {
-      title: "Jedes Mal gleich bewertet",
-      body: "Tempo, Füllwörter und Pausen zählt dein Handy selbst. Klarheit, Aufbau und Wirkung bewertet der Coach nach festen Kriterien. Eine 78 heute heißt dasselbe wie eine 78 nächsten Monat.",
-    },
-    {
-      title: "Dein Satz, nur besser",
-      body: "Der Coach zitiert, was du wirklich gesagt hast, und zeigt dir, wie es stärker klingt. Statt Tipps wie „sei selbstbewusster“ bekommst du deinen eigenen Satz zurück, neu formuliert.",
-    },
   ],
 
   mockDay: "Tag 4",
@@ -170,19 +201,65 @@ const de: LandingCopy = {
   mockRecording: "Aufnahme",
   mockTranscript:
     "Also, äh, ich finde, ein Spaziergang ohne Handy wird echt unterschätzt. Man sieht halt Dinge, an denen man jahrelang vorbeigelaufen ist.",
-  mockOverall: "Gesamt",
-  mockPace: "Tempo",
-  mockPaceValue: "142 W/min",
-  mockFillers: "Füllwörter",
-  mockFillersValue: "2",
-  mockPauses: "Pausen",
-  mockPausesValue: "gut gesetzt",
   mockYouSaid: "Du hast gesagt",
   mockSaid: "Also, äh, ich finde, ein Spaziergang ohne Handy wird echt unterschätzt.",
   mockBetter: "Sag es so",
   mockRewrite: "Lass das Handy zu Hause und geh spazieren. Du siehst eine Straße, an der du tausendmal vorbeigegangen bist.",
-  mockWhyLabel: "Warum es wirkt",
-  mockWhy: "Du beginnst mit etwas, das man heute noch tun kann, und „äh“ und „ich finde“ sind weg. Man sieht die Straße vor sich, bevor du argumentierst.",
+
+  tourTitle: "Dann ist der Coach dran",
+  tour: [
+    {
+      title: "Eine Zahl, auf die du dich verlassen kannst",
+      body: "Tempo, Füllwörter und Pausen zählt dein Handy. Den Rest bewertet der Coach nach festen Kriterien, eine 78 heute heißt also dasselbe wie nächsten Monat. Darunter: wo du gegenüber deinen letzten fünf Übungen stehst.",
+    },
+    {
+      title: "Elf Fähigkeiten, eine Form",
+      body: "Klarheit, Aufbau, Tempo, Redefluss, Stimme und sechs weitere, gezeichnet als ein Profil. Stärken ragen nach außen, die Delle zeigt, woran du als Nächstes arbeitest.",
+    },
+    {
+      title: "Im Vergleich zum letzten Mal",
+      body: "Die gestrichelte Linie ist deine letzte Übung. Bei jeder Fähigkeit siehst du, wie weit sie sich bewegt hat: Redefluss plus 8, Tempo minus 3.",
+    },
+    {
+      title: "Und zu deinem Durchschnitt",
+      body: "Im Fortschritt-Tab wird die Linie zu deinem Schnitt über alle Übungen. Ein Glückstag täuscht ihn nicht. Wächst die Form darüber hinaus, bist du wirklich besser geworden.",
+    },
+    {
+      title: "Er weiß noch, was er dir gesagt hat",
+      body: "Der Coach prüft, ob sein Tipp vom letzten Mal angekommen ist, nennt, was gut war, und gibt dir zwei Dinge zum Üben. Nicht zehn. Zwei.",
+    },
+    {
+      title: "Dein Satz, nur besser",
+      body: "Der Coach zitiert, was du wirklich gesagt hast, und zeigt dir, wie es stärker klingt. Statt Tipps wie „sei selbstbewusster“ bekommst du deinen eigenen Satz zurück, neu formuliert.",
+    },
+  ],
+  tourProgress: "Schritt {n} von {k}",
+  axes: ["Tempo", "Fluss", "Souverän", "Stimme", "Klarheit", "Botschaft", "Struktur", "Prägnanz", "Kraft", "Wirkung", "Publikum"],
+  fbTrend: "6 über deinen letzten 5 Übungen",
+  fbWpm: "W/min",
+  fbWords: "Wörter",
+  fbFillers: "Füllwörter",
+  fbProfile: "Profil dieser Übung",
+  fbProfileAll: "Sprechprofil",
+  fbLegendNow: "Diese Übung",
+  fbLegendPrev: "Davor",
+  fbLegendAvg: "Dein Durchschnitt",
+  fbDetailName: "Redefluss",
+  fbVsPrev: "ggü. letzter Übung",
+  fbVsAvg: "ggü. deinem Durchschnitt",
+  fbDetailNote: "Zwei Füllwörter in 41 Sekunden, letztes Mal waren es sieben. Lieber Pause als „äh“.",
+  fbSinceTitle: "Seit dem letzten Mal",
+  fbSince: "Letztes Mal hast du das Ende gehetzt. Heute warst du ruhiger und hast es sauber abgeschlossen.",
+  fbWellTitle: "Was du gut gemacht hast",
+  fbWellPoint: "Ein Bild, das man vor sich sieht",
+  fbWellDetail: "„Dinge, an denen man jahrelang vorbeigelaufen ist“ stellt den Zuhörer auf diese Straße.",
+  fbFixTitle: "Zwei Dinge zum Üben",
+  fbFixes: [
+    { issue: "Füllwort vor dem ersten Satz", action: "Atme ein, statt „also, äh“ zu sagen." },
+    { issue: "Abschwächen", action: "Lass „ich finde“ weg. Man weiß ohnehin, dass es deine Meinung ist." },
+  ],
+  fbBetterTitle: "Sag es besser",
+
 
   insideTitle: "Was drin ist",
   inside: [
