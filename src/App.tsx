@@ -1,6 +1,5 @@
 import { lazy, Suspense, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { MotionConfig } from "motion/react";
 import FakundiaeSplash from "./components/FakundiaeSplash";
 import { ResetPassword } from "./screens/ResetPassword";
 import { ConfirmEmail } from "./screens/ConfirmEmail";
@@ -50,8 +49,11 @@ export default function App() {
   // The landing page has its own opening and a visitor from a link should not wait.
   const [splash, setSplash] = useState(() => !showsLanding(pathname, !!account));
 
+  // No MotionConfig here: Motion is only used inside the two lazy chunks, and
+  // each wraps itself in one (see Landing and SignedInApp), so the first
+  // download doesn't carry Motion.
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       {splash && <FakundiaeSplash onDone={() => setSplash(false)} />}
       <Routes>
         {/* Open to everyone: legal pages and the pages the emailed links land on. */}
@@ -72,6 +74,6 @@ export default function App() {
           }
         />
       </Routes>
-    </MotionConfig>
+    </>
   );
 }

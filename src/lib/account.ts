@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { db, recomputeProgress, resetAllData } from "./db";
-import { onLocalChange, tipRemovals } from "./changes";
-import type { Lang, Session } from "./types";
+import type { Lang } from "./types";
 
 /**
  * Email + password sign-in and progress sync (server side: server/account.ts).
@@ -10,12 +8,14 @@ import type { Lang, Session } from "./types";
  * in the person's account. Whatever this device already has is merged into
  * the account on sign-in — nothing local is thrown away — and every later
  * change is uploaded a moment after it happens.
+ *
+ * This module is the account *state* and the sign-in calls only. It must not
+ * import db.ts: the signed-out pages (landing, sign-in, the emailed links) use
+ * it, and db.ts pulls in all the scenario and word data. Everything that reads
+ * or writes the local database lives in accountSync.ts, loaded with import().
  */
 
 const ACCOUNT_KEY = "fakundiae.account";
-const SYNC_DEBOUNCE_MS = 1500;
-/** Matches MAX_UPLOAD_SESSIONS on the server. */
-const UPLOAD_BATCH = 40;
 
 export interface Account {
   email: string;
@@ -26,7 +26,7 @@ export interface Account {
 
 export type SyncState = "idle" | "syncing" | "error";
 
-interface Snapshot {
+export interface Snapshot {
   account: Account | null;
   sync: SyncState;
   lastSyncedAt: number | null;
@@ -37,7 +37,13 @@ interface Snapshot {
 let snapshot: Snapshot = { account: readAccount(), sync: "idle", lastSyncedAt: null };
 const subscribers = new Set<() => void>();
 
-function setSnapshot(patch: Partial<Snapshot>) {
+/** For accountSync.ts only. */
+export function getSnapshot(): Snapshot {
+  return snapshot;
+}
+
+/** For accountSync.ts only. */
+export function setSnapshot(patch: Partial<Snapshot>) {
   snapshot = { ...snapshot, ...patch };
   for (const fn of subscribers) fn();
 }
@@ -63,7 +69,8 @@ function readAccount(): Account | null {
   }
 }
 
-function writeAccount(a: Account | null) {
+/** For accountSync.ts only (and the sign-in calls below). */
+export function writeAccount(a: Account | null) {
   try {
     if (a) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
     else localStorage.removeItem(ACCOUNT_KEY);
@@ -71,6 +78,39 @@ function writeAccount(a: Account | null) {
     /* storage blocked: signed in for this visit only */
   }
   setSnapshot({ account: a });
+}
+
+/* ————— Loading the sync code ————— */
+
+type SyncModule = typeof import("./accountSync");
+let syncModule: Promise<SyncModule> | null = null;
+
+/**
+ * The sync code (and with it db.ts and the lesson data), loaded on first use.
+ * Loading it also starts listening for local changes, so a device that signs
+ * in during this visit keeps syncing without a reload.
+ */
+export function loadSync(): Promise<SyncModule> {
+  return (syncModule ??= import("./accountSync").then(
+    (m) => {
+      m.watchForChanges();
+      return m;
+    },
+    (err) => {
+      // Offline before the chunk was ever cached: try again next time.
+      syncModule = null;
+      throw err;
+    },
+  ));
+}
+
+function syncNow(): Promise<boolean> {
+  return loadSync().then((m) => m.syncNow());
+}
+
+/** Called once at launch: a confirmed account syncs now; a signed-out visitor loads nothing. */
+export function startAccountSync(): void {
+  if (snapshot.account?.verified) void syncNow();
 }
 
 /* ————— Talking to /api/account ————— */
@@ -81,7 +121,8 @@ export class AccountError extends Error {
   }
 }
 
-async function call<T>(body: Record<string, unknown>): Promise<T> {
+/** For accountSync.ts only (and the sign-in calls below). */
+export async function call<T>(body: Record<string, unknown>): Promise<T> {
   let res: Response;
   try {
     res = await fetch("/api/account", {
@@ -190,7 +231,8 @@ export async function signOut(force = false): Promise<void> {
   if (!account) return;
   if (!account.verified) {
     // Nothing from this device was ever uploaded, so wiping it would lose it.
-    // Just forget the account; the progress stays on the device.
+    // Just forget the account; the progress stays on the device. (No sync
+    // code needed: this runs on the signed-out "check your email" screen.)
     try {
       await call({ action: "signout", token: account.token });
     } catch {
@@ -199,17 +241,7 @@ export async function signOut(force = false): Promise<void> {
     writeAccount(null);
     return;
   }
-  if (!force) {
-    const ok = await syncNow();
-    if (!ok) throw new AccountError("unsynced");
-  }
-  try {
-    await call({ action: "signout", token: account.token });
-  } catch {
-    /* the token expires on its own; signing out locally is what matters */
-  }
-  await resetAllData(); // also clears fakundiae.account
-  writeAccount(null);
+  await (await loadSync()).signOutConfirmed(force);
 }
 
 /** The Settings reset, when signed in: deletes the account's copy too. */
@@ -218,176 +250,4 @@ export async function deleteAccountData(): Promise<void> {
   if (!account) return;
   await call({ action: "delete", token: account.token });
   writeAccount(null);
-}
-
-/* ————— Sync ————— */
-
-interface Misc {
-  tips: Record<string, { dateISO: string; on: boolean; at: number }>;
-  words: Record<string, { wordIndex: number; pickedAt: number }>;
-  scenarios: Record<string, { scenarioId: string; pickedAt: number }>;
-}
-
-/** Mirrors sessionVersion in server/account.ts. */
-export function sessionVersion(s: Pick<Session, "report" | "progress">): number {
-  if (s.report) return 2;
-  if (s.progress && s.progress.xpPending === false) return 1;
-  return 0;
-}
-
-async function localMisc(): Promise<Misc> {
-  const [tips, words, scenarios] = await Promise.all([
-    db.tipChecks.toArray(),
-    db.dailyPicks.toArray(),
-    db.dailyScenarioPicks.toArray(),
-  ]);
-  const misc: Misc = { tips: {}, words: {}, scenarios: {} };
-  for (const t of tips) misc.tips[t.id] = { dateISO: t.dateISO, on: true, at: t.checkedAt };
-  for (const [id, r] of Object.entries(tipRemovals())) {
-    const cur = misc.tips[id];
-    if (!cur || r.at > cur.at) misc.tips[id] = { dateISO: r.dateISO, on: false, at: r.at };
-  }
-  for (const w of words) misc.words[w.dateISO] = { wordIndex: w.wordIndex, pickedAt: w.pickedAt };
-  for (const s of scenarios) misc.scenarios[s.dateISO] = { scenarioId: s.scenarioId, pickedAt: s.pickedAt };
-  return misc;
-}
-
-/** Bring the device in line with the merged records the server sent back. */
-async function applyMisc(misc: Misc): Promise<void> {
-  await db.transaction("rw", db.tipChecks, db.dailyPicks, db.dailyScenarioPicks, async () => {
-    for (const [id, t] of Object.entries(misc.tips ?? {})) {
-      if (t.on) await db.tipChecks.put({ id, dateISO: t.dateISO, checkedAt: t.at });
-      else await db.tipChecks.delete(id);
-    }
-    for (const [dateISO, w] of Object.entries(misc.words ?? {})) {
-      const cur = await db.dailyPicks.get(dateISO);
-      if (!cur || cur.wordIndex !== w.wordIndex || cur.pickedAt !== w.pickedAt) {
-        await db.dailyPicks.put({ dateISO, wordIndex: w.wordIndex, pickedAt: w.pickedAt });
-      }
-    }
-    for (const [dateISO, s] of Object.entries(misc.scenarios ?? {})) {
-      const cur = await db.dailyScenarioPicks.get(dateISO);
-      if (!cur || cur.scenarioId !== s.scenarioId || cur.pickedAt !== s.pickedAt) {
-        await db.dailyScenarioPicks.put({ dateISO, scenarioId: s.scenarioId, pickedAt: s.pickedAt });
-      }
-    }
-  });
-}
-
-/** Store takes from another device, or a more complete copy of one this device has. */
-async function applySessions(incoming: Session[]): Promise<void> {
-  await db.transaction("rw", db.sessions, async () => {
-    for (const raw of incoming) {
-      if (!raw || typeof raw.startedAt !== "number") continue;
-      const { id: _ignored, ...s } = raw;
-      void _ignored;
-      const local = await db.sessions.where("startedAt").equals(s.startedAt).first();
-      if (!local) {
-        await db.sessions.add(s);
-      } else if (sessionVersion(s) > sessionVersion(local)) {
-        await db.sessions.put({ ...s, id: local.id });
-      }
-    }
-  });
-}
-
-let inFlight: Promise<boolean> | null = null;
-let again = false;
-
-/**
- * One full sync. Safe to call any time; overlapping calls are folded into one
- * follow-up run. Resolves true when the device and the account now match.
- */
-export function syncNow(): Promise<boolean> {
-  if (!snapshot.account || !snapshot.account.verified) return Promise.resolve(false);
-  if (inFlight) {
-    again = true;
-    return inFlight;
-  }
-  inFlight = (async () => {
-    let ok = false;
-    try {
-      do {
-        again = false;
-        ok = await runSync();
-      } while (again && snapshot.account);
-    } finally {
-      inFlight = null;
-    }
-    return ok;
-  })();
-  return inFlight;
-}
-
-async function runSync(): Promise<boolean> {
-  const account = snapshot.account;
-  if (!account) return false;
-  setSnapshot({ sync: "syncing" });
-  try {
-    let more = true;
-    // Downloads arrive in batches; keep asking while the server says there's more.
-    for (let round = 0; more && round < 50; round++) {
-      const all = await db.sessions.toArray();
-      const manifest: Record<string, number> = {};
-      for (const s of all) manifest[String(s.startedAt)] = sessionVersion(s);
-
-      const res = await call<{ misc: Misc; sessions: Session[]; wanted: string[]; more: boolean }>({
-        action: "sync",
-        token: account.token,
-        manifest,
-        misc: await localMisc(),
-      });
-      await applyMisc(res.misc);
-      await applySessions(res.sessions);
-
-      const byKey = new Map(all.map((s) => [String(s.startedAt), s]));
-      const toUpload = res.wanted.map((k) => byKey.get(k)).filter((s): s is Session => !!s);
-      for (let i = 0; i < toUpload.length; i += UPLOAD_BATCH) {
-        await call({ action: "upload", token: account.token, sessions: toUpload.slice(i, i + UPLOAD_BATCH) });
-      }
-      more = res.more;
-    }
-    // Tips and picks may have changed too; recomputing is cheap and idempotent.
-    await recomputeProgress();
-    setSnapshot({ sync: "idle", lastSyncedAt: Date.now() });
-    return true;
-  } catch (err) {
-    if (err instanceof AccountError && err.code === "unverified") {
-      // Confirmation was lost (or never happened): wait for the emailed link.
-      writeAccount({ ...account, verified: false });
-      setSnapshot({ sync: "idle" });
-      return false;
-    }
-    if (err instanceof AccountError && err.code === "signed_out") {
-      // The token expired or the account was deleted elsewhere. Keep the
-      // device's data; the person just has to sign in again.
-      writeAccount(null);
-    }
-    console.warn("sync failed", err);
-    setSnapshot({ sync: "error" });
-    return false;
-  }
-}
-
-let timer: ReturnType<typeof setTimeout> | undefined;
-
-/** Sync shortly after a change, so a burst of writes becomes one upload. */
-export function requestSync(): void {
-  if (!snapshot.account?.verified) return;
-  clearTimeout(timer);
-  timer = setTimeout(() => void syncNow(), SYNC_DEBOUNCE_MS);
-}
-
-let started = false;
-
-/** Called once at launch: sync now, after every change, and when the app comes back. */
-export function startAccountSync(): void {
-  if (started || typeof window === "undefined") return;
-  started = true;
-  onLocalChange(requestSync);
-  window.addEventListener("online", requestSync);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") requestSync();
-  });
-  if (snapshot.account?.verified) void syncNow();
 }

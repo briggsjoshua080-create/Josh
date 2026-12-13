@@ -11,7 +11,6 @@ import App from "./App";
 import { LanguageProvider } from "./lib/i18n";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { watchForAppUpdates } from "./lib/appUpdate";
-import { repairTypedSessions } from "./lib/db";
 import { startAccountSync } from "./lib/account";
 import { captureInstallPrompt } from "./lib/platform";
 
@@ -19,11 +18,9 @@ import { captureInstallPrompt } from "./lib/platform";
 // listener has to be in place to notice.
 watchForAppUpdates();
 
-// Typed takes analysed before they could be scored were saved with 0 XP.
-// Cheap and idempotent; a failure only means the repair waits for next launch.
-void repairTypedSessions().catch((err) => console.warn("repairTypedSessions failed", err));
-
 // Signed-in devices sync with the account on launch and after every change.
+// The sync code (and the lesson data it needs) loads only for them; a
+// signed-out visitor on the landing page downloads none of it.
 startAccountSync();
 
 // Chrome offers its install dialog once, often before the landing page renders.

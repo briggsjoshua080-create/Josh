@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/reducedMotion";
 
 /**
  * The orator and the lectern column as live strokes — the same 20 paths the
@@ -74,7 +74,7 @@ export function FakundiaeMark({
   /** false renders the finished mark with no draw-on (post-sequence, tests). */
   drawing?: boolean;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const animate = drawing && !reduced;
 
   let i = 0;

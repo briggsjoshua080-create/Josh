@@ -1,5 +1,5 @@
-import { useEffect, type CSSProperties } from "react";
-import { motion, useReducedMotion, type Transition } from "motion/react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { usePrefersReducedMotion } from "@/lib/reducedMotion";
 import { FakundiaeMark } from "./FakundiaeMark";
 
 /**
@@ -12,6 +12,9 @@ import { FakundiaeMark } from "./FakundiaeMark";
  * hands off in 600ms. The CSS kill switch in theme.css zeroes durations but
  * not delays, so the animated classes are dropped entirely rather than merely
  * shortened.
+ *
+ * The fade is the browser's own Web Animations API, not Motion: this renders
+ * before any lazy chunk, and Motion would add ~40 KB gzip to the first download.
  */
 
 /** The whole timeline, in ms. One source of truth; the CSS carries no delays. */
@@ -27,25 +30,30 @@ const DONE_MS = T.fade + T.fadeDur; // 2100
 const REDUCED_DONE_MS = 600;
 
 export default function FakundiaeSplash({ onDone }: { onDone?: () => void }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
+  const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const id = setTimeout(() => onDone?.(), reduced ? REDUCED_DONE_MS : DONE_MS);
     return () => clearTimeout(id);
   }, [onDone, reduced]);
 
-  const overlay: Transition = {
-    duration: T.fadeDur / 1000,
-    delay: T.fade / 1000,
-    ease: "easeOut",
-  };
+  // Same curve as before: Motion's "easeOut" is CSS ease-out.
+  useEffect(() => {
+    if (reduced || !wrap.current?.animate) return;
+    const fade = wrap.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: T.fadeDur,
+      delay: T.fade,
+      easing: "ease-out",
+      fill: "forwards",
+    });
+    return () => fade.cancel();
+  }, [reduced]);
 
   return (
-    <motion.div
+    <div
+      ref={wrap}
       style={styles.wrap}
-      initial={{ opacity: 1 }}
-      animate={reduced ? { opacity: 1 } : { opacity: 0 }}
-      transition={reduced ? { duration: 0 } : overlay}
       /* Decorative: the app underneath is the real content and its header
          already carries the name. Nothing here is focusable, so no trap.
          A tap ends it early — it plays on every launch, so it must never
@@ -56,7 +64,7 @@ export default function FakundiaeSplash({ onDone }: { onDone?: () => void }) {
       <div style={styles.markGlow}>
         <FakundiaeMark style={styles.mark} drawing={!reduced} />
       </div>
-    </motion.div>
+    </div>
   );
 }
 

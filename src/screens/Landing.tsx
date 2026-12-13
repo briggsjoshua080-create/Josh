@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { currentInstallContext } from "@/lib/platform";
 import { buttonClass } from "@/components/Button";
@@ -167,7 +167,16 @@ function Faq({ c }: { c: LandingCopy }) {
   );
 }
 
+/** Its own MotionConfig: App.tsx has none, so the first download carries no Motion. */
 export default function Landing() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <LandingPage />
+    </MotionConfig>
+  );
+}
+
+function LandingPage() {
   const { lang, setLang } = useI18n();
   const c = LANDING_COPY[lang];
   const [ctx] = useState(currentInstallContext);

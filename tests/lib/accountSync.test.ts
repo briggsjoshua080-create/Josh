@@ -39,9 +39,11 @@ async function freshDevice() {
   vi.resetModules();
   const dbMod = await import("@/lib/db");
   const account = await import("@/lib/account");
+  // The same instance account.ts loads lazily (one module registry per device).
+  const sync = await account.loadSync();
   opened.push(dbMod.db);
   await dbMod.db.open();
-  return { ...dbMod, ...account };
+  return { ...dbMod, ...sync, ...account };
 }
 
 function take(startedAt: number, over: Partial<Session> = {}): Session {
