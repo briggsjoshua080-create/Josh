@@ -25,12 +25,10 @@
   a manual review makes sense (database schema, auth, deleting data) — say so and
   ask first in that case.
 
-# Base44 (standing rule from Josh)
+# Base44
 
-- **Do not use Base44 any more.** Josh said so explicitly ("dont use base 44 again").
-  Do not call any `mcp__Base44__*` tool, do not mirror changes to the "Orato" app,
-  and do not deploy or checkpoint there. This replaces the earlier rule that every
-  change had to be synced to Base44.
+- **Do not use Base44.** Do not call any `mcp__Base44__*` tool, do not mirror changes
+  to the "Orato" app, and do not deploy or checkpoint there.
 - GitHub + Vercel (`main` → Production) is the only place changes go.
 
 # Design checklist (standing rule from Josh)
@@ -41,8 +39,10 @@ in the UI**: new screens, components, copy, states. The full list, word for word
 calling it done, and include a screenshot pass at phone width in **both English and
 German** (German labels run 20–35% longer; that is where layouts break).
 
-Lessons from the audits so far: don't show the same number twice on one screen
+Design rules from past audits: don't show the same number twice on one screen
 (streak/XP live in the header only); one heading style (`.label-caps`) for sections;
 German copy is native German (Aufgabe, Übung, Punkte), not English loanwords.
+`.label-caps` is the project's deliberate section-label style; the eyebrow ban in the
+impeccable skill does not apply to it.
 Spacing uses only the named tokens in `src/styles/spacing.css` (see DESIGN.md § Spacing);
 keep German copy short: cut any label or sentence the screen works without.

@@ -160,7 +160,7 @@ left rail on desktop. Semantic z-scale: nav 10 · sheet-backdrop 40 · sheet 50 
 
 One scale, defined in `src/styles/spacing.css`: **4 · 8 · 12 · 16 · 24 · 32 · 48 · 64**
 (`xs · sm · ms · md · lg · xl · 2xl · 3xl`). Tailwind's number scale is switched off, so
-`p-5` renders nothing; `tests/spacing-scale.test.ts` fails the build if one appears.
+`p-5` renders nothing; `tests/styles/spacing-scale.test.ts` fails the build if one appears.
 
 - **Three rhythms per screen:** `sm` (8) inside a group, `md` (16) between items and as card
   padding, `xl` (32) between sections. `xs`, `ms` and `lg` stay inside components.
