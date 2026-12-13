@@ -178,9 +178,19 @@ Same tokens, same two faces; three deliberate departures, all confined to the la
   (RecordRing, ScoreRing, `.lectern`, `.box-raised`).
 
 Motion: the hero rises once on load (headline, body, button, 150ms apart) while the mark draws.
-Each product scene plays once when it reaches the middle of the screen (ring fills, transcript
-types, score sweeps, sentence is rewritten) and then keeps its finished state. Reduced motion
-shows every finished state at once. The launch splash is skipped on the landing page.
+The two first scenes (challenge, recording) play once when they reach the middle of the screen
+and keep their finished state; the transcript types letter by letter.
+
+**The feedback tour** (`landing/FeedbackTour.tsx`) is the page's set piece and the one place
+the page is scroll-driven: a tall section whose frame sticks while the visitor scrolls six
+steps (score · profile · vs last session · vs average · coach notes · rewrite). The scroll
+becomes one progress value, smoothed by one spring, and everything reads it: the caption, the
+phone's screen scrolling through the whole feedback page, the score ring sweep, the radar
+(web draws, then the shape opens axis by axis, then the dashed outline arrives as the previous
+session and morphs into the average). Scrolling back plays it in reverse. The radar is drawn
+in SVG, not Chart.js, so the landing chunk stays light. On phones the phone runs off the bottom
+of the frame; only the part above the "Get the app" bar counts as screen. Reduced motion snaps
+each step to its finished state. The launch splash is skipped on the landing page.
 
 "Get the app" leads to the sign-in (`/app/signin`), which opens on the email field. Anything
 clickable on the landing page rises 2px on hover (mouse only, off for reduced motion). `/app` sends

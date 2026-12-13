@@ -11,12 +11,13 @@ import { FakundiaeMark } from "@/components/FakundiaeMark";
 import { LANDING_COPY, type LandingCopy } from "./landing/copy";
 import { ScenePhone, StickyPhone, type SceneId } from "./landing/PhoneScenes";
 import { InstallGuide } from "./landing/InstallGuide";
+import { FeedbackTour } from "./landing/FeedbackTour";
 import "./landing/landing.css";
 
 /**
  * The front door: what every signed-out visitor sees at `/`, most of them
- * arriving from a link on social media. Product first (four scenes of the real
- * app on a drawn phone), then what's inside, questions, and an install guide
+ * arriving from a link on social media. Product first (two scenes of the real
+ * app on a drawn phone, then the whole feedback screen driven by scrolling), then what's inside, questions, and an install guide
  * that starts on the visitor's own device. "Get the app" leads to the sign-in at /app/signin.
  */
 
@@ -104,7 +105,7 @@ function Step({
 function Scenes({ c }: { c: LandingCopy }) {
   const wide = useWide();
   const [active, setActive] = useState<SceneId>(0);
-  const ids: SceneId[] = [0, 1, 2, 3];
+  const ids: SceneId[] = [0, 1];
   return (
     <section className="landing-wrap py-3xl" aria-labelledby="scenes-title">
       <h2 id="scenes-title" className="lectern mb-2xl text-3xl text-ink">
@@ -232,6 +233,7 @@ function LandingPage() {
       <main>
         <Hero c={c} ctaRef={heroCta} />
         <Scenes c={c} />
+        <FeedbackTour c={c} />
         <Inside c={c} />
         <Faq c={c} />
         <section id="install" ref={install} className="landing-wrap scroll-mt-lg py-3xl" aria-labelledby="install-title">
