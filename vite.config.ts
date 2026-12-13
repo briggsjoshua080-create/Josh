@@ -79,8 +79,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         // The 1024px master and its fallback SVG are inputs to `npm run icons`,
-        // not runtime assets — no reason to spend precache budget on them.
-        globIgnores: ["**/icons/fakundiae-logo-source.png", "**/icons/fakundiae-emblem.svg"],
+        // not runtime assets — no reason to spend precache budget on them. The
+        // link-preview image is fetched by social apps, never by the app.
+        globIgnores: ["**/icons/fakundiae-logo-source.png", "**/icons/fakundiae-emblem.svg", "**/icons/og-image.jpg"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [

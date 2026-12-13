@@ -13,6 +13,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { watchForAppUpdates } from "./lib/appUpdate";
 import { repairTypedSessions } from "./lib/db";
 import { startAccountSync } from "./lib/account";
+import { captureInstallPrompt } from "./lib/platform";
 
 // Before render: a new service worker can claim the page at any moment, and the
 // listener has to be in place to notice.
@@ -24,6 +25,9 @@ void repairTypedSessions().catch((err) => console.warn("repairTypedSessions fail
 
 // Signed-in devices sync with the account on launch and after every change.
 startAccountSync();
+
+// Chrome offers its install dialog once, often before the landing page renders.
+captureInstallPrompt();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

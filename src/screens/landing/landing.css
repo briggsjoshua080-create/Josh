@@ -1,0 +1,108 @@
+/* ——— Landing page ———
+   Colour comes from tokens only. The one gradient on the page is the hero's
+   spotlight: stage light falling on the headline, the scene sentence of
+   DESIGN.md made literal. Nothing else on the page carries a gradient. */
+
+.landing {
+  scroll-behavior: smooth;
+}
+html:has(.landing) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) {
+    scroll-behavior: auto;
+  }
+}
+
+.landing-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-left: max(var(--edge), env(safe-area-inset-left));
+  padding-right: max(var(--edge), env(safe-area-inset-right));
+}
+
+.landing-spotlight {
+  background: radial-gradient(
+    ellipse 80% 70% at 78% 0%,
+    color-mix(in srgb, var(--fakundiae-gold) 16%, transparent),
+    color-mix(in srgb, var(--fakundiae-claret) 10%, transparent) 45%,
+    transparent 75%
+  );
+}
+
+/* Room for the header, which floats over the spotlight. */
+.landing-hero {
+  padding-top: calc(env(safe-area-inset-top) + 64px);
+}
+
+/* The headline is the show: the serif at stage size. */
+.landing-display {
+  font-size: clamp(2.5rem, 6vw + 1rem, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  font-weight: 450;
+}
+
+.landing-wordmark {
+  font-family: var(--font-logotype);
+  font-size: 1rem;
+  letter-spacing: 0.22em;
+  color: var(--text-primary);
+}
+
+.landing-hero-mark {
+  width: 112px;
+  height: auto;
+  order: -1;
+}
+@media (min-width: 1024px) {
+  .landing-hero-mark {
+    width: 320px;
+    order: 0;
+  }
+}
+
+/* Wide layout: each step owns most of a screen, so the phone has time to show it. */
+@media (min-width: 1024px) {
+  .landing-step {
+    min-height: 72vh;
+    justify-content: center;
+  }
+}
+
+.landing-sticky {
+  position: sticky;
+  top: max(24px, calc(50vh - 304px));
+  align-self: start;
+}
+
+/* A drawn phone. Outer radius 44, screen 36: inner corners smaller than outer. */
+.landing-phone {
+  width: 288px;
+  height: 608px;
+  padding: 8px;
+  border-radius: 44px;
+  background: var(--fakundiae-wine-shadow);
+  border: 0.5px solid var(--border-emphasis);
+  flex-shrink: 0;
+}
+.landing-phone-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 36px;
+  background: var(--bg-page);
+  padding: 48px 16px 24px;
+}
+.landing-phone-notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 88px;
+  height: 24px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--fakundiae-wine-shadow);
+}

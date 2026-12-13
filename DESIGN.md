@@ -163,3 +163,25 @@ One scale, defined in `src/styles/spacing.css`: **4 · 8 · 12 · 16 · 24 · 32
 - **Tap targets:** at least `tap` (48px) both ways; large actions are `cta` (56px).
 - **Line heights** land on the 4px grid (`leading-16…32`); never `leading-relaxed`.
 - Canvas charts and inline styles take numbers from `src/lib/spacing.ts`.
+
+## Landing page (`/` when signed out)
+
+The front door for everyone arriving from a link (`src/screens/Landing.tsx`, its own lazy chunk).
+Same tokens, same two faces; three deliberate departures, all confined to the landing chunk:
+
+- **One gradient**: the hero's spotlight (`.landing-spotlight`), stage light on the headline.
+  Nothing else on the page carries one.
+- **A display size**: the headline runs `clamp(2.5rem … 4.75rem)` in Newsreader, outside the
+  app's rem scale, because it is the show. Section headings stay on the scale (`text-3xl`).
+- **A drawn phone** (outer radius 44, screen 36): artwork, not UI, so the 14/10/999 radius rule
+  does not apply to the frame. Everything inside the phone is built from the app's own pieces
+  (RecordRing, ScoreRing, `.lectern`, `.box-raised`).
+
+Motion: the hero rises once on load (headline, body, button, 150ms apart) while the mark draws.
+Each product scene plays once when it reaches the middle of the screen (ring fills, transcript
+types, score sweeps, sentence is rewritten) and then keeps its finished state. Reduced motion
+shows every finished state at once. The launch splash is skipped on the landing page.
+
+Install guide: `installContext()` in `src/lib/platform.ts` picks the visitor's device. Social-app
+browsers (Instagram, TikTok, Facebook, Snapchat…) cannot install web apps, so they first get
+"open this page in Safari / Chrome" (Android: a Chrome intent link; iPhone: copy link + steps).
