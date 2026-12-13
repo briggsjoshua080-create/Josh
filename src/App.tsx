@@ -9,6 +9,8 @@ import { PublicPage } from "./components/PublicPage";
 import { useAccount } from "./lib/account";
 import { isStandalone } from "./lib/install";
 import { appHref, isAppPath } from "./lib/appBase";
+import { mayEnterApp } from "./lib/appEntry";
+import { getSnapshot } from "./lib/account";
 
 // Two chunks, so each visitor downloads only their half: someone arriving
 // from a link gets the landing page without the whole app, and a signed-in
@@ -23,6 +25,15 @@ const SignedInApp = lazy(() => import("./SignedInApp"));
  * paths below are the same in both, and /terms means /app/terms in the app.
  */
 const IN_APP = isAppPath(window.location.pathname);
+
+/**
+ * The app opens only for signed-in devices, installed apps and visitors who
+ * came through the website (see lib/appEntry). The emailed-link pages stay open.
+ */
+const SENT_HOME =
+  IN_APP &&
+  !/^\/app\/(terms|privacy|reset|confirm)\/?$/.test(window.location.pathname) &&
+  !mayEnterApp({ signedIn: !!getSnapshot().account, installed: isStandalone() });
 
 /** Leaves the website for the app, keeping the rest of the address. */
 function ToApp() {
@@ -63,7 +74,12 @@ export default function App() {
   // the app (fixed, z-9999) while it boots underneath, so there is never a
   // white flash. The website has its own opening and a visitor from a link
   // should not wait.
-  const [splash, setSplash] = useState(IN_APP);
+  const [splash, setSplash] = useState(IN_APP && !SENT_HOME);
+
+  useEffect(() => {
+    if (SENT_HOME) window.location.replace("/");
+  }, []);
+  if (SENT_HOME) return <div className="min-h-svh bg-bg" />;
 
   // No MotionConfig here: Motion is only used inside the two lazy chunks, and
   // each wraps itself in one (see Landing and SignedInApp), so the first

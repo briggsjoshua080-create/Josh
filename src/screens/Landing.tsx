@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { useAccount } from "@/lib/account";
 import { appHref } from "@/lib/appBase";
+import { markEntry } from "@/lib/appEntry";
 import { currentInstallContext } from "@/lib/platform";
 import { buttonClass } from "@/components/Button";
 import { FakundiaeMark } from "@/components/FakundiaeMark";
@@ -16,7 +17,7 @@ import "./landing/landing.css";
  * The front door: what every signed-out visitor sees at `/`, most of them
  * arriving from a link on social media. Product first (four scenes of the real
  * app on a drawn phone), then what's inside, questions, and an install guide
- * that starts on the visitor's own device. Signing in lives at /signin.
+ * that starts on the visitor's own device. "Get the app" leads to the sign-in at /app/signin.
  */
 
 const WIDE = "(min-width: 1024px)";
@@ -52,7 +53,7 @@ function Hero({ c, ctaRef }: { c: LandingCopy; ctaRef: React.RefObject<HTMLDivEl
             {c.heroBody}
           </motion.p>
           <motion.div ref={ctaRef} className="flex flex-col items-start gap-ms" {...rise(0.45)}>
-            <a href="#install" className={buttonClass("patina", "lg")}>
+            <a href={appHref("/signin")} className={buttonClass("patina", "lg")}>
               {c.getApp}
             </a>
             <p className="text-sm text-faint">{c.heroNote}</p>
@@ -195,6 +196,9 @@ function LandingPage() {
     return () => clearTimeout(id);
   }, []);
 
+  // The app opens for visitors who came through this page.
+  useEffect(markEntry, []);
+
   useEffect(() => {
     document.title = c.metaTitle;
   }, [c.metaTitle]);
@@ -264,7 +268,7 @@ function LandingPage() {
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.3, ease: EASE }}
           >
-            <a href="#install" className={`${buttonClass("patina", "lg")} w-full`}>
+            <a href={appHref("/signin")} className={`${buttonClass("patina", "lg")} w-full`}>
               {c.getApp}
             </a>
           </motion.div>

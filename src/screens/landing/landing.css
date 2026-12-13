@@ -115,3 +115,37 @@ html:has(.landing) {
   border-radius: 999px;
   background: var(--fakundiae-wine-shadow);
 }
+
+/* ——— Hover ———
+   Anything clickable shows the pointer and rises 2px. Mouse only: a phone has
+   no hover, and a tap should not leave a lifted button behind. Questions open
+   on a chevron that drops instead, because the whole row is the target. */
+@media (hover: hover) {
+  .landing :is(a, button, summary):not(:disabled) {
+    cursor: pointer;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .landing :is(a, button, summary) {
+    transition:
+      translate var(--dur-fast) var(--ease-out-expo),
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms,
+      filter 150ms;
+  }
+  .landing .disclosure-chevron {
+    transition:
+      transform var(--dur-fast) var(--ease-out-expo),
+      translate var(--dur-fast) var(--ease-out-expo);
+  }
+  .landing :is(a, button):not(:disabled):hover {
+    translate: 0 -2px;
+  }
+  .landing :is(a, button):not(:disabled):active {
+    translate: 0 0;
+  }
+  .landing summary:hover .disclosure-chevron {
+    translate: 0 3px;
+  }
+}

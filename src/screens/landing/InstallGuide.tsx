@@ -58,7 +58,7 @@ function CopyLink({ c, variant }: { c: LandingCopy; variant: "gold" | "ghost" })
           setCopied(true);
           setTimeout(() => setCopied(false), 2400);
         } catch {
-          /* clipboard blocked: the address is printed on the page as well */
+          /* clipboard blocked: nothing to do, the button just stays as it is */
         }
       }}
     >
@@ -159,14 +159,7 @@ export function InstallGuide({ c, ctx }: { c: LandingCopy; ctx: InstallContext }
 
         {platform === "desktop" && (
           <div className="flex flex-col gap-lg">
-            <div className="flex flex-col gap-sm">
-              <p className="text-base text-ink">{c.desktopSteps[0]}</p>
-              <p className="lectern text-2xl leading-32 text-accent break-all">{window.location.host}</p>
-              <div>
-                <CopyLink c={c} variant="ghost" />
-              </div>
-            </div>
-            <p className="max-w-prose text-base text-muted">{c.desktopSteps[1]}</p>
+            <p className="max-w-prose text-base text-ink">{c.desktopBody}</p>
             {prompt && ctx === "desktop" && (
               <Button variant="patina" size="lg" className="self-start" onClick={() => void prompt()}>
                 {c.desktopInstall}

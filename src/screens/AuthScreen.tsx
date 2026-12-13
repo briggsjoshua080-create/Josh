@@ -17,11 +17,10 @@ import { FakundiaeMark } from "@/components/FakundiaeMark";
 import { Icon } from "@/components/Icon";
 import { PasswordField } from "@/components/PasswordField";
 
-type Step = "start" | "email" | "login" | "create" | "forgot" | "forgotSent";
+type Step = "email" | "login" | "create" | "forgot" | "forgotSent";
 
 /** Where "Back" goes from each step. */
-const BACK: Record<Exclude<Step, "start">, Step> = {
-  email: "start",
+const BACK: Record<Exclude<Step, "email">, Step> = {
   login: "email",
   create: "email",
   forgot: "login",
@@ -42,14 +41,14 @@ function withParts(template: string, parts: Record<string, ReactNode>): ReactNod
 /**
  * The door to the app: one screen for logging in and signing up. The artwork
  * sits up top and everything you press sits at thumb height. There is no
- * heading and no card; the email form opens only after "Continue with email".
+ * heading and no card; it opens on the email field.
  * Whether to ask for a repeated password is decided by whether the address
  * already has an account.
  */
 export function AuthScreen() {
   const { t, lang } = useI18n();
   const { account } = useAccount();
-  const [step, setStep] = useState<Step>("start");
+  const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -232,12 +231,6 @@ export function AuthScreen() {
         </button>
       </div>
     );
-  } else if (step === "start") {
-    body = (
-      <Button size="lg" variant="patina" className="w-full" onClick={() => goTo("email")}>
-        {t("authContinueEmail")}
-      </Button>
-    );
   } else if (step === "email") {
     body = (
       <form onSubmit={submitEmail} className="flex flex-col gap-md" noValidate>
@@ -347,7 +340,7 @@ export function AuthScreen() {
     <main className="fixed inset-0 overflow-y-auto bg-bg">
       <div className="mx-auto flex min-h-full max-w-(--container-md) flex-col px-edge pb-safe pt-safe">
         <div className="h-tap">
-          {!waiting && step !== "start" && (
+          {!waiting && step !== "email" && (
             <button
               type="button"
               onClick={() => goTo(BACK[step])}

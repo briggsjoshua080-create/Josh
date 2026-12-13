@@ -13,7 +13,7 @@ const en = {
   heroTitle: "Speak so people lean in.",
   heroBody:
     "One speaking challenge a day. You talk, Fakundiae listens, and the coach tells you what worked, what didn’t, and how to say it better.",
-  heroNote: "Free. English and German. Installs from this page in a few seconds.",
+  heroNote: "Free. English and German.",
 
   scenesTitle: "Five minutes a day, out loud",
   scenes: [
@@ -107,10 +107,7 @@ const en = {
     "Confirm with “Install”. Fakundiae now sits with your other apps.",
   ],
   desktopInstall: "Install on this computer",
-  desktopSteps: [
-    "Open this address on your phone:",
-    "Or, in Chrome or Edge on this computer, click the install icon at the right end of the address bar.",
-  ],
+  desktopBody: "In Chrome or Edge, click the install icon at the right end of the address bar.",
   afterInstall: "Then open Fakundiae from your Home Screen and create your account.",
   orBrowser: "Prefer to try it in the browser first?",
   continueBrowser: "Continue in the browser",
@@ -140,7 +137,7 @@ const de: LandingCopy = {
   heroTitle: "Sprich so, dass man dir zuhört.",
   heroBody:
     "Jeden Tag eine Sprechaufgabe. Du redest, Fakundiae hört zu, und der Coach sagt dir, was saß, was nicht und wie du es besser sagst.",
-  heroNote: "Kostenlos. Auf Deutsch und Englisch. In ein paar Sekunden installiert.",
+  heroNote: "Kostenlos. Auf Deutsch und Englisch.",
 
   scenesTitle: "Fünf Minuten am Tag, laut",
   scenes: [
@@ -233,10 +230,7 @@ const de: LandingCopy = {
     "Bestätige mit „Installieren“. Fertig, Fakundiae liegt bei deinen Apps.",
   ],
   desktopInstall: "Auf diesem Computer installieren",
-  desktopSteps: [
-    "Öffne diese Adresse auf deinem Handy:",
-    "Oder klicke in Chrome oder Edge auf diesem Computer auf das Installieren-Symbol rechts in der Adressleiste.",
-  ],
+  desktopBody: "Klicke in Chrome oder Edge auf das Installieren-Symbol rechts in der Adressleiste.",
   afterInstall: "Dann öffne Fakundiae vom Home-Bildschirm und leg dein Konto an.",
   orBrowser: "Lieber erst im Browser ausprobieren?",
   continueBrowser: "Im Browser weiter",
