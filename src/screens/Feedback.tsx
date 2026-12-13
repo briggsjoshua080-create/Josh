@@ -16,6 +16,7 @@ import { Meter } from "@/components/Meter";
 import { Sparkline } from "@/components/Sparkline";
 import { ScoreRing } from "@/components/ScoreRing";
 import { CoachListening } from "@/components/CoachListening";
+import { SlowLoader } from "@/components/Spinner";
 import { LoadError } from "@/components/LoadError";
 import { ParticleBurst } from "@/components/kokonut/ParticleBurst";
 import { MetricRadar, MetricRadarSkeleton } from "@/components/progress/MetricRadar";
@@ -780,6 +781,7 @@ function VocalRow({ label, value, meaning }: { label: string; value: string; mea
 }
 
 function FeedbackSkeleton() {
+  const { t } = useI18n();
   return (
     <div className="pt-md lg:pt-0">
       <div className="skeleton h-md w-[160px]" />
@@ -788,6 +790,7 @@ function FeedbackSkeleton() {
         <div className="skeleton h-lg w-[224px]" />
       </div>
       <div className="mt-xl"><MetricRadarSkeleton /></div>
+      <SlowLoader label={t("authChecking")} className="mt-xl" />
     </div>
   );
 }

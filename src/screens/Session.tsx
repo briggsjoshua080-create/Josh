@@ -703,8 +703,7 @@ export function Session() {
             variant="ghost"
             className="w-full touch-manipulation"
             onClick={finish}
-            disabled={finishing}
-            aria-busy={finishing}
+            loading={finishing}
             data-testid="finish-recording"
           >
             <Icon name="check" size={16} />

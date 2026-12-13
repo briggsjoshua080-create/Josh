@@ -77,7 +77,7 @@ export function ResetPassword() {
                 {t(error)}
               </p>
             )}
-            <Button type="submit" variant="patina" disabled={busy || !password} className="self-start">
+            <Button type="submit" variant="patina" loading={busy} disabled={!password} className="self-start">
               {busy ? t("resetPageSaving") : t("resetPageSave")}
             </Button>
           </form>

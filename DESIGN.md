@@ -127,7 +127,7 @@ guards, and the global CSS kill switch in theme.css.
 
 Consistent vocabulary across screens: one button shape, one form vocabulary, one icon style
 (1.5px stroke, rounded caps). Every interactive element ships default/hover/focus/active/
-disabled/loading/error. Skeletons for loading, teaching empty states, visible focus rings
+disabled/loading/error. Skeletons for loading, plus the animated `Spinner` for any wait over two seconds (`Button loading`, `SlowLoader`, `useSlow`; nothing flashes before that), teaching empty states, visible focus rings
 (`outline: 2px solid var(--accent); outline-offset: 2px`). Charts are Chart.js with tokens
 resolved through `src/lib/cssTokens.ts` (canvas cannot read `var()`).
 

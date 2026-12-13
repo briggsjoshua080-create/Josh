@@ -77,7 +77,7 @@ export function ConfirmDialog({
           <Button variant="ghost" className="w-full" autoFocus disabled={busy} onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button variant="danger" className="w-full" disabled={busy} onClick={onConfirm}>
+          <Button variant="danger" className="w-full" loading={busy} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>

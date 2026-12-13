@@ -90,7 +90,7 @@ export function DraftBanner() {
           </Button>
         )}
         {analysable && (
-          <Button variant={resumable ? "ghost" : "gold"} disabled={busy} onClick={analyse}>
+          <Button variant={resumable ? "ghost" : "gold"} loading={busy} onClick={analyse}>
             {t("draftAnalyse")}
           </Button>
         )}
