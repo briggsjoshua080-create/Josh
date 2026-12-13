@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { appHref } from "@/lib/appBase";
+import { markEntry } from "@/lib/appEntry";
 import { resetPassword } from "@/lib/account";
 import { accountErrorKey } from "@/lib/accountErrors";
 import { Button, buttonClass } from "@/components/Button";
@@ -18,6 +19,9 @@ export function ResetPassword() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<StringKey | null>(null);
   const [done, setDone] = useState<"in" | "other" | null>(null);
+
+  // The emailed link is a way in: "Open the app" below must not bounce.
+  useEffect(markEntry, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();

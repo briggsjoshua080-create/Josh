@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { appHref } from "@/lib/appBase";
+import { markEntry } from "@/lib/appEntry";
 import { confirmEmail } from "@/lib/account";
 import { accountErrorKey } from "@/lib/accountErrors";
 import { buttonClass } from "@/components/Button";
@@ -16,6 +17,9 @@ export function ConfirmEmail() {
   const [state, setState] = useState<"working" | "done" | StringKey>(token ? "working" : "accountErrBadLink");
   // StrictMode runs effects twice in development; one request is enough.
   const started = useRef(false);
+
+  // The emailed link is a way in: "Open the app" below must not bounce.
+  useEffect(markEntry, []);
 
   useEffect(() => {
     if (!token || started.current) return;

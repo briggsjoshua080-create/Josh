@@ -182,6 +182,11 @@ Each product scene plays once when it reaches the middle of the screen (ring fil
 types, score sweeps, sentence is rewritten) and then keeps its finished state. Reduced motion
 shows every finished state at once. The launch splash is skipped on the landing page.
 
+"Get the app" leads to the sign-in (`/app/signin`), which opens on the email field. Anything
+clickable on the landing page rises 2px on hover (mouse only, off for reduced motion). `/app` sends
+visitors who did not come through the website back to `/` (`src/lib/appEntry.ts`; signed-in devices
+and installed apps always get in). It is a front door, not a lock: the password is the lock.
+
 Install guide: `installContext()` in `src/lib/platform.ts` picks the visitor's device. Social-app
 browsers (Instagram, TikTok, Facebook, Snapchat…) cannot install web apps, so they first get
 "open this page in Safari / Chrome" (Android: a Chrome intent link; iPhone: copy link + steps).

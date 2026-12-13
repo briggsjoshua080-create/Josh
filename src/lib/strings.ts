@@ -108,7 +108,6 @@ export const strings = {
   },
   goToApp: { en: "Open the app", de: "App öffnen" },
   // Log-in screen
-  authContinueEmail: { en: "Continue with email", de: "Weiter mit E-Mail" },
   authContinue: { en: "Continue", de: "Weiter" },
   authChecking: { en: "One moment…", de: "Einen Moment…" },
   authBack: { en: "Back", de: "Zurück" },
