@@ -52,6 +52,15 @@ html:has(.landing) {
   color: var(--text-primary);
 }
 
+/* Under 375px the lettered name, the language switch and the sign-in button
+   don't fit on one line (German "Anmelden" ran 48px off a 320px screen).
+   The mark stays; the link's aria-label still names the site. */
+@media (max-width: 374px) {
+  .landing-wordmark {
+    display: none;
+  }
+}
+
 .landing-hero-mark {
   width: 112px;
   height: auto;

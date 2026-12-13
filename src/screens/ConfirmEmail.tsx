@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
+import { appHref } from "@/lib/appBase";
 import { confirmEmail } from "@/lib/account";
 import { accountErrorKey } from "@/lib/accountErrors";
 import { buttonClass } from "@/components/Button";
@@ -35,9 +36,10 @@ export function ConfirmEmail() {
           <p role="status" className="mt-sm max-w-prose text-base leading-28 text-ink">
             {t("confirmPageDone")}
           </p>
-          <Link to="/" className={`${buttonClass("patina")} mt-md`}>
+          {/* These pages open on the website (emailed links); the app is at /app. */}
+          <a href={appHref()} className={`${buttonClass("patina")} mt-md`}>
             {t("goToApp")}
-          </Link>
+          </a>
         </>
       ) : (
         <p role="alert" className="mt-sm max-w-prose text-base leading-28 text-ink">

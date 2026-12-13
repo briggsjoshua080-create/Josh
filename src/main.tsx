@@ -13,6 +13,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { watchForAppUpdates } from "./lib/appUpdate";
 import { startAccountSync } from "./lib/account";
 import { captureInstallPrompt } from "./lib/platform";
+import { APP_BASE, isAppPath } from "./lib/appBase";
 
 // Before render: a new service worker can claim the page at any moment, and the
 // listener has to be in place to notice.
@@ -31,7 +32,8 @@ createRoot(document.getElementById("root")!).render(
     {/* Outside the providers: a throw inside one of them is exactly the case
         that used to blank the page. */}
     <ErrorBoundary>
-      <BrowserRouter>
+      {/* /app/... is the app, everything else the website (see lib/appBase). */}
+      <BrowserRouter basename={isAppPath(window.location.pathname) ? APP_BASE : undefined}>
         <LanguageProvider>
           <App />
         </LanguageProvider>

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { useI18n } from "@/lib/i18n";
+import { useAccount } from "@/lib/account";
+import { appHref } from "@/lib/appBase";
 import { currentInstallContext } from "@/lib/platform";
 import { buttonClass } from "@/components/Button";
 import { FakundiaeMark } from "@/components/FakundiaeMark";
@@ -178,6 +180,8 @@ export default function Landing() {
 
 function LandingPage() {
   const { lang, setLang } = useI18n();
+  // Signed-in visitors see the website too; the header takes them back in.
+  const signedIn = !!useAccount().account?.verified;
   const c = LANDING_COPY[lang];
   const [ctx] = useState(currentInstallContext);
   const heroCta = useRef<HTMLDivElement>(null);
@@ -214,9 +218,10 @@ function LandingPage() {
           >
             {c.langSwitch}
           </button>
-          <Link to="/signin" className={buttonClass("ghost")}>
-            {c.signIn}
-          </Link>
+          {/* Into the app (a full page load: the app lives at /app). */}
+          <a href={appHref("/signin")} className={buttonClass("ghost")}>
+            {signedIn ? c.openApp : c.signIn}
+          </a>
         </nav>
       </header>
 

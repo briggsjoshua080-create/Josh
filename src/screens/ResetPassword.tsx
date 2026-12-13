@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
+import { appHref } from "@/lib/appBase";
 import { resetPassword } from "@/lib/account";
 import { accountErrorKey } from "@/lib/accountErrors";
 import { Button, buttonClass } from "@/components/Button";
@@ -46,9 +47,10 @@ export function ResetPassword() {
           <p role="status" className="mt-sm max-w-prose text-base leading-28 text-ink">
             {t(done === "in" ? "resetPageDone" : "resetPageDoneOther")}
           </p>
-          <Link to="/" className={`${buttonClass("patina")} mt-md`}>
+          {/* These pages open on the website (emailed links); the app is at /app. */}
+          <a href={appHref()} className={`${buttonClass("patina")} mt-md`}>
             {t("goToApp")}
-          </Link>
+          </a>
         </>
       ) : !token ? (
         <p role="alert" className="mt-sm max-w-prose text-base leading-28 text-ink">
