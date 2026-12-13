@@ -199,7 +199,7 @@ export function AuthScreen() {
           size="lg"
           variant="patina"
           className="w-full"
-          disabled={busy}
+          loading={busy}
           onClick={() =>
             void run(async () => {
               if (!(await refreshVerification())) setNote("accountNotYet");
@@ -243,7 +243,7 @@ export function AuthScreen() {
       <form onSubmit={submitEmail} className="flex flex-col gap-md" noValidate>
         {emailField}
         {errorLine}
-        <Button type="submit" size="lg" variant="patina" className="w-full" disabled={busy || !email.trim()}>
+        <Button type="submit" size="lg" variant="patina" className="w-full" loading={busy} disabled={!email.trim()}>
           {busy ? t("authChecking") : t("authContinue")}
         </Button>
       </form>
@@ -263,7 +263,7 @@ export function AuthScreen() {
           autoFocus
         />
         {errorLine}
-        <Button type="submit" size="lg" variant="patina" className="w-full" disabled={busy || !password}>
+        <Button type="submit" size="lg" variant="patina" className="w-full" loading={busy} disabled={!password}>
           {busy ? t("authLoggingIn") : t("authLogIn")}
         </Button>
         <button
@@ -314,7 +314,7 @@ export function AuthScreen() {
             ),
           })}
         </p>
-        <Button type="submit" size="lg" variant="patina" className="w-full" disabled={busy || !password || !repeat}>
+        <Button type="submit" size="lg" variant="patina" className="w-full" loading={busy} disabled={!password || !repeat}>
           {busy ? t("authCreating") : t("authCreate")}
         </Button>
       </form>
@@ -325,7 +325,7 @@ export function AuthScreen() {
         <p className="text-sm leading-24 text-muted">{t("accountForgotIntro")}</p>
         {emailField}
         {errorLine}
-        <Button type="submit" size="lg" variant="patina" className="w-full" disabled={busy || !email.trim()}>
+        <Button type="submit" size="lg" variant="patina" className="w-full" loading={busy} disabled={!email.trim()}>
           {busy ? t("accountForgotSending") : t("accountForgotSend")}
         </Button>
       </form>

@@ -1,8 +1,12 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Spinner } from "@/components/Spinner";
+import { useSlow } from "@/lib/useSlow";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "gold" | "patina" | "ghost" | "danger";
   size?: "md" | "lg";
+  /** Work is running. Blocks a second press; after two seconds a spinner appears. */
+  loading?: boolean;
   children: ReactNode;
 }
 
@@ -43,9 +47,16 @@ export function buttonClass(variant: NonNullable<ButtonProps["variant"]> = "prim
   return `${BASE} ${VARIANTS[variant]} ${SIZES[size]}`;
 }
 
-export function Button({ variant = "primary", size = "md", className = "", children, ...rest }: ButtonProps) {
+export function Button({ variant = "primary", size = "md", loading = false, className = "", children, disabled, ...rest }: ButtonProps) {
+  const slow = useSlow(loading);
   return (
-    <button className={`${buttonClass(variant, size)} ${className}`} {...rest}>
+    <button
+      className={`${buttonClass(variant, size)} ${className}`}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {slow && <Spinner />}
       {children}
     </button>
   );

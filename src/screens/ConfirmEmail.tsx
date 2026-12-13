@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { confirmEmail } from "@/lib/account";
 import { accountErrorKey } from "@/lib/accountErrors";
 import { buttonClass } from "@/components/Button";
+import { SlowLoader } from "@/components/Spinner";
 import type { StringKey } from "@/lib/strings";
 
 /** Where the "Confirm email" button in the confirmation email lands. */
@@ -28,9 +29,7 @@ export function ConfirmEmail() {
     <div className="pt-md lg:pt-0">
       <h1 className="text-2xl font-semibold text-ink">{t("confirmPageTitle")}</h1>
       {state === "working" ? (
-        <p role="status" className="mt-sm text-sm text-muted">
-          …
-        </p>
+        <SlowLoader label={t("authChecking")} className="mt-sm justify-start" />
       ) : state === "done" ? (
         <>
           <p role="status" className="mt-sm max-w-prose text-base leading-28 text-ink">

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { Spinner } from "@/components/Spinner";
+import { useSlow } from "@/lib/useSlow";
 import { signOut, syncNow, useAccount } from "@/lib/account";
 import { accountErrorKey } from "@/lib/accountErrors";
 import type { StringKey } from "@/lib/strings";
@@ -12,6 +14,12 @@ import { ConfirmDialog } from "./ConfirmDialog";
  * the whole app (see screens/AuthScreen.tsx), so this only exists for someone
  * who already is.
  */
+/** The "saving" line gets a turning sign only when the sync runs past two seconds. */
+function SyncSpinner() {
+  const slow = useSlow(true);
+  return slow ? <Spinner /> : null;
+}
+
 export function AccountSection() {
   const { t } = useI18n();
   const { account, sync } = useAccount();
@@ -44,8 +52,9 @@ export function AccountSection() {
       <p className="mt-sm break-all text-base text-ink">{t("accountSignedInAs", { email: account.email })}</p>
       <p
         role="status"
-        className={`mt-xs max-w-prose text-sm leading-24 ${sync === "error" ? "text-bad" : "text-muted"}`}
+        className={`mt-xs flex max-w-prose items-center gap-sm text-sm leading-24 ${sync === "error" ? "text-bad" : "text-muted"}`}
       >
+        {sync === "syncing" && <SyncSpinner />}
         {t(status)}
       </p>
       {error && (

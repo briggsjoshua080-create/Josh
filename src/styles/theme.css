@@ -429,6 +429,17 @@ p {
   color: var(--color-muted);
 }
 
+/* Loading sign (components/Spinner.tsx): shown for any wait over two seconds. */
+.spinner {
+  animation: spinnerTurn 0.8s linear infinite;
+}
+
+@keyframes spinnerTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Charcoal loading skeletons — never a white flash, never a bare spinner */
 .skeleton {
   background: var(--color-surface);
