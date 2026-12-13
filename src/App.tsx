@@ -1,54 +1,54 @@
-import { useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useState } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { MotionConfig } from "motion/react";
-import { AppShell } from "./components/AppShell";
-import { KeepAliveTabs, type KeptTab } from "./components/KeepAliveTabs";
 import FakundiaeSplash from "./components/FakundiaeSplash";
-import { Today } from "./screens/Today";
-import { Scenarios } from "./screens/Scenarios";
-import { Library } from "./screens/Library";
-import { Session } from "./screens/Session";
-import { Feedback } from "./screens/Feedback";
-import { Progress } from "./screens/Progress";
-import { Settings } from "./screens/Settings";
 import { ResetPassword } from "./screens/ResetPassword";
 import { ConfirmEmail } from "./screens/ConfirmEmail";
 import { AuthScreen } from "./screens/AuthScreen";
 import { Terms, Privacy } from "./screens/Legal";
 import { PublicPage } from "./components/PublicPage";
 import { useAccount } from "./lib/account";
+import { isStandalone } from "./lib/install";
 
-/** Tab screens stay alive between visits (see KeepAliveTabs). */
-const TABS: KeptTab[] = [
-  { path: "/", element: <Today /> },
-  { path: "/scenarios", element: <Scenarios /> },
-  { path: "/library", element: <Library /> },
-  { path: "/progress", element: <Progress /> },
-];
+// Two chunks, so each visitor downloads only their half: someone arriving
+// from a link gets the landing page without the whole app, and a signed-in
+// user never downloads the landing page. The launch splash covers the app's
+// chunk loading for signed-in users.
+const Landing = lazy(() => import("./screens/Landing"));
+const SignedInApp = lazy(() => import("./SignedInApp"));
 
-/** The app itself. Only rendered for someone who is logged in with a confirmed email. */
-function SignedInApp() {
-  return (
-    <AppShell>
-      <KeepAliveTabs tabs={TABS} />
-      <Routes>
-        <Route path="/session" element={<Session />} />
-        <Route path="/feedback/:id" element={<Feedback />} />
-        <Route path="/settings" element={<Settings />} />
-        {/* The tabs render above; nothing more to show for them here. */}
-        <Route path="*" element={null} />
-      </Routes>
-    </AppShell>
-  );
+/**
+ * Signed out: `/` is the landing page for anyone without an account in a
+ * browser tab. An installed app skips it (they've already chosen), and so does
+ * someone who signed up but hasn't confirmed their email yet: they need the
+ * waiting screen. Every other path, /signin included, is the sign-in screen.
+ */
+function showsLanding(pathname: string, hasAccount: boolean): boolean {
+  return pathname === "/" && !hasAccount && !isStandalone();
+}
+
+function SignedOut() {
+  const { pathname } = useLocation();
+  const { account } = useAccount();
+  if (showsLanding(pathname, !!account)) {
+    return (
+      <Suspense fallback={<div className="min-h-svh bg-bg" />}>
+        <Landing />
+      </Suspense>
+    );
+  }
+  return <AuthScreen />;
 }
 
 export default function App() {
   const { account } = useAccount();
   const signedIn = !!account?.verified;
+  const { pathname } = useLocation();
 
   // Launch splash: the mark draws itself on every launch. It covers the app
   // (fixed, z-9999) while it boots underneath, so there is never a white flash.
-  const [splash, setSplash] = useState(true);
+  // The landing page has its own opening and a visitor from a link should not wait.
+  const [splash, setSplash] = useState(() => !showsLanding(pathname, !!account));
 
   return (
     <MotionConfig reducedMotion="user">
@@ -59,7 +59,18 @@ export default function App() {
         <Route path="/privacy" element={<PublicPage><Privacy /></PublicPage>} />
         <Route path="/reset" element={<PublicPage><ResetPassword /></PublicPage>} />
         <Route path="/confirm" element={<PublicPage><ConfirmEmail /></PublicPage>} />
-        <Route path="*" element={signedIn ? <SignedInApp /> : <AuthScreen />} />
+        <Route
+          path="*"
+          element={
+            signedIn ? (
+              <Suspense fallback={<div className="min-h-svh bg-bg" />}>
+                <SignedInApp />
+              </Suspense>
+            ) : (
+              <SignedOut />
+            )
+          }
+        />
       </Routes>
     </MotionConfig>
   );
