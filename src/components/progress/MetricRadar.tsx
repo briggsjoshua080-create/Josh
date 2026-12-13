@@ -1,16 +1,11 @@
-import { useMemo, useRef, useState, type MouseEvent } from "react";
-import type { Plugin } from "chart.js";
-import { Radar } from "react-chartjs-2";
-import type { Chart as ChartJS, ChartOptions } from "chart.js";
-import { useReducedMotion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { METRIC_KEYS, type EightScores, type MetricKey } from "@/lib/types";
 import { METRIC_META } from "@/lib/metricMeta";
 import { letterGrade } from "@/lib/grade";
 import { scoreColorVar } from "@/lib/scoreColor";
-import { resolveScoreColor, resolveToken } from "@/lib/charts";
 import { GradeLetter } from "@/components/GradeLetter";
-import { space } from "@/lib/spacing";
 
 interface MetricRadarProps {
   /** The solid, filled polygon. null renders the empty state. */
@@ -32,22 +27,16 @@ interface MetricRadarProps {
   oneLiners?: Partial<Record<MetricKey, string>>;
 }
 
-/** Append an alpha channel to a resolved #rrggbb token for canvas fills. */
-function withAlpha(hex: string, alpha: number): string {
-  const a = Math.round(alpha * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return hex.length === 7 ? `${hex}${a}` : hex;
-}
-
 /**
  * The speaking profile, shared by two screens: on Feedback it draws
  * this session against the one before, on Progress it draws the running average
  * against the latest session. Tap an axis (or a pill) for that metric's score,
  * grade, movement and coach line.
  *
- * Chart.js limit, accepted per spec: pointLabels cannot style the two lines
- * of one label independently, so both lines render uniform gold.
+ * Drawn in SVG, the same way as the landing page's feedback tour, so the two
+ * move alike: the web draws itself, the gold shape opens out one axis after
+ * the other like a wave, then the dashed outline arrives and each label shows
+ * how far its axis moved. It plays when the chart scrolls into view.
  */
 /** Shared with the skeleton below so the two can't drift apart. */
 const RADAR_CANVAS_WRAPPER = "mx-auto w-full max-w-[336px] py-md";
@@ -76,6 +65,158 @@ export function MetricRadarSkeleton() {
   );
 }
 
+/* ——— Geometry: one 256-wide square, centre (128,128) ——— */
+const VB = 256;
+const C = VB / 2;
+const R = 80;
+const LABEL_R = R + 12;
+
+const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeOut = (x: number) => 1 - (1 - x) ** 3;
+
+const angleOf = (i: number, n: number) => -Math.PI / 2 + (2 * Math.PI * i) / n;
+const pointAt = (i: number, n: number, v: number): [number, number] => [
+  C + ((R * v) / 100) * Math.cos(angleOf(i, n)),
+  C + ((R * v) / 100) * Math.sin(angleOf(i, n)),
+];
+/** A closed shape through the scored axes; an unscored axis is skipped, not drawn at 0. */
+function shapePath(vals: (number | null)[]): string {
+  const n = vals.length;
+  let d = "";
+  vals.forEach((v, i) => {
+    if (v === null) return;
+    const [x, y] = pointAt(i, n, v);
+    d += `${d ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+  });
+  return d ? `${d}Z` : "";
+}
+const ringPath = (n: number, v: number) => shapePath(Array.from({ length: n }, () => v));
+
+/** How far axis i has opened (0 → 1) while the reveal runs: a wave around the web. */
+function grow(reveal: number, i: number, n: number): number {
+  const u = clamp01((reveal - 0.22) / 0.62);
+  return easeOut(clamp01((u - (i / n) * 0.5) / 0.5));
+}
+
+const fmtDelta = (d: number) => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "±0");
+
+const SELECT_MIN = 44;
+
+/** Everything the radar draws, as a plain-data description of one chart. */
+interface RadarDraw {
+  keys: MetricKey[];
+  names: string[];
+  now: (number | null)[];
+  prev: (number | null)[] | null;
+  deltas: (number | null)[];
+}
+
+function Vertex({ reveal, i, draw }: { reveal: MotionValue<number>; i: number; draw: RadarDraw }) {
+  const n = draw.keys.length;
+  const v = draw.now[i];
+  const cx = useTransform(reveal, (r) => pointAt(i, n, (v ?? 0) * grow(r, i, n))[0]);
+  const cy = useTransform(reveal, (r) => pointAt(i, n, (v ?? 0) * grow(r, i, n))[1]);
+  const o = useTransform(reveal, (r) => clamp01((grow(r, i, n) - 0.6) / 0.4));
+  if (v === null) return null;
+  return (
+    <motion.circle
+      r={3.25}
+      style={{ cx, cy, opacity: o }}
+      fill={scoreColorVar(v)}
+      stroke="var(--fakundiae-obsidian)"
+      strokeWidth={1.5}
+    />
+  );
+}
+
+function AxisLabel({
+  reveal,
+  ghost,
+  i,
+  draw,
+  selected,
+}: {
+  reveal: MotionValue<number>;
+  ghost: MotionValue<number>;
+  i: number;
+  draw: RadarDraw;
+  selected: boolean;
+}) {
+  const n = draw.keys.length;
+  const a = angleOf(i, n);
+  const x = C + LABEL_R * Math.cos(a);
+  const y = C + LABEL_R * Math.sin(a);
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const anchor = cos > 0.3 ? "start" : cos < -0.3 ? "end" : "middle";
+  // Labels above the centre sit above their spoke, the rest below it.
+  const y0 = sin < -0.3 ? y - 10 : y + (Math.abs(sin) < 0.3 ? -3 : 4);
+  const nameO = useTransform(reveal, (r) => easeOut(clamp01((r - 0.2) / 0.2)));
+  const valO = useTransform(reveal, (r) => clamp01((grow(r, i, n) - 0.7) / 0.3));
+  const delta = draw.deltas[i];
+  return (
+    <g textAnchor={anchor} fontSize={9}>
+      <motion.text
+        x={x}
+        y={y0}
+        fill={selected ? "var(--fakundiae-vellum)" : "var(--fakundiae-gold)"}
+        fontWeight={selected ? 700 : 400}
+        style={{ opacity: nameO }}
+      >
+        {draw.names[i]}
+      </motion.text>
+      <text x={x} y={y0 + 11} className="tnum">
+        <motion.tspan fill="var(--fakundiae-vellum)" fontWeight={600} style={{ opacity: valO }}>
+          {draw.now[i] ?? "–"}
+        </motion.tspan>
+        {delta !== null && (
+          <motion.tspan
+            dx={3}
+            fontSize={8}
+            fill={delta >= 0 ? "var(--fakundiae-verdigris)" : "var(--fakundiae-bole-light)"}
+            style={{ opacity: ghost }}
+          >
+            {fmtDelta(delta)}
+          </motion.tspan>
+        )}
+      </text>
+    </g>
+  );
+}
+
+/** The solid shape and its vertices; replays only when the scores themselves change. */
+function NowShape({ reveal, draw }: { reveal: MotionValue<number>; draw: RadarDraw }) {
+  const n = draw.keys.length;
+  const d = useTransform(reveal, (r) => shapePath(draw.now.map((v, i) => (v === null ? null : v * grow(r, i, n)))));
+  const fillO = useTransform(reveal, (r) => 0.16 * grow(r, n - 1, n));
+  return (
+    <>
+      <motion.path d={d} fill="var(--fakundiae-gold)" stroke="var(--fakundiae-gold)" strokeWidth={2} strokeLinejoin="round" style={{ fillOpacity: fillO }} />
+      {draw.now.map((_, i) => (
+        <Vertex key={draw.keys[i]} reveal={reveal} i={i} draw={draw} />
+      ))}
+    </>
+  );
+}
+
+/** The dashed outline: it grows out from the middle and settles into place once it arrives. */
+function GhostShape({ ghost, vals }: { ghost: MotionValue<number>; vals: (number | null)[] }) {
+  const d = useTransform(ghost, (g) => shapePath(vals.map((v) => (v === null ? null : v * lerp(0.55, 1, easeOut(g))))));
+  return (
+    <motion.path
+      d={d}
+      fill="var(--fakundiae-bronze)"
+      fillOpacity={0.1}
+      stroke="var(--fakundiae-bronze)"
+      strokeWidth={1.5}
+      strokeDasharray="4 4"
+      strokeLinejoin="round"
+      style={{ opacity: ghost }}
+    />
+  );
+}
+
 export function MetricRadar({
   primary,
   overlay,
@@ -87,7 +228,6 @@ export function MetricRadar({
 }: MetricRadarProps) {
   const { t } = useI18n();
   const reduced = useReducedMotion();
-  const chartRef = useRef<ChartJS<"radar"> | null>(null);
 
   /**
    * The axes this profile has. A session scored before the content upgrade
@@ -113,47 +253,36 @@ export function MetricRadar({
     return worst;
   }, [primary, keys]);
   const [selected, setSelected] = useState<MetricKey>(lowest);
+  const reveal = useMotionValue(reduced ? 1 : 0);
 
   /*
-   * Where Chart.js drew each axis label, in canvas pixels. The labels are the
-   * controls: an invisible button sits on each one. There used to be a second
-   * row of eight pill buttons under the chart repeating the same names — the
-   * profile showed every metric three times (label, pill, detail card).
+   * One reveal value runs the web, the shape and the labels (0 → 1); a second
+   * brings in the dashed outline after them. Both start when the chart is
+   * first on screen, so a radar further down the page plays when it is seen,
+   * not while it is off-screen. Reduced motion shows the finished chart.
    */
-  const [labelBoxes, setLabelBoxes] = useState<{ x: number; y: number; w: number; h: number }[]>([]);
-  const labelPlugin = useMemo<Plugin<"radar">>(
-    () => ({
-      id: "labelHitboxes",
-      afterDraw(chart) {
-        const scale = chart.scales.r as unknown as {
-          getPointLabelPosition?: (i: number) => { left: number; top: number; right: number; bottom: number };
-        };
-        if (!scale.getPointLabelPosition) return;
-        const next = keys.map((_, i) => {
-          const b = scale.getPointLabelPosition!(i);
-          return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, w: b.right - b.left, h: b.bottom - b.top };
-        });
-        setLabelBoxes((prev) =>
-          prev.length === next.length &&
-          prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5)
-            ? prev
-            : next,
-        );
-      },
-    }),
-    [keys],
-  );
-
-  const colors = useMemo(
-    () => ({
-      gold: resolveToken("--fakundiae-gold"),
-      bronze: resolveToken("--fakundiae-bronze"),
-      obsidian: resolveToken("--fakundiae-obsidian"),
-      wineShadow: resolveToken("--fakundiae-wine-shadow"),
-      vellum: resolveToken("--fakundiae-vellum"),
-    }),
-    [],
-  );
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { once: true, margin: "0px 0px -15% 0px" });
+  const ghost = useMotionValue(reduced ? 1 : 0);
+  const web = useWeb(reveal);
+  const hasOverlay = !!overlay;
+  useEffect(() => {
+    if (reduced) {
+      reveal.set(1);
+      ghost.set(1);
+      return;
+    }
+    if (!seen) return;
+    const run = animate(reveal, 1, { duration: 1.7, ease: [0.16, 1, 0.3, 1] });
+    return () => run.stop();
+  }, [seen, reduced, reveal, ghost]);
+  useEffect(() => {
+    if (reduced || !hasOverlay || !seen) return;
+    // The outline arrives after the shape has opened; if it turns up later (the
+    // previous session loads after the report), it arrives as soon as it can.
+    const run = animate(ghost, 1, { duration: 0.9, delay: reveal.get() >= 1 ? 0 : 1.35, ease: [0.16, 1, 0.3, 1] });
+    return () => run.stop();
+  }, [seen, reduced, hasOverlay, ghost, reveal]);
 
   if (!primary) {
     return (
@@ -165,106 +294,36 @@ export function MetricRadar({
 
   /**
    * null, not 0. An offline session scores only pace and fluency (see
-   * types.ts), and mapping the other six to 0 drew them at the origin AND
-   * coloured them with the 0-score band — six red dots telling the user they
+   * types.ts), and drawing the other six at the origin would tell the user they
    * scored nothing on clarity, structure, word power, conciseness and
-   * engagement, none of which was measured. Chart.js renders null as a gap,
-   * which is the truth. The rest of this component already handled null
-   * correctly; the canvas was the only place that didn't.
+   * engagement, none of which was measured. An unscored axis is left out of the
+   * shape and gets no marker.
    */
-  const values = keys.map((key) => primary[key]);
-  const shortNames = keys.map((key) => t(METRIC_META[key].shortKey));
-
-  const datasets = [
-    {
-      label: "primary",
-      data: values,
-      borderColor: colors.gold,
-      borderWidth: 2,
-      fill: true,
-      backgroundColor: withAlpha(colors.gold, 0.16),
-      // A scored point keeps its band colour; an unscored one gets no marker at
-      // all, so absence never reads as a bad result.
-      pointRadius: keys.map((key) => (primary[key] === null ? 0 : 5)),
-      pointHoverRadius: keys.map((key) => (primary[key] === null ? 0 : 8)),
-      pointBackgroundColor: keys.map((key) => {
-        const v = primary[key];
-        return v === null ? "transparent" : resolveScoreColor(v);
-      }),
-      pointBorderColor: colors.obsidian,
-      pointBorderWidth: 2,
-      order: 1,
-    },
-    ...(overlay
-      ? [
-          {
-            label: "overlay",
-            data: keys.map((key) => overlay[key] ?? null),
-            borderColor: colors.bronze,
-            borderWidth: 1.5,
-            borderDash: [4, 4],
-            fill: true,
-            backgroundColor: withAlpha(colors.bronze, 0.1),
-            pointRadius: 0,
-            pointHoverRadius: 0,
-            order: 2,
-          },
-        ]
-      : []),
-  ];
-
-  const options: ChartOptions<"radar"> = {
-    responsive: true,
-    // A square canvas (the wrapper is aspect-square) keeps the polygon
-    // concentric; with a free aspect ratio, unequal label widths pull its
-    // optical centre sideways.
-    maintainAspectRatio: true,
-    aspectRatio: 1,
-    // Symmetric padding so the widest label ("Confidence") can't steal radius
-    // from one side only.
-    layout: { padding: { top: space.sm, bottom: space.sm, left: space.md, right: space.md } },
-    animation: reduced
-      ? false
-      : {
-          duration: 900,
-          easing: "easeOutExpo",
-          // Ghost settles in after the main polygon has expanded.
-          delay: (ctx) => (ctx.datasetIndex === 1 ? 900 : 0),
-        },
-    plugins: { tooltip: { enabled: false } },
-    scales: {
-      r: {
-        min: 0,
-        max: 100,
-        ticks: { display: false, stepSize: 25 },
-        grid: { color: colors.wineShadow },
-        angleLines: { color: colors.wineShadow },
-        pointLabels: {
-          padding: space.sm,
-          // The selected axis reads brighter and bolder: it is the one the
-          // detail card below is about.
-          color: (ctx) => (keys[ctx.index] === selected ? colors.vellum : colors.gold),
-          font: (ctx) => ({ size: 11, weight: keys[ctx.index] === selected ? "bold" : "normal" }),
-          callback: (_label, index) => [shortNames[index], String(primary[keys[index]] ?? "–")],
-        },
-      },
-    },
+  const now = keys.map((key) => primary[key]);
+  const prev = overlay ? keys.map((key) => overlay[key] ?? null) : null;
+  const draw: RadarDraw = {
+    keys,
+    names: keys.map((key) => t(METRIC_META[key].shortKey)),
+    now,
+    prev,
+    deltas: keys.map((_, i) => {
+      const a = now[i];
+      const b = prev ? prev[i] : null;
+      if (a === null || b === null) return null;
+      return deltaOf === "primary" ? a - b : b - a;
+    }),
   };
-
-  const handleClick = (event: MouseEvent<HTMLCanvasElement>) => {
-    const chart = chartRef.current;
-    if (!chart) return;
-    const elements = chart.getElementsAtEventForMode(event.nativeEvent, "nearest", { intersect: false }, false);
-    const first = elements[0];
-    if (first) setSelected(keys[first.index]);
-  };
-
+  // The scores themselves are the identity of the drawing: new scores replay it.
+  const sig = now.join(",");
+  const ghostSig = prev ? prev.join(",") : "";
+  const n = keys.length;
+  const rings = [25, 50, 75, 100];
   const detail = buildDetail(selected, primary, overlay, oneLiners, deltaOf);
 
   return (
     <div className="box-border w-full">
-      {/* Custom HTML legend — the built-in one is not registered. A legend
-          with one entry explains nothing, so it only appears with a comparison. */}
+      {/* Custom HTML legend — a legend with one entry explains nothing, so it
+          only appears with a comparison. */}
       {overlay && overlayLabel && (
         <div className="flex flex-wrap items-center justify-center gap-x-md gap-y-xs">
           <span className="flex items-center gap-sm text-[11px] leading-16 text-muted">
@@ -279,25 +338,41 @@ export function MetricRadar({
       )}
 
       <div className={RADAR_CANVAS_WRAPPER}>
-        <div className="relative aspect-square w-full">
-          {/* The canvas carries role="img" from react-chartjs-2 and is opaque to
-              screen readers, so it needs a name that states the actual scores.
-              The label buttons below are the keyboard-operable path to the same data. */}
-          <Radar
-            ref={chartRef}
-            data={{ labels: shortNames, datasets }}
-            options={options}
-            plugins={[labelPlugin]}
-            onClick={handleClick}
-            aria-label={`${primaryLabel}: ${keys.map((key) => {
-              const v = primary[key];
-              return `${t(METRIC_META[key].nameKey)} ${v === null ? t("radarUnscored") : v}`;
-            }).join(", ")}`}
-          />
+        <div ref={box} className="relative aspect-square w-full">
+          <svg
+            viewBox={`0 0 ${VB} ${VB}`}
+            className="absolute inset-0 size-full overflow-visible"
+            role="img"
+            aria-label={`${primaryLabel}: ${keys
+              .map((key) => {
+                const v = primary[key];
+                return `${t(METRIC_META[key].nameKey)} ${v === null ? t("radarUnscored") : v}`;
+              })
+              .join(", ")}`}
+          >
+            {rings.map((r) => (
+              <motion.path key={r} d={ringPath(n, r)} fill="none" stroke="var(--fakundiae-wine-shadow)" strokeWidth={1} style={{ pathLength: web, opacity: web }} />
+            ))}
+            {keys.map((key, i) => {
+              const [x, y] = pointAt(i, n, 100);
+              return (
+                <motion.path key={key} d={`M${C} ${C}L${x.toFixed(1)} ${y.toFixed(1)}`} stroke="var(--fakundiae-wine-shadow)" strokeWidth={1} style={{ pathLength: web }} />
+              );
+            })}
+            {prev && <GhostShape key={ghostSig} ghost={ghost} vals={prev} />}
+            <NowShape key={sig} reveal={reveal} draw={draw} />
+            {keys.map((key, i) => (
+              <AxisLabel key={key} reveal={reveal} ghost={ghost} i={i} draw={draw} selected={selected === key} />
+            ))}
+          </svg>
           {/* Tap targets over the axis labels: the keyboard and screen-reader
               path to each metric, and at least 44px for a thumb. */}
-          {labelBoxes.map((box, i) => {
-            const key = keys[i];
+          {keys.map((key, i) => {
+            const a = angleOf(i, n);
+            const cos = Math.cos(a);
+            const sin = Math.sin(a);
+            const x = C + LABEL_R * cos;
+            const y = (sin < -0.3 ? C + LABEL_R * sin - 10 : C + LABEL_R * sin + (Math.abs(sin) < 0.3 ? -3 : 4)) + 8;
             const v = primary[key];
             return (
               <button
@@ -308,10 +383,10 @@ export function MetricRadar({
                 aria-label={`${t(METRIC_META[key].nameKey)} ${v === null ? t("radarUnscored") : v}`}
                 className="absolute rounded-(--radius-control) bg-transparent"
                 style={{
-                  left: box.x,
-                  top: box.y,
-                  width: Math.max(44, box.w + 12),
-                  height: Math.max(44, box.h + 8),
+                  left: `${((x + (cos > 0.3 ? 18 : cos < -0.3 ? -18 : 0)) / VB) * 100}%`,
+                  top: `${(y / VB) * 100}%`,
+                  minWidth: SELECT_MIN,
+                  minHeight: SELECT_MIN,
                   transform: "translate(-50%, -50%)",
                 }}
               />
@@ -355,6 +430,11 @@ export function MetricRadar({
       </div>
     </div>
   );
+}
+
+/** The web of rings and spokes draws itself first: 0 → 1 over the first third of the reveal. */
+function useWeb(reveal: MotionValue<number>) {
+  return useTransform(reveal, (r) => easeOut(clamp01(r / 0.3)));
 }
 
 function buildDetail(
