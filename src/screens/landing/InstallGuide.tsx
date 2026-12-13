@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { appHref } from "@/lib/appBase";
 import { Button, buttonClass } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { androidIntentUrl, useInstallPrompt, type InstallContext } from "@/lib/platform";
@@ -99,9 +99,9 @@ export function InstallGuide({ c, ctx }: { c: LandingCopy; ctx: InstallContext }
     return (
       <div className="flex flex-col items-start gap-md">
         <p className="text-base text-ink">{c.installed}</p>
-        <Link to="/signin" className={buttonClass("patina", "lg")}>
+        <a href={appHref("/signin")} className={buttonClass("patina", "lg")}>
           {c.signIn}
-        </Link>
+        </a>
       </div>
     );
   }
@@ -180,9 +180,9 @@ export function InstallGuide({ c, ctx }: { c: LandingCopy; ctx: InstallContext }
         <p className="text-base text-ink">{c.afterInstall}</p>
         <p className="text-sm text-muted">
           {c.orBrowser}{" "}
-          <Link to="/signin" className="text-accent underline underline-offset-4 hover:text-ink">
+          <a href={appHref("/signin")} className="text-accent underline underline-offset-4 hover:text-ink">
             {c.continueBrowser}
-          </Link>
+          </a>
         </p>
       </div>
     </div>

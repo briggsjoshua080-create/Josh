@@ -8,6 +8,7 @@ import type { Lang } from "@/lib/types";
 const en = {
   metaTitle: "Fakundiae: daily speech training with a candid coach",
   signIn: "Sign in",
+  openApp: "Open app",
   getApp: "Get the app",
   heroTitle: "Speak so people lean in.",
   heroBody:
@@ -134,6 +135,7 @@ export type LandingCopy = typeof en;
 const de: LandingCopy = {
   metaTitle: "Fakundiae: tägliches Sprechtraining mit ehrlichem Coach",
   signIn: "Anmelden",
+  openApp: "Zur App",
   getApp: "App holen",
   heroTitle: "Sprich so, dass man dir zuhört.",
   heroBody:

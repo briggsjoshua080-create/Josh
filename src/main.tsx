@@ -11,19 +11,17 @@ import App from "./App";
 import { LanguageProvider } from "./lib/i18n";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { watchForAppUpdates } from "./lib/appUpdate";
-import { repairTypedSessions } from "./lib/db";
 import { startAccountSync } from "./lib/account";
 import { captureInstallPrompt } from "./lib/platform";
+import { APP_BASE, isAppPath } from "./lib/appBase";
 
 // Before render: a new service worker can claim the page at any moment, and the
 // listener has to be in place to notice.
 watchForAppUpdates();
 
-// Typed takes analysed before they could be scored were saved with 0 XP.
-// Cheap and idempotent; a failure only means the repair waits for next launch.
-void repairTypedSessions().catch((err) => console.warn("repairTypedSessions failed", err));
-
 // Signed-in devices sync with the account on launch and after every change.
+// The sync code (and the lesson data it needs) loads only for them; a
+// signed-out visitor on the landing page downloads none of it.
 startAccountSync();
 
 // Chrome offers its install dialog once, often before the landing page renders.
@@ -34,7 +32,8 @@ createRoot(document.getElementById("root")!).render(
     {/* Outside the providers: a throw inside one of them is exactly the case
         that used to blank the page. */}
     <ErrorBoundary>
-      <BrowserRouter>
+      {/* /app/... is the app, everything else the website (see lib/appBase). */}
+      <BrowserRouter basename={isAppPath(window.location.pathname) ? APP_BASE : undefined}>
         <LanguageProvider>
           <App />
         </LanguageProvider>

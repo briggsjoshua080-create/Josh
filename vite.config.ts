@@ -61,7 +61,12 @@ export default defineConfig({
         background_color: "#170609",
         display: "standalone",
         orientation: "portrait",
-        start_url: "/",
+        // The installed app opens the app, not the website (see src/lib/appBase.ts).
+        // `id` stays "/" (what it was when start_url was "/"), so existing
+        // installs are still recognised as this app.
+        id: "/",
+        start_url: "/app",
+        scope: "/",
         // All generated from public/icons/fakundiae-logo-source.png by
         // `npm run icons` — change the logo there, not here.
         icons: [

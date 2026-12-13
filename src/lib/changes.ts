@@ -1,6 +1,6 @@
 /**
  * A tiny "local data changed" signal. db.ts fires it after every write the
- * user makes; the account sync (lib/account.ts) listens and uploads. Kept in
+ * user makes; the account sync (lib/accountSync.ts) listens and uploads. Kept in
  * its own module so db.ts doesn't import the sync code that imports db.ts.
  */
 const listeners = new Set<() => void>();

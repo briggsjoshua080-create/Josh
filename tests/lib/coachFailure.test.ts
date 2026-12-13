@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { coachFailureCode, coachFailureKey, CoachUnavailableError, requestReport } from "@/lib/feedback";
-import { strings } from "@/lib/strings";
+import { strings as baseStrings } from "@/lib/strings";
+import { appStrings } from "@/lib/strings-app";
 import type { Metrics } from "@/lib/types";
+
+const strings = { ...baseStrings, ...appStrings };
 
 const metrics = {
   durationSec: 11,

@@ -13,6 +13,19 @@ interface LangCtx {
 
 const Ctx = createContext<LangCtx | null>(null);
 
+type Table = Partial<Record<StringKey, { en: string; de: string }>>;
+
+/**
+ * Copy beyond the signed-out table in strings.ts: the signed-in chunk adds
+ * the app's strings (strings-app.ts) here as it loads, before it renders.
+ * Kept out of the first download; see the note at the top of strings.ts.
+ */
+let extra: Table = {};
+
+export function registerStrings(table: Table): void {
+  extra = { ...extra, ...table };
+}
+
 function detectLang(): Lang {
   // localStorage THROWS (not returns null) where site data is blocked —
   // third-party-cookie blocking, some WebViews, strict privacy modes. This
@@ -47,7 +60,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // A key missing at runtime (one indexed from a Record rather than a
     // literal) would otherwise throw and blank the screen. A visibly wrong
     // label is a far better failure than no app.
-    let s: string = strings[key]?.[lang] ?? key;
+    let s: string = ((strings as Table)[key] ?? extra[key])?.[lang] ?? key;
     if (vars) {
       for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
     }
