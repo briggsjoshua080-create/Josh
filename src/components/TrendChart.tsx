@@ -23,9 +23,9 @@ function withAlpha(hex: string, alpha: number): string {
 /**
  * Score trend as an area chart: gold line over a fading gold wash, each
  * point filled with its score-band colour, and a dashed bronze reference
- * line at the all-time average. Draws on left-to-right over 900ms.
+ * line at the average. Shows the overall score, or one metric when `metric` is set. Draws on left-to-right over 900ms.
  */
-export function TrendChart({ points }: { points: TrendPoint[] }) {
+export function TrendChart({ points, metric }: { points: TrendPoint[]; metric?: string }) {
   const reduced = useReducedMotion();
   const { t, lang } = useI18n();
 
@@ -157,7 +157,8 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
   // announces an unnamed image and moves on. A canvas has no readable content
   // of its own, so the series has to be summarised in words.
   const scores = points.map((p) => p.score);
-  const summary = t("trendChartLabel", {
+  const summary = t(metric ? "trendMetricChartLabel" : "trendChartLabel", {
+    metric: metric ?? "",
     n: points.length,
     lo: Math.min(...scores),
     hi: Math.max(...scores),

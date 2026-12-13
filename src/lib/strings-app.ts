@@ -618,6 +618,12 @@ export const appStrings = {
     en: "Score trend across {n} sessions, from {lo} to {hi}, averaging {avg}.",
     de: "Punkteverlauf über {n} Übungen, von {lo} bis {hi}, im Schnitt {avg}.",
   },
+  trendMetricChartLabel: {
+    en: "{metric} across {n} sessions, from {lo} to {hi}, averaging {avg}.",
+    de: "{metric} über {n} Übungen, von {lo} bis {hi}, im Schnitt {avg}.",
+  },
+  trendPickMetric: { en: "Show trend for", de: "Verlauf anzeigen für" },
+  trendMetricFew: { en: "Not enough scored sessions yet.", de: "Noch zu wenige Übungen bewertet." },
   coachBusyTitle: { en: "Too many requests", de: "Zu viele Anfragen" },
   coachBusyBody: {
     en: "The coach is rate-limited right now. Your recording and score are saved — wait a few minutes, then fetch the full feedback.",

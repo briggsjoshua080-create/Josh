@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { allSessions, recomputeProgress } from "@/lib/db";
-import { NEWER_METRICS, type Session } from "@/lib/types";
+import { METRIC_KEYS, NEWER_METRICS, scoreOf, type MetricKey, type Session } from "@/lib/types";
+import { METRIC_META } from "@/lib/metricMeta";
+import { FilterPill } from "@/components/FilterPill";
 import { averageEight, levelForXp, rollingOverall, type ProgressState } from "@/lib/progression";
 import { letterGrade } from "@/lib/grade";
 import { GradeLetter } from "@/components/GradeLetter";
@@ -21,9 +23,15 @@ export function Progress() {
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Counts every time this tab is shown. The tab stays mounted while hidden
+  // (KeepAliveTabs), so the charts are keyed on this to draw themselves again
+  // on each visit, not just the first.
+  const [visit, setVisit] = useState(0);
+  const [trendMetric, setTrendMetric] = useState<"overall" | MetricKey>("overall");
 
   useEffect(() => {
     let alive = true;
+    setVisit((n) => n + 1);
     (async () => {
       try {
         const [loaded, state] = await Promise.all([
@@ -94,6 +102,19 @@ export function Progress() {
     }
   }
 
+  // One point per session that was actually scored on the chosen metric: an
+  // offline take or a pre-upgrade session has no value for some metrics and is
+  // left out rather than drawn as a zero.
+  const trendPoints = sessions.flatMap((s) => {
+    const score =
+      trendMetric === "overall"
+        ? (s.progress?.overallScore ?? s.scores.overall)
+        : s.progress?.scores
+          ? scoreOf(s.progress.scores, trendMetric)
+          : null;
+    return score === null ? [] : [{ id: s.id!, score, dateISO: s.dateISO, title: s.promptTitle }];
+  });
+
   return (
     <div className="pt-md lg:pt-0">
       {/* ——— Level hero ——— */}
@@ -127,6 +148,7 @@ export function Progress() {
         <h2 className="label-caps">{t("radarTitle")}</h2>
         <div className="mt-md">
           <MetricRadar
+            key={visit}
             primary={average}
             overlay={scored.length > 1 ? (latest?.progress?.scores ?? null) : null}
             primaryLabel={t("radarLegendAverage")}
@@ -138,19 +160,30 @@ export function Progress() {
         </div>
       </section>
 
-      {/* Trend */}
+      {/* Trend: the overall score, or any single metric */}
       {sessions.length >= 2 && (
         <section className="snap-section mt-xl border-t hairline pt-lg">
           <h2 className="label-caps">{t("trendTitle")}</h2>
+          <div className="mt-sm flex gap-sm overflow-x-auto pb-xs" role="group" aria-label={t("trendPickMetric")}>
+            <FilterPill active={trendMetric === "overall"} onClick={() => setTrendMetric("overall")}>
+              {t("overall")}
+            </FilterPill>
+            {METRIC_KEYS.map((key) => (
+              <FilterPill key={key} active={trendMetric === key} onClick={() => setTrendMetric(key)}>
+                {t(METRIC_META[key].shortKey)}
+              </FilterPill>
+            ))}
+          </div>
           <div className="mt-sm">
-            <TrendChart
-              points={sessions.map((s) => ({
-                id: s.id!,
-                score: s.progress?.overallScore ?? s.scores.overall,
-                dateISO: s.dateISO,
-                title: s.promptTitle,
-              }))}
-            />
+            {trendPoints.length >= 2 ? (
+              <TrendChart
+                key={`${trendMetric}-${visit}`}
+                points={trendPoints}
+                metric={trendMetric === "overall" ? undefined : t(METRIC_META[trendMetric].nameKey)}
+              />
+            ) : (
+              <p className="py-xl text-center text-sm text-muted">{t("trendMetricFew")}</p>
+            )}
           </div>
         </section>
       )}
