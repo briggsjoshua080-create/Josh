@@ -1,11 +1,32 @@
 {
-  "version": 1,
   "skills": {
     "impeccable": {
-      "source": "pbakaus/impeccable",
-      "sourceType": "github",
+      "computedHash": "309d3b63ddf7d55bae98e47d05355651e1678f36b7ec0e9fc25ceefa0b7b9574",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "7463775a7569482158c83807f614da305bc45f006e1504993a21f5cfe434f86d"
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "legal-pages": {
+      "commit": "5cdb5f3cd1f12ffccaf6afac2cc8c7caac1e65d4",
+      "computedHash": "90fd302d261d66aa0c8c21224fb2e09f29b5e0e6a8b3eac5e9f5e132db43dc8d",
+      "skillPath": "skills/legal-pages/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "privacy-policy": {
+      "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+      "computedHash": "3e98f370360b703c898bf80f34101c89a82522dc325f74cfb500873dbaedd676",
+      "skillPath": "pm-toolkit/skills/privacy-policy/SKILL.md",
+      "source": "phuryn/pm-skills",
+      "sourceType": "github"
+    },
+    "website-legal": {
+      "commit": "608120788167d56f99e31449e411e603ed250dc6",
+      "computedHash": "a83d71b837354d66d8bf68c311d8d2c1e11a34874efb147071662bfd809cf38f",
+      "skillPath": "skills/claudskills/website-legal/SKILL.md",
+      "source": "aibot88/sec_skill_store",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
