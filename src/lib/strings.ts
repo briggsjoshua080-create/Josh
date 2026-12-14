@@ -137,48 +137,11 @@ export const strings = {
   },
   legalTerms: { en: "Terms of use", de: "Nutzungsbedingungen" },
   legalPrivacy: { en: "Privacy notice", de: "Datenschutzerklärung" },
+  legalImprint: { en: "Legal notice", de: "Impressum" },
+  legalCookies: { en: "Cookies", de: "Cookies" },
+  legalNav: { en: "Legal", de: "Rechtliches" },
   legalBack: { en: "Back", de: "Zurück" },
-  legalShortVersion: {
-    en: "This is the short version. The full text follows before the official launch.",
-    de: "Das ist die Kurzfassung. Der vollständige Text folgt vor dem offiziellen Start.",
-  },
-  termsTitle: { en: "Terms of use", de: "Nutzungsbedingungen" },
-  termsRisk: { en: "Use at your own risk", de: "Nutzung auf eigene Gefahr" },
-  termsRiskBody: {
-    en: "Fakundiae is provided as it is, without any guarantee. You use it at your own risk. As far as the law allows, we are not liable for losses that come from using it.",
-    de: "Fakundiae wird so bereitgestellt, wie es ist, ohne jede Gewähr. Du nutzt es auf eigene Gefahr. Soweit das Gesetz es erlaubt, haften wir nicht für Schäden, die aus der Nutzung entstehen.",
-  },
-  termsDev: { en: "Still in development", de: "Noch in Entwicklung" },
-  termsDevBody: {
-    en: "Fakundiae is still being built. Features can change, break or disappear, and accounts and saved progress can be lost or reset. Don't rely on it for anything important.",
-    de: "Fakundiae wird noch gebaut. Funktionen können sich ändern, ausfallen oder verschwinden, und Konten und gespeicherter Fortschritt können verloren gehen oder zurückgesetzt werden. Verlass dich nicht darauf, wenn es um etwas Wichtiges geht.",
-  },
-  termsCoach: { en: "The coaching is automated", de: "Das Coaching ist automatisiert" },
-  termsCoachBody: {
-    en: "Feedback and scores come from software and can be wrong. They are practice aids, not professional advice.",
-    de: "Feedback und Bewertungen stammen von einer Software und können falsch sein. Sie sind Übungshilfen, keine professionelle Beratung.",
-  },
-  termsFair: { en: "Fair use", de: "Faire Nutzung" },
-  termsFairBody: {
-    en: "Use the app only for yourself and keep your password private. Don't try to break it or to reach other people's accounts.",
-    de: "Nutze die App nur für dich selbst und halte dein Passwort geheim. Versuche nicht, sie zu stören oder an fremde Konten zu kommen.",
-  },
-  privacyTitle: { en: "Privacy notice", de: "Datenschutzerklärung" },
-  privacyStored: { en: "What we store", de: "Was wir speichern" },
-  privacyStoredBody: {
-    en: "Your email address, your password (only as a scrambled one-way hash, never as text), and your practice history: transcripts, scores, XP and streaks. We do not keep your audio.",
-    de: "Deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash, nie im Klartext) und deinen Übungsverlauf: Transkripte, Bewertungen, XP und Serien. Dein Audio speichern wir nicht.",
-  },
-  privacyShared: { en: "Who else sees it", de: "Wer es sonst sieht" },
-  privacySharedBody: {
-    en: "To write your coaching report, the text of a transcript is sent to Anthropic, the maker of Claude. Your account data is kept with our database host, and emails are sent through Resend. Your browser's speech recognition may send audio to its own provider (Chrome uses Google).",
-    de: "Für deinen Coaching-Bericht wird der Text eines Transkripts an Anthropic, den Hersteller von Claude, gesendet. Deine Kontodaten liegen bei unserem Datenbank-Anbieter, und E-Mails verschicken wir über Resend. Die Spracherkennung deines Browsers sendet Audio eventuell an ihren eigenen Anbieter (Chrome nutzt Google).",
-  },
-  privacyDelete: { en: "Deleting your data", de: "Deine Daten löschen" },
-  privacyDeleteBody: {
-    en: "In Settings, “Reset data” deletes your account and everything saved in it, on this device and on the server.",
-    de: "In den Einstellungen löscht „Daten zurücksetzen“ dein Konto und alles darin Gespeicherte, auf diesem Gerät und auf dem Server.",
-  },
+  legalUpdated: { en: "Last updated: {date}", de: "Stand: {date}" },
   accountErrServer: {
     en: "Sign-in isn't working right now. Your progress is still on this device; try again later.",
     de: "Die Anmeldung funktioniert gerade nicht. Dein Fortschritt ist weiter auf diesem Gerät – versuch es später erneut.",

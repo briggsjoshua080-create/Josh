@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
+import { LEGAL_PATHS } from "@/legal/pages";
 import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { useAccount } from "@/lib/account";
@@ -251,13 +252,19 @@ function LandingPage() {
 
       <footer className="landing-wrap flex flex-wrap items-center justify-between gap-md border-t hairline py-xl pb-safe">
         <FakundiaeMark drawing={false} className="h-xl w-auto opacity-70" />
-        <nav className="flex gap-lg text-sm text-muted">
-          <Link to="/terms" className="hover:text-ink">
-            {c.terms}
-          </Link>
-          <Link to="/privacy" className="hover:text-ink">
-            {c.privacy}
-          </Link>
+        <nav aria-label={c.legalNav} className="flex flex-wrap gap-x-lg text-sm text-muted">
+          {(
+            [
+              [LEGAL_PATHS.imprint, c.imprint],
+              [LEGAL_PATHS.privacy, c.privacy],
+              [LEGAL_PATHS.cookies, c.cookies],
+              [LEGAL_PATHS.terms, c.terms],
+            ] as const
+          ).map(([to, label]) => (
+            <Link key={to} to={to} className="inline-flex min-h-tap items-center hover:text-ink">
+              {label}
+            </Link>
+          ))}
         </nav>
       </footer>
 

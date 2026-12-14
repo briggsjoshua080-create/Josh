@@ -15,6 +15,8 @@ import type { StringKey } from "@/lib/strings";
 import { Button } from "@/components/Button";
 import { FakundiaeMark } from "@/components/FakundiaeMark";
 import { Icon } from "@/components/Icon";
+import { LegalLinks } from "@/components/LegalLinks";
+import { LEGAL_PATHS } from "@/legal/pages";
 import { PasswordField } from "@/components/PasswordField";
 
 type Step = "email" | "login" | "create" | "forgot" | "forgotSent";
@@ -296,12 +298,12 @@ export function AuthScreen() {
         <p className="text-sm leading-24 text-muted">
           {withParts(t("authConsent"), {
             terms: (
-              <Link to="/terms" className={LINK}>
+              <Link to={LEGAL_PATHS.terms} className={LINK}>
                 {t("legalTerms")}
               </Link>
             ),
             privacy: (
-              <Link to="/privacy" className={LINK}>
+              <Link to={LEGAL_PATHS.privacy} className={LINK}>
                 {t("legalPrivacy")}
               </Link>
             ),
@@ -360,17 +362,7 @@ export function AuthScreen() {
 
         <footer className="mt-xl text-center text-sm leading-24 text-muted">
           <p>{t("authDevNote")}</p>
-          <p className="mt-xs">
-            <Link to="/terms" className={`${LINK} inline-flex min-h-tap items-center`}>
-              {t("legalTerms")}
-            </Link>
-            <span aria-hidden="true" className="mx-sm">
-              ·
-            </span>
-            <Link to="/privacy" className={`${LINK} inline-flex min-h-tap items-center`}>
-              {t("legalPrivacy")}
-            </Link>
-          </p>
+          <LegalLinks className={LINK} />
         </footer>
       </div>
     </main>

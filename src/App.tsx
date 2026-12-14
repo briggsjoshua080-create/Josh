@@ -4,7 +4,8 @@ import FakundiaeSplash from "./components/FakundiaeSplash";
 import { ResetPassword } from "./screens/ResetPassword";
 import { ConfirmEmail } from "./screens/ConfirmEmail";
 import { AuthScreen } from "./screens/AuthScreen";
-import { Terms, Privacy } from "./screens/Legal";
+import { Terms, Privacy, Imprint, Cookies, LegalRedirect } from "./screens/Legal";
+import { LEGAL_PATHS, LEGACY_PATHS } from "./legal/pages";
 import { PublicPage } from "./components/PublicPage";
 import { useAccount } from "./lib/account";
 import { isStandalone } from "./lib/install";
@@ -32,7 +33,7 @@ const IN_APP = isAppPath(window.location.pathname);
  */
 const SENT_HOME =
   IN_APP &&
-  !/^\/app\/(terms|privacy|reset|confirm)\/?$/.test(window.location.pathname) &&
+  !/^\/app\/(agb|datenschutz|impressum|cookies|terms|privacy|imprint|reset|confirm)\/?$/.test(window.location.pathname) &&
   !mayEnterApp({ signedIn: !!getSnapshot().account, installed: isStandalone() });
 
 /** Leaves the website for the app, keeping the rest of the address. */
@@ -90,8 +91,14 @@ export default function App() {
       <Routes>
         {/* Open to everyone, on the website and in the app: legal pages and
             the pages the emailed links land on. */}
-        <Route path="/terms" element={<PublicPage><Terms /></PublicPage>} />
-        <Route path="/privacy" element={<PublicPage><Privacy /></PublicPage>} />
+        <Route path={LEGAL_PATHS.imprint} element={<PublicPage><Imprint /></PublicPage>} />
+        <Route path={LEGAL_PATHS.privacy} element={<PublicPage><Privacy /></PublicPage>} />
+        <Route path={LEGAL_PATHS.cookies} element={<PublicPage><Cookies /></PublicPage>} />
+        <Route path={LEGAL_PATHS.terms} element={<PublicPage><Terms /></PublicPage>} />
+        {/* The first, English-only addresses keep working. */}
+        {Object.entries(LEGACY_PATHS).map(([from, to]) => (
+          <Route key={from} path={from} element={<LegalRedirect to={to} />} />
+        ))}
         <Route path="/reset" element={<PublicPage><ResetPassword /></PublicPage>} />
         <Route path="/confirm" element={<PublicPage><ConfirmEmail /></PublicPage>} />
         {IN_APP ? (
