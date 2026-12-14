@@ -160,8 +160,11 @@ const en = {
     { q: "Why isn’t it in the App Store?", a: "It doesn’t need to be. As a web app it installs in seconds, updates itself and takes up almost no space." },
   ],
 
+  imprint: "Legal notice",
   terms: "Terms",
   privacy: "Privacy",
+  cookies: "Cookies",
+  legalNav: "Legal",
   langSwitch: "Deutsch",
   langSwitchLabel: "Auf Deutsch lesen",
 };
@@ -321,8 +324,11 @@ const de: LandingCopy = {
     { q: "Warum ist sie nicht im App Store?", a: "Muss sie nicht. Als Web-App ist sie in Sekunden installiert, aktualisiert sich selbst und braucht kaum Speicher." },
   ],
 
+  imprint: "Impressum",
   terms: "Nutzungsbedingungen",
   privacy: "Datenschutz",
+  cookies: "Cookies",
+  legalNav: "Rechtliches",
   langSwitch: "English",
   langSwitchLabel: "Read in English",
 };

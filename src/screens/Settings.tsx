@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { isStoragePersisted, resetAllData } from "@/lib/db";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/Button";
 import { AccountSection } from "@/components/AccountSection";
+import { LegalLinks } from "@/components/LegalLinks";
 import { deleteAccountData, useAccount } from "@/lib/account";
 import type { Lang } from "@/lib/types";
 import type { StringKey } from "@/lib/strings";
@@ -100,17 +100,9 @@ export function Settings() {
       <section className="mt-xl">
         <h2 className="label-caps">{t("settingsPrivacyTitle")}</h2>
         <p className="mt-sm max-w-prose text-sm leading-24 text-muted">{t("settingsPrivacyBody")}</p>
-        <p className="mt-sm text-sm text-muted">
-          <Link to="/terms" className="inline-flex min-h-tap items-center underline underline-offset-4 hover:text-ink">
-            {t("legalTerms")}
-          </Link>
-          <span aria-hidden="true" className="mx-sm">
-            ·
-          </span>
-          <Link to="/privacy" className="inline-flex min-h-tap items-center underline underline-offset-4 hover:text-ink">
-            {t("legalPrivacy")}
-          </Link>
-        </p>
+        <div className="mt-sm text-sm text-muted">
+          <LegalLinks align="start" className="underline underline-offset-4 hover:text-ink" />
+        </div>
       </section>
 
       {/* Data */}
