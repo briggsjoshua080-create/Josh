@@ -9,9 +9,9 @@ import type { Lang } from "@/lib/types";
  * `openPlaceholders()` (and tests/legal/legal.test.ts) list what is still open.
  */
 export const FACTS = {
-  name: { de: "[HIER NAMEN EINTRAGEN]", en: "[ENTER FULL NAME HERE]" },
+  name: { de: "Joshua Briggs", en: "Joshua Briggs" },
   address: { de: "[HIER ANSCHRIFT EINTRAGEN: Straße, PLZ, Ort]", en: "[ENTER ADDRESS HERE: street, postcode, city]" },
-  email: { de: "[HIER E-MAIL-ADRESSE EINTRAGEN]", en: "[ENTER EMAIL ADDRESS HERE]" },
+  email: { de: "fakundiae@gmail.com", en: "fakundiae@gmail.com" },
   phone: { de: "[HIER TELEFONNUMMER EINTRAGEN ODER ZEILE STREICHEN]", en: "[ENTER PHONE NUMBER HERE OR DELETE THIS LINE]" },
   business: {
     de: "[HIER GEWERBE-ANGABEN EINTRAGEN, z. B. Einzelunternehmen und Wirtschafts-ID, oder ZEILE STREICHEN]",
@@ -22,7 +22,7 @@ export const FACTS = {
     en: "[ENTER VAT ID HERE OR DELETE THIS PARAGRAPH (small business: note under § 19 UStG)]",
   },
   region: { de: "[HIER UPSTASH-REGION EINTRAGEN]", en: "[ENTER UPSTASH REGION HERE]" },
-  minAge: { de: "[HIER MINDESTALTER EINTRAGEN]", en: "[ENTER MINIMUM AGE HERE]" },
+  minAge: { de: "16", en: "16" },
   transfer: {
     de: "[HIER ÜBERMITTLUNGSGRUNDLAGE PRÜFEN: Angemessenheitsbeschluss / Standardvertragsklauseln]",
     en: "[CHECK TRANSFER BASIS HERE: adequacy decision / standard contractual clauses]",
