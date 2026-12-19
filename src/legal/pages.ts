@@ -28,4 +28,4 @@ export const LEGACY_PATHS: Record<string, string> = {
  * The providers the pages name. tests/legal/legal.test.ts fails when the code
  * reaches a provider that is not on this list.
  */
-export const LEGAL_PROVIDERS = ["Vercel", "Upstash", "Resend", "Anthropic", "Stripe"] as const;
+export const LEGAL_PROVIDERS = ["Vercel", "Upstash", "Resend", "Anthropic"] as const;
