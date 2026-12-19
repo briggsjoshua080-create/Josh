@@ -1,8 +1,8 @@
 import type { LegalPage } from "./types";
 
 /**
- * Impressum nach § 5 DDG (the DDG replaced the TMG in May 2024). The owner's
- * details come from facts.ts; nothing here is invented.
+ * Impressum nach § 5 DDG. The owner's details come from owner.ts; a line whose
+ * fact is still empty is simply not shown (see facts.ts resolveDoc).
  */
 export const imprint: LegalPage = {
   de: {
@@ -10,7 +10,7 @@ export const imprint: LegalPage = {
     sections: [
       {
         heading: "Anbieter (§ 5 DDG)",
-        paragraphs: ["{name}", "{address}", "{business}"],
+        paragraphs: ["Fakundiae", "Inhaber: {name}", "{address}", "{business}"],
       },
       {
         heading: "Kontakt",
@@ -21,13 +21,13 @@ export const imprint: LegalPage = {
         paragraphs: ["{vat}"],
       },
       {
-        heading: "Verantwortlich für Inhalte (§ 18 Abs. 2 MStV)",
+        heading: "Inhaltlich verantwortlich (§ 18 Abs. 2 MStV)",
         paragraphs: ["{name}, Anschrift wie oben."],
       },
       {
-        heading: "Streitbeilegung",
+        heading: "Verbraucherstreitbeilegung",
         paragraphs: [
-          "Die EU-Plattform zur Online-Streitbeilegung gibt es nicht mehr. Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+          "Der Anbieter ist weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
         ],
       },
     ],
@@ -37,14 +37,14 @@ export const imprint: LegalPage = {
     sections: [
       {
         heading: "Provider (§ 5 DDG)",
-        paragraphs: ["{name}", "{address}", "{business}"],
+        paragraphs: ["Fakundiae", "Proprietor: {name}", "{address}", "{business}"],
       },
       {
         heading: "Contact",
-        paragraphs: ["Email: {email}", "Phone: {phone}"],
+        paragraphs: ["Email: {email}", "Telephone: {phone}"],
       },
       {
-        heading: "VAT",
+        heading: "Value added tax",
         paragraphs: ["{vat}"],
       },
       {
@@ -52,9 +52,9 @@ export const imprint: LegalPage = {
         paragraphs: ["{name}, address as above."],
       },
       {
-        heading: "Dispute resolution",
+        heading: "Consumer dispute resolution",
         paragraphs: [
-          "The EU online dispute resolution platform has been discontinued. I am neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.",
+          "The Provider is neither willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board.",
         ],
       },
     ],
