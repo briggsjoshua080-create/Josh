@@ -79,9 +79,16 @@ export const privacy: LegalPage = {
         ],
       },
       {
+        heading: "Bezahlung (Pro)",
+        paragraphs: [
+          "Fakundiae Pro bezahlst du über Stripe (Stripe Payments Europe, Ltd., Irland). Die Bezahlseite gehört Stripe: Kartendaten, Bankverbindung und Rechnungsadresse gibst du dort ein, sie gehen direkt an Stripe und nicht an mich. Dafür gebe ich Stripe deine E-Mail-Adresse. Stripe meldet mir zurück, ob dein Abo läuft, welchen Tarif du hast und wann der Zeitraum endet. Das speichere ich mit deiner Stripe-Kundennummer bei deinem Konto in der Datenbank.",
+          "Grundlage ist der Nutzungsvertrag (Art. 6 Abs. 1 lit. b DSGVO); steuerrechtliche Aufbewahrungspflichten bleiben unberührt (Art. 6 Abs. 1 lit. c DSGVO). Stripe verarbeitet Zahlungsdaten zum Teil in eigener Verantwortung, etwa gegen Betrug und für gesetzliche Pflichten; dafür gilt die Datenschutzerklärung von Stripe. Übermittlung in Drittländer, vor allem die USA: {transfer} Wenn du nichts bezahlst, erfährt Stripe nichts von dir.",
+        ],
+      },
+      {
         heading: "Wer Daten bekommt",
         paragraphs: [
-          "Vercel (Hosting), Upstash (Datenbank), Resend (E-Mail) und Anthropic (KI-Feedback) verarbeiten Daten in meinem Auftrag. {processors} Sonst gebe ich keine Daten weiter, außer ich bin gesetzlich dazu verpflichtet.",
+          "Vercel (Hosting), Upstash (Datenbank), Resend (E-Mail), Anthropic (KI-Feedback) und Stripe (Bezahlung von Pro) verarbeiten Daten in meinem Auftrag. {processors} Sonst gebe ich keine Daten weiter, außer ich bin gesetzlich dazu verpflichtet.",
         ],
       },
       {
@@ -178,9 +185,16 @@ export const privacy: LegalPage = {
         ],
       },
       {
+        heading: "Payment (Pro)",
+        paragraphs: [
+          "You pay for Fakundiae Pro through Stripe (Stripe Payments Europe, Ltd., Ireland). The payment page belongs to Stripe: you enter your card or bank details and billing address there, and they go straight to Stripe, not to me. For that I give Stripe your email address. Stripe tells me whether your subscription is running, which plan you have and when the period ends. I store that with your Stripe customer number on your account in the database.",
+          "The basis is the contract of use (Art. 6(1)(b) GDPR); tax-law retention duties remain unaffected (Art. 6(1)(c) GDPR). Stripe processes some payment data under its own responsibility, for example against fraud and for legal duties; Stripe’s privacy policy applies to that. Transfer to third countries, mainly the USA: {transfer} If you pay nothing, Stripe learns nothing about you.",
+        ],
+      },
+      {
         heading: "Who receives data",
         paragraphs: [
-          "Vercel (hosting), Upstash (database), Resend (email) and Anthropic (AI feedback) process data on my behalf. {processors} I do not pass data on otherwise, unless I am legally required to.",
+          "Vercel (hosting), Upstash (database), Resend (email), Anthropic (AI feedback) and Stripe (paying for Pro) process data on my behalf. {processors} I do not pass data on otherwise, unless I am legally required to.",
         ],
       },
       {

@@ -12,6 +12,7 @@ import { LoadError } from "@/components/LoadError";
 import { SnapSection } from "@/components/SnapSection";
 import { AnimatePresence, motion } from "motion/react";
 import { useToday } from "@/lib/useToday";
+import { usePro } from "@/lib/pro";
 import { InstallNudge } from "@/components/InstallNudge";
 import type { Scenario, Session, WordEntry } from "@/lib/types";
 
@@ -235,12 +236,19 @@ function ChallengeCard({
   onRerolled: (scenario: Scenario) => void;
 }) {
   const { t, lang } = useI18n();
+  const navigate = useNavigate();
+  const { locked } = usePro();
   const [busy, setBusy] = useState(false);
 
   const [rerollFailed, setRerollFailed] = useState(false);
 
   async function reroll() {
     if (busy) return;
+    // Choosing a new challenge is Pro: a free account is shown what Pro is.
+    if (locked) {
+      navigate("/pro");
+      return;
+    }
     setBusy(true);
     setRerollFailed(false);
     try {
@@ -281,8 +289,9 @@ function ChallengeCard({
           disabled={busy}
           className="ml-auto flex min-h-tap shrink-0 items-center gap-sm whitespace-nowrap rounded-(--radius-pill) px-sm py-xs text-sm text-muted transition-colors hover:text-ink disabled:opacity-50"
         >
-          <Icon name="refresh" size={16} className="text-gold/70" />
+          <Icon name={locked ? "lock" : "refresh"} size={16} className="text-gold/70" />
           {t("newChallenge")}
+          {locked && <span className="sr-only"> ({t("proLockedTag")})</span>}
         </button>
       </div>
       {rerollFailed && (

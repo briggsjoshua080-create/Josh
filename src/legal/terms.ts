@@ -1,10 +1,11 @@
 import type { LegalPage } from "./types";
 
 /**
- * Terms of use for the free service (German law). The code has no payment, so
- * nothing here sells anything; if a price is ever added, this page changes in
- * that change (legal-pages rule 5). The liability and "free of charge" clauses
- * are standard German wording that a lawyer should confirm.
+ * Terms of use (German law). The app sells one thing, Fakundiae Pro, through
+ * Stripe (server/billing.ts); the prices and the trial length here must match
+ * lib/pro.ts, the Stripe prices and server/billing.ts (legal-pages rule 5). The
+ * liability clause is standard German wording and the withdrawal notice is an
+ * open placeholder: a lawyer should confirm both.
  */
 export const terms: LegalPage = {
   de: {
@@ -23,9 +24,12 @@ export const terms: LegalPage = {
         ],
       },
       {
-        heading: "Kostenlos",
+        heading: "Kostenlos und Pro",
         paragraphs: [
-          "Die Nutzung ist derzeit kostenlos. Sollte sich das ändern, kündige ich es vorher an. Bezahlen musst du nur, wenn du es ausdrücklich bestätigst.",
+          "Tagesaufgabe und Feedback sind kostenlos. Fakundiae Pro schaltet zusätzlich alle Szenarien, die Bibliothek und die Wahl deiner Tagesaufgabe frei.",
+          "Pro kostet 5 € im Monat oder 40 € im Jahr. Welche Steuern enthalten sind, siehst du vor der Zahlung auf der Bezahlseite. Die ersten 7 Tage sind gratis (einmal pro Person). Danach zieht Stripe den Betrag automatisch ein, und das Abo verlängert sich um den gewählten Zeitraum, bis du kündigst. Bezahlen musst du nur, wenn du es auf der Bezahlseite ausdrücklich bestätigst.",
+          "Du kündigst jederzeit in den Einstellungen unter „Abo verwalten“. Pro läuft dann bis zum Ende des bezahlten Zeitraums. Wer in der Testphase kündigt, zahlt nichts. Bevor du dein Konto löschst, musst du ein laufendes Abo beenden. Preise für künftige Zeiträume kann ich ändern; das kündige ich vorher an.",
+          "{withdrawal}",
         ],
       },
       {
@@ -77,9 +81,12 @@ export const terms: LegalPage = {
         ],
       },
       {
-        heading: "Free of charge",
+        heading: "Free and Pro",
         paragraphs: [
-          "Use is currently free. If that changes, I will announce it beforehand. You only pay if you expressly confirm it.",
+          "The daily challenge and feedback are free. Fakundiae Pro also unlocks every scenario, the library and choosing your own daily challenge.",
+          "Pro costs €5 a month or €40 a year. Which taxes are included is shown on the payment page before you pay. The first 7 days are free (once per person). After that Stripe charges the amount automatically, and the subscription renews for the period you chose until you cancel. You only pay if you expressly confirm it on the payment page.",
+          "You cancel at any time in Settings under “Manage subscription”. Pro then runs until the end of the period you have paid for. If you cancel during the trial, you pay nothing. You must end a running subscription before you delete your account. I may change prices for future periods; I will announce that beforehand.",
+          "{withdrawal}",
         ],
       },
       {
