@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { getRedis } from "./redis.js";
+import { isPro, subKey, type Entitlement } from "./entitlement.js";
 import { appUrl, linkMessage, passwordChangedMessage, resendMailer, type Lang, type Mailer } from "./mail.js";
 
 /**
@@ -177,7 +178,7 @@ function tokenKey(token: string): string {
 
 const json = (status: number, body: unknown): Out => ({ status, body: JSON.stringify(body) });
 
-interface StoredUser {
+export interface StoredUser {
   salt: string;
   hash: string;
   createdAt: number;
@@ -208,13 +209,13 @@ async function recordFailure(store: Store, email: string, ip: string): Promise<v
 
 const sha = (v: string) => createHash("sha256").update(v).digest("hex");
 
-interface Authed {
+export interface Authed {
   email: string;
   user: StoredUser;
 }
 
 /** The account a sign-in token belongs to, or null if it is unknown, expired or voided. */
-async function authenticate(store: Store, token: unknown): Promise<Authed | null> {
+export async function authenticate(store: Store, token: unknown): Promise<Authed | null> {
   if (typeof token !== "string" || token.length < 32 || token.length > 128) return null;
   const rec = await store.get<string | { email: string; iat: number }>(tokenKey(token));
   if (!rec) return null;
@@ -548,6 +549,9 @@ async function deleteAccount(store: Store, body: Record<string, unknown>): Promi
   const auth = await authenticate(store, body.token);
   if (!auth) return json(401, { error: "signed_out" });
   const { email } = auth;
+  // A running subscription would keep being charged with nobody left to cancel
+  // it, so it has to be ended first (Settings, "Manage subscription").
+  if (isPro(await store.get<Entitlement>(subKey(email)))) return json(409, { error: "subscription_active" });
   await store.del(
     `fk:user:${email}`,
     `fk:sess:${email}`,

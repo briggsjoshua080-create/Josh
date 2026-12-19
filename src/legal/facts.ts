@@ -28,8 +28,12 @@ export const FACTS = {
     en: "[CHECK TRANSFER BASIS HERE: adequacy decision / standard contractual clauses]",
   },
   processors: {
-    de: "[HIER PRÜFEN: Auftragsverarbeitungsverträge mit allen vier Anbietern abgeschlossen?]",
-    en: "[CHECK HERE: data processing agreements signed with all four providers?]",
+    de: "[HIER PRÜFEN: Auftragsverarbeitungsverträge mit allen fünf Anbietern abgeschlossen?]",
+    en: "[CHECK HERE: data processing agreements signed with all five providers?]",
+  },
+  withdrawal: {
+    de: "[HIER PRÜFEN: Widerrufsbelehrung für digitale Inhalte und Dienste (14 Tage; das Widerrufsrecht erlischt, wenn die Leistung mit deiner ausdrücklichen Zustimmung beginnt), mit Anwalt abstimmen]",
+    en: "[CHECK HERE: right of withdrawal for digital content and services (14 days; it expires when the service starts with your express consent), agree with a lawyer]",
   },
   anthropicKeep: {
     de: "[HIER PRÜFEN: Aufbewahrung und Nutzung der Daten bei Anthropic laut deren Vertrag]",
@@ -40,7 +44,7 @@ export const FACTS = {
 export type FactKey = keyof typeof FACTS;
 
 /** The date the texts were last revised, shown on every page. */
-export const LEGAL_UPDATED = "2026-12-14";
+export const LEGAL_UPDATED = "2026-12-19";
 
 /** "14. Dezember 2026" / "14 December 2026". */
 export function formatUpdated(lang: Lang): string {
