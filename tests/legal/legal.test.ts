@@ -79,15 +79,14 @@ describe("legal pages: held to the code", () => {
     const deps = Object.keys(JSON.parse(read(path.join(ROOT, "package.json"))).dependencies);
     expect(deps).toContain("@anthropic-ai/sdk");
     expect(deps).toContain("@upstash/redis");
-    expect(deps).toContain("stripe");
     const privacy = LEGAL_PAGES.privacy.de.sections.flatMap((s) => s.paragraphs ?? []).join(" ");
     for (const provider of LEGAL_PROVIDERS) expect(privacy, provider).toContain(provider);
   });
 
-  it("ships no tracking library and no payment library but Stripe", () => {
+  it("ships no tracking or payment library", () => {
     const pkg = JSON.parse(read(path.join(ROOT, "package.json")));
     const all = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
-    const banned = /posthog|sentry|segment|mixpanel|amplitude|plausible|gtag|google-analytics|clarity|hotjar|@vercel\/analytics|@vercel\/speed-insights|paypal|firebase|facebook|fbq/i;
+    const banned = /posthog|sentry|segment|mixpanel|amplitude|plausible|gtag|google-analytics|clarity|hotjar|@vercel\/analytics|@vercel\/speed-insights|stripe|paypal|firebase|facebook|fbq/i;
     expect(all.filter((d) => banned.test(d)), "new tracking/payment library: update privacy notice, cookies page and terms").toEqual([]);
   });
 

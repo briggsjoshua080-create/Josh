@@ -4,9 +4,8 @@ import { isStoragePersisted, resetAllData } from "@/lib/db";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/Button";
 import { AccountSection } from "@/components/AccountSection";
-import { ProSection } from "@/components/ProSection";
 import { LegalLinks } from "@/components/LegalLinks";
-import { AccountError, deleteAccountData, useAccount } from "@/lib/account";
+import { deleteAccountData, useAccount } from "@/lib/account";
 import type { Lang } from "@/lib/types";
 import type { StringKey } from "@/lib/strings";
 
@@ -24,7 +23,6 @@ export function Settings() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [resetFailed, setResetFailed] = useState(false);
-  const [resetBlockedPro, setResetBlockedPro] = useState(false);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const { account } = useAccount();
   const resetItems: StringKey[] = account ? ["resetItemAccount", ...RESET_ITEMS] : RESET_ITEMS;
@@ -40,7 +38,6 @@ export function Settings() {
   async function reset() {
     setBusy(true);
     setResetFailed(false);
-    setResetBlockedPro(false);
     try {
       // Signed in: delete the account's copy first, or the next sign-in would
       // bring everything back after a dialog that promised it was gone.
@@ -55,12 +52,7 @@ export function Settings() {
       // usual cause is another tab holding the database open.
       console.error("Settings: reset failed", err);
       setBusy(false);
-      // A running Pro subscription has to be ended first, or it would keep being charged.
-      if (err instanceof AccountError && err.code === "subscription_active") {
-        setConfirming(false);
-        setResetBlockedPro(true);
-      }
-      else setResetFailed(true);
+      setResetFailed(true);
     }
   }
 
@@ -69,8 +61,6 @@ export function Settings() {
       <h1 className="text-2xl font-semibold text-ink">{t("settingsTitle")}</h1>
 
       <AccountSection />
-
-      <ProSection />
 
       {/* Language */}
       <section className="mt-xl">
@@ -121,11 +111,6 @@ export function Settings() {
         <div className="mt-sm box p-md">
           <h3 className="text-base font-medium text-ink">{t("resetDataTitle")}</h3>
           <p className="mt-sm text-sm leading-24 text-muted">{account ? t("resetDataDescAccount") : t("resetDataDesc")}</p>
-          {resetBlockedPro && (
-            <p role="alert" className="mt-sm rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
-              {t("resetBlockedPro")}
-            </p>
-          )}
           {resetFailed && (
             <p role="alert" className="mt-sm rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
               {t("resetFailed")}

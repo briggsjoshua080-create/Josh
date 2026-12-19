@@ -59,12 +59,6 @@ const PATHS: Record<string, React.ReactNode> = {
     </>
   ),
   check: <path d="M4.5 12.5l5 5 10-11" />,
-  lock: (
-    <>
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </>
-  ),
   chevronDown: <path d="M6 9.5l6 6 6-6" />,
   // A toothed cog. The old glyph (a circle with eight rays) read as a sun —
   // a brightness or dark-mode switch — not as Settings.

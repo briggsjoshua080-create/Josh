@@ -24,7 +24,6 @@ export const cookies: LegalPage = {
         ],
         items: [
           "fakundiae.account (localStorage): deine E-Mail-Adresse, dein Anmelde-Token und ob die E-Mail bestätigt ist. Hält dich angemeldet. Bleibt, bis du dich abmeldest oder deine Daten zurücksetzt; das Token gilt höchstens ein Jahr.",
-          "fakundiae.pro (localStorage): ob dein Konto Pro hat (Tarif und Laufzeit), damit Pro auch ohne Internet freigeschaltet bleibt. Gehört zu deinem Konto und wird bei jedem Start neu vom Server abgefragt.",
           "orato.lang (localStorage): deine Sprachwahl. Bleibt, bis du deine Daten zurücksetzt.",
           "fakundiae.takeDraft.v1 (localStorage): der Entwurf deiner laufenden Übung, damit nichts verloren geht, wenn die App unterbrochen wird. Wird gelöscht, sobald die Übung gespeichert oder verworfen ist.",
           "fakundiae.tipRemovals (localStorage): welche Tipp-Häkchen du entfernt hast, damit der Abgleich zwischen deinen Geräten stimmt.",
@@ -65,7 +64,6 @@ export const cookies: LegalPage = {
         ],
         items: [
           "fakundiae.account (localStorage): your email address, your sign-in token and whether the email is confirmed. Keeps you signed in. Stays until you sign out or reset your data; the token is valid for one year at most.",
-          "fakundiae.pro (localStorage): whether your account has Pro (plan and period), so Pro stays unlocked without internet. Belongs to your account and is asked from the server again at every start.",
           "orato.lang (localStorage): your language choice. Stays until you reset your data.",
           "fakundiae.takeDraft.v1 (localStorage): the draft of the take in progress, so nothing is lost if the app is interrupted. Deleted once the take is saved or discarded.",
           "fakundiae.tipRemovals (localStorage): which tip ticks you removed, so syncing between your devices is correct.",

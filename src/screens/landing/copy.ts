@@ -13,7 +13,7 @@ const en = {
   heroTitle: "Speak so people lean in.",
   heroBody:
     "One speaking challenge a day. You talk, Fakundiae listens, and the coach tells you what worked, what didn’t, and how to say it better.",
-  heroNote: "Free to start. English and German.",
+  heroNote: "Free. English and German.",
 
   scenesTitle: "Five minutes a day, out loud",
   scenes: [
@@ -110,7 +110,7 @@ const en = {
 
   installTitle: "Install it in under a minute",
   installBody:
-    "Fakundiae is a web app. There’s no app store: you add it to your Home Screen and it opens like any other app.",
+    "Fakundiae is a web app. There’s no app store and nothing to pay for: you add it to your Home Screen and it opens like any other app.",
   installOther: "On a different device?",
   tabIos: "iPhone",
   tabAndroid: "Android",
@@ -153,7 +153,7 @@ const en = {
 
   faqTitle: "Questions",
   faq: [
-    { q: "Is it free?", a: "The daily challenge and your feedback are free, with no time limit. Pro adds every scenario, the library and choosing your own challenge: €5 a month or €40 a year, with 7 days free. You can cancel any time." },
+    { q: "Is it free?", a: "Yes. There’s no subscription, and nothing stops working after a week." },
     { q: "Do I need an account?", a: "Yes, an email address and a password. That’s what keeps your history and streak when you switch phones." },
     { q: "Are my recordings stored?", a: "No. Your audio is never saved. To write your feedback, the text of what you said is sent to Anthropic, the maker of Claude. Your scores and transcripts are kept with your account, and you can delete everything in Settings." },
     { q: "Which phones work?", a: "Any recent iPhone or Android phone, and computers too. Live transcription needs Safari, Chrome or Edge. In other browsers you can type your answer instead." },
@@ -179,7 +179,7 @@ const de: LandingCopy = {
   heroTitle: "Sprich so, dass man dir zuhört.",
   heroBody:
     "Jeden Tag eine Sprechaufgabe. Du redest, Fakundiae hört zu, und der Coach sagt dir, was saß, was nicht und wie du es besser sagst.",
-  heroNote: "Gratis starten. Auf Deutsch und Englisch.",
+  heroNote: "Kostenlos. Auf Deutsch und Englisch.",
 
   scenesTitle: "Fünf Minuten am Tag, laut",
   scenes: [
@@ -274,7 +274,7 @@ const de: LandingCopy = {
 
   installTitle: "In unter einer Minute installiert",
   installBody:
-    "Fakundiae ist eine Web-App. Kein App Store: Du legst sie auf deinen Home-Bildschirm und sie öffnet sich wie jede andere App.",
+    "Fakundiae ist eine Web-App. Kein App Store, nichts zu bezahlen: Du legst sie auf deinen Home-Bildschirm und sie öffnet sich wie jede andere App.",
   installOther: "Anderes Gerät?",
   tabIos: "iPhone",
   tabAndroid: "Android",
@@ -317,7 +317,7 @@ const de: LandingCopy = {
 
   faqTitle: "Fragen",
   faq: [
-    { q: "Kostet es etwas?", a: "Tagesaufgabe und Feedback sind kostenlos, ohne Zeitlimit. Pro schaltet alle Szenarien, die Bibliothek und die Wahl deiner Aufgabe frei: 5 € im Monat oder 40 € im Jahr, die ersten 7 Tage gratis. Du kannst jederzeit kündigen." },
+    { q: "Kostet es etwas?", a: "Nein. Es gibt kein Abo, und nach einer Woche hört auch nichts auf zu funktionieren." },
     { q: "Brauche ich ein Konto?", a: "Ja, eine E-Mail-Adresse und ein Passwort. So bleiben Verlauf und Serie erhalten, wenn du das Handy wechselst." },
     { q: "Werden meine Aufnahmen gespeichert?", a: "Nein, dein Audio wird nie gespeichert. Für dein Feedback geht der Text deiner Antwort an Anthropic, den Hersteller von Claude. Bewertungen und Transkripte liegen in deinem Konto, und du kannst alles in den Einstellungen löschen." },
     { q: "Welche Handys gehen?", a: "Jedes aktuelle iPhone oder Android-Handy, auch Computer. Die Live-Mitschrift braucht Safari, Chrome oder Edge. In anderen Browsern tippst du deine Antwort stattdessen." },
