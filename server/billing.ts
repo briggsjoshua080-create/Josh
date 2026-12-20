@@ -147,6 +147,10 @@ async function checkout(
     // subscription turns into a paid one on its own unless the person cancels in time.
     payment_method_collection: "always",
     locale: body.lang === "de" ? "de" : "en",
+    // The terms name the owner as the seller and Stripe only as the payment processor, so
+    // Stripe's Managed Payments (Stripe as seller, which also demands a product tax code
+    // and refuses custom_text) is switched off here even if the account has it on by default.
+    managed_payments: { enabled: false },
     success_url: `${base}/app/settings?checkout=success`,
     cancel_url: `${base}/app/settings?checkout=cancelled`,
     integration_identifier: "fakundiae_pro_checkout_kqzvmwxe",

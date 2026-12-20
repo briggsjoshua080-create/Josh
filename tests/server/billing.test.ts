@@ -93,6 +93,7 @@ describe("checkout", () => {
       locale: "de",
     });
     expect(params).not.toHaveProperty("payment_method_types");
+    expect(params.managed_payments).toEqual({ enabled: false });
     // Stripe refuses custom_text while Managed Payments is on (it is on by default on this account).
     expect(params).not.toHaveProperty("custom_text");
     expect(TRIAL_DAYS * 24).toBe(48);
