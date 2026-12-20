@@ -1,48 +1,87 @@
 import type { Lang } from "@/lib/types";
+import type { LegalDoc, LegalSection } from "./types";
+import { OWNER, PRO_PRICES } from "./owner";
 
 /**
- * The facts only the owner can supply. Every one is still a visible
- * placeholder: fill them in HERE and all four legal pages update in both
- * languages. Nothing is invented; an unanswered fact stays in square brackets
- * so it can never be published by accident without being seen.
- *
- * `openPlaceholders()` (and tests/legal/legal.test.ts) list what is still open.
+ * Facts the legal texts use, as `{key}` tokens, in both languages. The owner
+ * edits owner.ts; nothing here is invented. A fact that is still unknown is
+ * an empty string, and `resolveDoc()` leaves out every sentence that needs
+ * it, so a public page never shows a gap or a bracket. `legalReady()` (in
+ * owner.ts) keeps Pro switched off until the facts are complete.
  */
+
+const both = (v: string) => ({ de: v, en: v });
+
+/** "5,00 €" in German, "€5.00" in English. */
+export function eur(amount: number, lang: Lang): string {
+  return lang === "de" ? `${amount.toFixed(2).replace(".", ",")} €` : `€${amount.toFixed(2)}`;
+}
+
 export const FACTS = {
-  name: { de: "Joshua Briggs", en: "Joshua Briggs" },
-  address: { de: "[HIER ANSCHRIFT EINTRAGEN: Straße, PLZ, Ort]", en: "[ENTER ADDRESS HERE: street, postcode, city]" },
-  email: { de: "fakundiae@gmail.com", en: "fakundiae@gmail.com" },
-  phone: { de: "[HIER TELEFONNUMMER EINTRAGEN ODER ZEILE STREICHEN]", en: "[ENTER PHONE NUMBER HERE OR DELETE THIS LINE]" },
-  business: {
-    de: "[HIER GEWERBE-ANGABEN EINTRAGEN, z. B. Einzelunternehmen und Wirtschafts-ID, oder ZEILE STREICHEN]",
-    en: "[ENTER BUSINESS DETAILS HERE, e.g. sole trader and business ID, or DELETE THIS LINE]",
-  },
+  name: both("Joshua Briggs"),
+  address: both(OWNER.address.trim()),
+  email: both("fakundiae@gmail.com"),
+  /** Name and, once known, the address, for running text. Never empty. */
+  provider: both(OWNER.address.trim() ? `Joshua Briggs, ${OWNER.address.trim()}` : "Joshua Briggs"),
+  phone: both(OWNER.phone.trim()),
+  business: both(OWNER.business.trim()),
   vat: {
-    de: "[HIER UMSATZSTEUER-ID EINTRAGEN ODER ABSATZ STREICHEN (Kleinunternehmer: Hinweis nach § 19 UStG)]",
-    en: "[ENTER VAT ID HERE OR DELETE THIS PARAGRAPH (small business: note under § 19 UStG)]",
+    de:
+      OWNER.taxMode === "vat" && OWNER.vatId.trim()
+        ? `Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: ${OWNER.vatId.trim()}`
+        : OWNER.taxMode === "small"
+          ? "Der Anbieter ist Kleinunternehmer im Sinne von § 19 UStG; Umsatzsteuer wird nicht ausgewiesen."
+          : "",
+    en:
+      OWNER.taxMode === "vat" && OWNER.vatId.trim()
+        ? `VAT identification number under § 27a UStG: ${OWNER.vatId.trim()}`
+        : OWNER.taxMode === "small"
+          ? "The Provider is a small business within the meaning of § 19 UStG; no VAT is shown."
+          : "",
   },
-  region: { de: "[HIER UPSTASH-REGION EINTRAGEN]", en: "[ENTER UPSTASH REGION HERE]" },
-  minAge: { de: "16", en: "16" },
+  /** One sentence for the terms: whether the prices include VAT. */
+  vatNote: {
+    de:
+      OWNER.taxMode === "vat"
+        ? "Alle Preise sind Endpreise einschließlich der gesetzlichen Umsatzsteuer."
+        : OWNER.taxMode === "small"
+          ? "Alle Preise sind Endpreise. Gemäß § 19 UStG wird keine Umsatzsteuer erhoben."
+          : "",
+    en:
+      OWNER.taxMode === "vat"
+        ? "All prices are final prices including statutory value added tax."
+        : OWNER.taxMode === "small"
+          ? "All prices are final prices. In accordance with § 19 UStG, no value added tax is charged."
+          : "",
+  },
+  regionNote: {
+    de: OWNER.region.trim() ? ` (Region: ${OWNER.region.trim()})` : "",
+    en: OWNER.region.trim() ? ` (region: ${OWNER.region.trim()})` : "",
+  },
+  minAge: both("16"),
+  minAgePaid: both("18"),
+  priceMonthly: { de: eur(PRO_PRICES.monthly, "de"), en: eur(PRO_PRICES.monthly, "en") },
+  priceYearly: { de: eur(PRO_PRICES.yearly, "de"), en: eur(PRO_PRICES.yearly, "en") },
+  trialDays: both(String(PRO_PRICES.trialDays)),
   transfer: {
-    de: "[HIER ÜBERMITTLUNGSGRUNDLAGE PRÜFEN: Angemessenheitsbeschluss / Standardvertragsklauseln]",
-    en: "[CHECK TRANSFER BASIS HERE: adequacy decision / standard contractual clauses]",
+    de: "Die Übermittlung in die USA erfolgt auf Grundlage des Angemessenheitsbeschlusses der Europäischen Kommission zum EU-US Data Privacy Framework, soweit der Empfänger zertifiziert ist, im Übrigen auf Grundlage von Standardvertragsklauseln (Art. 45, 46 DSGVO).",
+    en: "The transfer to the USA is based on the European Commission’s adequacy decision for the EU-US Data Privacy Framework where the recipient is certified, and otherwise on standard contractual clauses (Art. 45, 46 GDPR).",
   },
   processors: {
-    de: "[HIER PRÜFEN: Auftragsverarbeitungs- bzw. Datenschutzverträge mit allen fünf Anbietern abgeschlossen?]",
-    en: "[CHECK HERE: data processing agreements signed with all five providers?]",
+    de: OWNER.processorsConfirmed ? "Mit diesen Dienstleistern bestehen Auftragsverarbeitungsverträge nach Art. 28 DSGVO." : "",
+    en: OWNER.processorsConfirmed ? "Data processing agreements under Art. 28 GDPR are in place with these service providers." : "",
   },
-  anthropicKeep: {
-    de: "[HIER PRÜFEN: Aufbewahrung und Nutzung der Daten bei Anthropic laut deren Vertrag]",
-    en: "[CHECK HERE: how long Anthropic keeps and how it uses the data under its contract]",
-  },
+  /** The public address of the cancellation page. */
+  cancelUrl: both("https://www.fakundiae.com/kuendigen"),
+  termsUrl: both("https://www.fakundiae.com/agb"),
 } as const;
 
 export type FactKey = keyof typeof FACTS;
 
 /** The date the texts were last revised, shown on every page. */
-export const LEGAL_UPDATED = "2026-12-14";
+export const LEGAL_UPDATED = "2026-12-19";
 
-/** "14. Dezember 2026" / "14 December 2026". */
+/** "19. Dezember 2026" / "19 December 2026". */
 export function formatUpdated(lang: Lang): string {
   return new Date(`${LEGAL_UPDATED}T12:00:00Z`).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", {
     day: "numeric",
@@ -52,19 +91,33 @@ export function formatUpdated(lang: Lang): string {
   });
 }
 
-/** Marks a placeholder, in either language. */
-export const PLACEHOLDER_PATTERN = /\[(?:HIER|ENTER|CHECK)[^\]]*\]/g;
+const TOKEN = /\{(\w+)(\?)?\}/g;
 
-/** Replaces `{key}` tokens with the facts of one language. */
-export function fillFacts(text: string, lang: Lang): string {
-  return text.replace(/\{(\w+)\}/g, (whole, key: string) =>
-    key in FACTS ? FACTS[key as FactKey][lang] : whole,
-  );
+/** True when a text uses a required `{key}` whose fact is still empty. */
+function missesFact(text: string, lang: Lang, facts: Record<string, Record<Lang, string>>): boolean {
+  for (const [, key, optional] of text.matchAll(TOKEN)) {
+    if (!optional && key in facts && facts[key][lang] === "") return true;
+  }
+  return false;
 }
 
-/** Every placeholder still open, in one language (what is left to fill in). */
-export function openPlaceholders(lang: Lang = "de"): string[] {
-  return Object.values(FACTS)
-    .map((f) => f[lang])
-    .filter((v) => new RegExp(PLACEHOLDER_PATTERN.source).test(v));
+/** Replaces `{key}` tokens with the facts of one language (an optional `{key?}` may be empty). */
+export function fillFacts(text: string, lang: Lang, facts: Record<string, Record<Lang, string>> = FACTS): string {
+  return text.replace(TOKEN, (whole, key: string) => (key in facts ? facts[key][lang] : whole)).replace(/ {2,}/g, " ").replace(/ ([.,])/g, "$1").trim();
+}
+
+/**
+ * The text a visitor sees: every sentence that needs a fact still unknown is
+ * left out, and a section left empty goes with it. Nothing is ever shown as a gap.
+ */
+export function resolveDoc(doc: LegalDoc, lang: Lang, facts: Record<string, Record<Lang, string>> = FACTS): LegalDoc {
+  const keep = (s: string) => !missesFact(s, lang, facts);
+  const sections: LegalSection[] = [];
+  for (const s of doc.sections) {
+    const paragraphs = s.paragraphs?.filter(keep).map((p) => fillFacts(p, lang, facts));
+    const items = s.items?.filter(keep).map((p) => fillFacts(p, lang, facts));
+    if ((paragraphs?.length ?? 0) + (items?.length ?? 0) === 0) continue;
+    sections.push({ heading: fillFacts(s.heading, lang, facts), paragraphs, items });
+  }
+  return { title: doc.title, sections };
 }
