@@ -10,6 +10,7 @@ import {
   TRIAL_DAYS,
   type Entitlement,
 } from "../../server/billing";
+import { PRO_PRICES } from "../../src/legal/owner";
 import { memoryStore } from "../helpers/memoryStore";
 
 type Store = ReturnType<typeof memoryStore>;
@@ -46,6 +47,12 @@ const billing = async (store: Store, stripe: Stripe | undefined, body: unknown) 
   const out = await handleBilling(JSON.stringify(body), { STRIPE_SECRET_KEY: stripe ? "sk_test_x" : undefined }, "1.1.1.1", store, stripe);
   return { status: out.status, data: JSON.parse(out.body) };
 };
+
+describe("one source of truth for the trial", () => {
+  it("the trial the code gives is the trial the legal pages promise", () => {
+    expect(TRIAL_DAYS).toBe(PRO_PRICES.trialDays);
+  });
+});
 
 describe("plan", () => {
   it("is free until Stripe says otherwise", async () => {

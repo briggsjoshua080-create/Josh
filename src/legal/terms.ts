@@ -2,7 +2,7 @@ import type { LegalPage, LegalSection } from "./types";
 
 /**
  * Allgemeine Geschäftsbedingungen (German law). They are written ahead of the
- * Pro subscription (5/40 EUR, 7-day trial, sold through Stripe), so the text
+ * Pro subscription (5/50 EUR, 48-hour trial, sold through Stripe), so the text
  * does not have to change when payment is built. `buildTerms(false)` is the
  * free-only wording. The prices come from owner.ts PRO_PRICES;
  * tests/legal/legal.test.ts pins them. The liability
