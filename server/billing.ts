@@ -147,15 +147,6 @@ async function checkout(
     // subscription turns into a paid one on its own unless the person cancels in time.
     payment_method_collection: "always",
     locale: body.lang === "de" ? "de" : "en",
-    // Shown next to the pay button: the 14-day right of withdrawal and where it is explained.
-    custom_text: {
-      submit: {
-        message:
-          body.lang === "de"
-            ? `Pro beginnt sofort. Du kannst innerhalb von 14 Tagen widerrufen. Mehr dazu in den [AGB](${base}/agb).`
-            : `Pro starts right away. You can withdraw within 14 days. Details in the [terms](${base}/agb).`,
-      },
-    },
     success_url: `${base}/app/settings?checkout=success`,
     cancel_url: `${base}/app/settings?checkout=cancelled`,
     integration_identifier: "fakundiae_pro_checkout_kqzvmwxe",
