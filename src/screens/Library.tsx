@@ -11,6 +11,7 @@ import {
 } from "@/data/library";
 import { Icon } from "@/components/Icon";
 import { FilterPill } from "@/components/FilterPill";
+import { ProOnly } from "@/components/Paywall";
 import type { Lang } from "@/lib/types";
 
 /**
@@ -18,7 +19,7 @@ import type { Lang } from "@/lib/types";
  * by the bundled JSON in data/library.json. Fully offline, nothing gated —
  * every card is readable from first launch.
  */
-export function Library() {
+function LibraryScreen() {
   const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const [contextTag, setContextTag] = useState<string | null>(null);
@@ -243,5 +244,14 @@ function TagChip({ tag, effect, lang }: { tag: string; effect?: boolean; lang: L
     >
       {tagLabel(tag, lang)}
     </span>
+  );
+}
+
+/** Part of Pro: everyone else sees the offer instead (see components/Paywall). */
+export function Library() {
+  return (
+    <ProOnly>
+      <LibraryScreen />
+    </ProOnly>
   );
 }

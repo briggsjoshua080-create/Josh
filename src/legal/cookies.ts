@@ -15,6 +15,7 @@ export const cookies: LegalPage = {
         heading: "Kurz gesagt",
         paragraphs: [
           "Fakundiae setzt keine Cookies. Es gibt kein Tracking, keine Werbung, keine Analyse-Dienste und keine Skripte, Schriften oder Inhalte von Dritten. Deshalb gibt es auch keinen Cookie-Banner: Du musst nichts bestätigen.",
+          "Eine Ausnahme liegt außerhalb von Fakundiae: Wenn du Pro bezahlst, öffnet sich die Zahlungsseite von Stripe. Sie gehört Stripe und setzt dort eigene Cookies, die für die sichere Zahlung nötig sind (siehe Datenschutzerklärung von Stripe).",
         ],
       },
       {
@@ -26,6 +27,7 @@ export const cookies: LegalPage = {
           "fakundiae.account (localStorage): deine E-Mail-Adresse, dein Anmelde-Token und ob die E-Mail bestätigt ist. Hält dich angemeldet. Bleibt, bis du dich abmeldest oder deine Daten zurücksetzt; das Token gilt höchstens ein Jahr.",
           "orato.lang (localStorage): deine Sprachwahl. Bleibt, bis du deine Daten zurücksetzt.",
           "fakundiae.takeDraft.v1 (localStorage): der Entwurf deiner laufenden Übung, damit nichts verloren geht, wenn die App unterbrochen wird. Wird gelöscht, sobald die Übung gespeichert oder verworfen ist.",
+          "fakundiae.plan (localStorage): ob dein Pro-Abo läuft und bis wann, damit die App sofort und auch offline weiß, was freigeschaltet ist. Gilt höchstens sieben Tage ohne neue Prüfung; bleibt, bis du dich abmeldest oder deine Daten zurücksetzt.",
           "fakundiae.tipRemovals (localStorage): welche Tipp-Häkchen du entfernt hast, damit der Abgleich zwischen deinen Geräten stimmt.",
           "fakundiae.installNudgeDismissedAt (localStorage): wann du den Hinweis zum Installieren geschlossen hast, damit er nicht ständig wiederkommt.",
           "fakundiae.fromSite (sessionStorage): merkt sich, dass du über die Website kamst. Verschwindet, wenn du den Tab schließt.",
@@ -55,6 +57,7 @@ export const cookies: LegalPage = {
         heading: "In short",
         paragraphs: [
           "Fakundiae sets no cookies. There is no tracking, no advertising, no analytics and no scripts, fonts or content from third parties. That is why there is no cookie banner: you have nothing to confirm.",
+          "One exception lies outside Fakundiae: when you pay for Pro, Stripe's payment page opens. It belongs to Stripe and sets its own cookies there, which are needed for a secure payment (see Stripe's privacy policy).",
         ],
       },
       {
@@ -66,6 +69,7 @@ export const cookies: LegalPage = {
           "fakundiae.account (localStorage): your email address, your sign-in token and whether the email is confirmed. Keeps you signed in. Stays until you sign out or reset your data; the token is valid for one year at most.",
           "orato.lang (localStorage): your language choice. Stays until you reset your data.",
           "fakundiae.takeDraft.v1 (localStorage): the draft of the take in progress, so nothing is lost if the app is interrupted. Deleted once the take is saved or discarded.",
+          "fakundiae.plan (localStorage): whether your Pro subscription is running and until when, so the app knows at once, and offline, what is unlocked. Trusted for at most seven days without a new check; stays until you log out or reset your data.",
           "fakundiae.tipRemovals (localStorage): which tip ticks you removed, so syncing between your devices is correct.",
           "fakundiae.installNudgeDismissedAt (localStorage): when you closed the install hint, so it doesn't keep coming back.",
           "fakundiae.fromSite (sessionStorage): remembers that you came through the website. Disappears when you close the tab.",

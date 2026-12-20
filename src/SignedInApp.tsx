@@ -9,6 +9,8 @@ import { Session } from "./screens/Session";
 import { Feedback } from "./screens/Feedback";
 import { Progress } from "./screens/Progress";
 import { Settings } from "./screens/Settings";
+import { Paywall } from "./components/Paywall";
+import { startPlan } from "./lib/plan";
 import { repairTypedSessions } from "./lib/db";
 import { registerStrings } from "./lib/i18n";
 import { appStrings } from "./lib/strings-app";
@@ -20,6 +22,9 @@ registerStrings(appStrings);
 // Typed takes analysed before they could be scored were saved with 0 XP.
 // Cheap and idempotent; a failure only means the repair waits for next launch.
 // Runs once, when this chunk loads, so the signed-out pages never pull in db.ts.
+// Who is Pro, asked once per launch and again whenever the app comes back into view.
+startPlan();
+
 void repairTypedSessions().catch((err) => console.warn("repairTypedSessions failed", err));
 
 /** Tab screens stay alive between visits (see KeepAliveTabs). */
@@ -40,6 +45,7 @@ export default function SignedInApp() {
           <Route path="/session" element={<Session />} />
           <Route path="/feedback/:id" element={<Feedback />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/pro" element={<Paywall />} />
           {/* Signing in from /signin lands here: go to the app. */}
           <Route path="/signin" element={<Navigate to="/" replace />} />
           {/* The tabs render above; nothing more to show for them here. */}

@@ -5,7 +5,8 @@ import type { LegalPage } from "./types";
  * server/account.ts (account, tokens, counters), server/coach.ts and
  * src/lib/feedback.ts (what the coach receives), server/mail.ts (emails),
  * src/lib/speech.ts (microphone, browser speech recognition), vercel.json
- * (hosting, content security policy). Providers are pinned to the code by
+ * (hosting, content security policy), server/billing.ts (Stripe payments and
+ * the subscription record). Providers are pinned to the code by
  * tests/legal/legal.test.ts. Retention is described as it IS: no job deletes
  * idle accounts, so no such period is promised.
  */
@@ -60,6 +61,14 @@ export const privacy: LegalPage = {
         ],
       },
       {
+        heading: "Zahlung über Stripe",
+        paragraphs: [
+          "Fakundiae Pro bezahlst du über Stripe (Stripe Payments Europe, Ltd., Irland, mit der Muttergesellschaft Stripe, Inc., USA). Wenn du Pro startest, leitet dich die App auf eine Zahlungsseite von Stripe. Deine Zahlungsdaten gibst du dort direkt bei Stripe ein; ich sehe und speichere deine Kartendaten nie. Auf ihrer eigenen Seite setzt Stripe eigene Cookies ein, nach der Datenschutzerklärung von Stripe.",
+          "Stripe erhält deine E-Mail-Adresse, die Angaben zum gewählten Abo und deine Zahlungsdaten. Bei mir werden die Stripe-Kundennummer, der Abo-Status (zum Beispiel Testphase oder aktiv), das Ende des laufenden Zeitraums und ob du gekündigt hast gespeichert, damit die App weiß, ob Pro für dich freigeschaltet ist; das liegt bei Upstash. Grundlage ist der Nutzungsvertrag (Art. 6 Abs. 1 lit. b DSGVO). Für Rechnungs- und Zahlungsdaten gelten gesetzliche Aufbewahrungspflichten (Art. 6 Abs. 1 lit. c DSGVO). Übermittlung in die USA: {transfer}",
+          "Wenn du dein Konto löschst, wird ein laufendes Abo gekündigt und mein Eintrag zu deinem Abo gelöscht.",
+        ],
+      },
+      {
         heading: "Mikrofon und Spracherkennung",
         paragraphs: [
           "Die App greift nur auf dein Mikrofon zu, wenn du es im Browser erlaubst und eine Aufnahme startest. Lautstärke und Tonhöhe werden auf deinem Gerät gemessen. Das Audio wird weder gespeichert noch an meinen Server gesendet.",
@@ -81,7 +90,7 @@ export const privacy: LegalPage = {
       {
         heading: "Wer Daten bekommt",
         paragraphs: [
-          "Vercel (Hosting), Upstash (Datenbank), Resend (E-Mail) und Anthropic (KI-Feedback) verarbeiten Daten in meinem Auftrag. {processors} Sonst gebe ich keine Daten weiter, außer ich bin gesetzlich dazu verpflichtet.",
+          "Vercel (Hosting), Upstash (Datenbank), Resend (E-Mail), Anthropic (KI-Feedback) und Stripe (Zahlung) verarbeiten Daten in meinem Auftrag. {processors} Sonst gebe ich keine Daten weiter, außer ich bin gesetzlich dazu verpflichtet.",
         ],
       },
       {
@@ -159,6 +168,14 @@ export const privacy: LegalPage = {
         ],
       },
       {
+        heading: "Payment through Stripe",
+        paragraphs: [
+          "You pay for Fakundiae Pro through Stripe (Stripe Payments Europe, Ltd., Ireland, part of Stripe, Inc., USA). When you start Pro, the app sends you to a payment page run by Stripe. You enter your payment details there, directly with Stripe; I never see or store your card details. Stripe sets its own cookies on its own page, under Stripe's privacy policy.",
+          "Stripe receives your email address, details of the plan you chose and your payment details. I store the Stripe customer number, the subscription status (for example trial or active), the end of the current period and whether you have cancelled, so the app knows whether Pro is unlocked for you; this sits at Upstash. The basis is the contract of use (Art. 6(1)(b) GDPR). Invoice and payment data are subject to statutory retention duties (Art. 6(1)(c) GDPR). Transfer to the USA: {transfer}",
+          "If you delete your account, a running subscription is cancelled and my record of your subscription is deleted.",
+        ],
+      },
+      {
         heading: "Microphone and speech recognition",
         paragraphs: [
           "The app only uses your microphone when you allow it in your browser and start a recording. Volume and pitch are measured on your device. The audio is neither stored nor sent to my server.",
@@ -180,7 +197,7 @@ export const privacy: LegalPage = {
       {
         heading: "Who receives data",
         paragraphs: [
-          "Vercel (hosting), Upstash (database), Resend (email) and Anthropic (AI feedback) process data on my behalf. {processors} I do not pass data on otherwise, unless I am legally required to.",
+          "Vercel (hosting), Upstash (database), Resend (email), Anthropic (AI feedback) and Stripe (payment) process data on my behalf. {processors} I do not pass data on otherwise, unless I am legally required to.",
         ],
       },
       {

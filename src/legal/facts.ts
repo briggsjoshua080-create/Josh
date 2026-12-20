@@ -28,8 +28,8 @@ export const FACTS = {
     en: "[CHECK TRANSFER BASIS HERE: adequacy decision / standard contractual clauses]",
   },
   processors: {
-    de: "[HIER PRÜFEN: Auftragsverarbeitungsverträge mit allen vier Anbietern abgeschlossen?]",
-    en: "[CHECK HERE: data processing agreements signed with all four providers?]",
+    de: "[HIER PRÜFEN: Auftragsverarbeitungs- bzw. Datenschutzverträge mit allen fünf Anbietern abgeschlossen?]",
+    en: "[CHECK HERE: data processing agreements signed with all five providers?]",
   },
   anthropicKeep: {
     de: "[HIER PRÜFEN: Aufbewahrung und Nutzung der Daten bei Anthropic laut deren Vertrag]",

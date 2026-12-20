@@ -12,6 +12,7 @@ import { Button } from "@/components/Button";
 import { CardDeck } from "@/components/CardDeck";
 import { FilterPill } from "@/components/FilterPill";
 import { LoadError } from "@/components/LoadError";
+import { ProOnly } from "@/components/Paywall";
 import { METRIC_KEYS, scoreOf, type CategoryId, type MetricKey, type Scenario, type Session } from "@/lib/types";
 
 /** Rounded-up rehearsal length in minutes from the scenario's target range. */
@@ -19,7 +20,7 @@ function estMinutes(s: Scenario): number {
   return Math.max(1, Math.round(s.targetSec[1] / 60));
 }
 
-export function Scenarios() {
+function ScenariosScreen() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<CategoryId | null>(null);
@@ -384,5 +385,14 @@ function ScenariosSkeleton({ title }: { title: string }) {
         <div className="h-[416px] animate-pulse box bg-surface" />
       </div>
     </div>
+  );
+}
+
+/** Part of Pro: everyone else sees the offer instead (see components/Paywall). */
+export function Scenarios() {
+  return (
+    <ProOnly>
+      <ScenariosScreen />
+    </ProOnly>
   );
 }

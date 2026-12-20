@@ -83,10 +83,11 @@ describe("legal pages: held to the code", () => {
     for (const provider of LEGAL_PROVIDERS) expect(privacy, provider).toContain(provider);
   });
 
-  it("ships no tracking or payment library", () => {
+  // Stripe is allowed: it is named in the privacy notice (LEGAL_PROVIDERS), the cookies page and the terms.
+  it("ships no tracking or other payment library", () => {
     const pkg = JSON.parse(read(path.join(ROOT, "package.json")));
     const all = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
-    const banned = /posthog|sentry|segment|mixpanel|amplitude|plausible|gtag|google-analytics|clarity|hotjar|@vercel\/analytics|@vercel\/speed-insights|stripe|paypal|firebase|facebook|fbq/i;
+    const banned = /posthog|sentry|segment|mixpanel|amplitude|plausible|gtag|google-analytics|clarity|hotjar|@vercel\/analytics|@vercel\/speed-insights|paypal|firebase|facebook|fbq/i;
     expect(all.filter((d) => banned.test(d)), "new tracking/payment library: update privacy notice, cookies page and terms").toEqual([]);
   });
 

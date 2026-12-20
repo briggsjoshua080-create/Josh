@@ -4,8 +4,9 @@ import { isStoragePersisted, resetAllData } from "@/lib/db";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/Button";
 import { AccountSection } from "@/components/AccountSection";
+import { PlanSection } from "@/components/PlanSection";
 import { LegalLinks } from "@/components/LegalLinks";
-import { deleteAccountData, useAccount } from "@/lib/account";
+import { AccountError, deleteAccountData, useAccount } from "@/lib/account";
 import type { Lang } from "@/lib/types";
 import type { StringKey } from "@/lib/strings";
 
@@ -22,7 +23,7 @@ export function Settings() {
   const { t, lang, setLang } = useI18n();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [resetFailed, setResetFailed] = useState(false);
+  const [resetFailed, setResetFailed] = useState<StringKey | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const { account } = useAccount();
   const resetItems: StringKey[] = account ? ["resetItemAccount", ...RESET_ITEMS] : RESET_ITEMS;
@@ -37,7 +38,7 @@ export function Settings() {
 
   async function reset() {
     setBusy(true);
-    setResetFailed(false);
+    setResetFailed(null);
     try {
       // Signed in: delete the account's copy first, or the next sign-in would
       // bring everything back after a dialog that promised it was gone.
@@ -52,7 +53,8 @@ export function Settings() {
       // usual cause is another tab holding the database open.
       console.error("Settings: reset failed", err);
       setBusy(false);
-      setResetFailed(true);
+      // The account is kept when its subscription can't be cancelled; say so.
+      setResetFailed(err instanceof AccountError && err.code === "billing_failed" ? "accountDeleteBilling" : "resetFailed");
     }
   }
 
@@ -61,6 +63,8 @@ export function Settings() {
       <h1 className="text-2xl font-semibold text-ink">{t("settingsTitle")}</h1>
 
       <AccountSection />
+
+      <PlanSection />
 
       {/* Language */}
       <section className="mt-xl">
@@ -113,7 +117,7 @@ export function Settings() {
           <p className="mt-sm text-sm leading-24 text-muted">{account ? t("resetDataDescAccount") : t("resetDataDesc")}</p>
           {resetFailed && (
             <p role="alert" className="mt-sm rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
-              {t("resetFailed")}
+              {t(resetFailed)}
             </p>
           )}
           <Button

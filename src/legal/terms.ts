@@ -1,10 +1,11 @@
 import type { LegalPage } from "./types";
 
 /**
- * Terms of use for the free service (German law). The code has no payment, so
- * nothing here sells anything; if a price is ever added, this page changes in
- * that change (legal-pages rule 5). The liability and "free of charge" clauses
- * are standard German wording that a lawyer should confirm.
+ * Terms of use (German law): the free service and Fakundiae Pro, a Stripe
+ * subscription (server/billing.ts). The prices and the 48-hour trial here must
+ * match the Stripe prices and TRIAL_DAYS in server/billing.ts. The liability,
+ * withdrawal and subscription clauses are standard German wording that a
+ * lawyer should confirm before the first real payment.
  */
 export const terms: LegalPage = {
   de: {
@@ -23,9 +24,20 @@ export const terms: LegalPage = {
         ],
       },
       {
-        heading: "Kostenlos",
+        heading: "Kostenlos und Pro",
         paragraphs: [
-          "Die Nutzung ist derzeit kostenlos. Sollte sich das ändern, kündige ich es vorher an. Bezahlen musst du nur, wenn du es ausdrücklich bestätigst.",
+          "Kostenlos nutzt du den Heute-Bereich mit der Tagesaufgabe und das einfache Feedback. Fakundiae Pro schaltet zusätzlich alle Szenarien, die Techniken-Bibliothek, das erweiterte Feedback und das Wechseln der Tagesaufgabe frei.",
+          "Pro kostet 5 € im Monat oder 50 € im Jahr. Das sind Endpreise. Bezahlen musst du nur, wenn du es auf der Zahlungsseite ausdrücklich bestätigst.",
+          "Wer Pro zum ersten Mal startet, bekommt die ersten 48 Stunden gratis. Dafür gibst du beim Start eine Zahlungsmethode an. Kündigst du nicht vor Ablauf der 48 Stunden, beginnt das bezahlte Abo automatisch und der erste Betrag wird abgebucht.",
+          "Das Abo verlängert sich danach jeden Monat oder jedes Jahr um denselben Zeitraum, bis du kündigst. Du kannst jederzeit kündigen, in den Einstellungen unter „Abo verwalten“. Du behältst Pro dann bis zum Ende des bezahlten Zeitraums. Bereits bezahlte Zeiträume werden nicht anteilig erstattet, außer das Gesetz verlangt es.",
+          "Die Zahlung läuft über Stripe (siehe Datenschutzerklärung). Rechnungen bekommst du per E-Mail von Stripe. Schlägt eine Zahlung fehl, versucht Stripe es erneut; bleibt sie aus, endet Pro.",
+        ],
+      },
+      {
+        heading: "Widerrufsrecht",
+        paragraphs: [
+          "Als Verbraucher kannst du den Vertrag über Pro innerhalb von 14 Tagen ohne Angabe von Gründen widerrufen. Die Frist beginnt mit dem Vertragsschluss, also mit dem Start von Pro. Schreib dazu eine eindeutige Erklärung an {email}.",
+          "Verlangst du ausdrücklich, dass Pro schon vor Ablauf der Frist beginnt, musst du bei einem Widerruf den Betrag für die bis dahin genutzte Zeit zahlen. Das Widerrufsrecht erlischt bei einem Vertrag über digitale Leistungen vorzeitig, wenn ich vollständig geleistet habe, nachdem du ausdrücklich zugestimmt und bestätigt hast, dass du dein Widerrufsrecht dadurch verlierst.",
         ],
       },
       {
@@ -77,9 +89,20 @@ export const terms: LegalPage = {
         ],
       },
       {
-        heading: "Free of charge",
+        heading: "Free and Pro",
         paragraphs: [
-          "Use is currently free. If that changes, I will announce it beforehand. You only pay if you expressly confirm it.",
+          "For free you get the Today section with the daily challenge and the simple feedback. Fakundiae Pro also unlocks all scenarios, the technique library, the extended feedback and swapping your daily challenge.",
+          "Pro costs €5 a month or €50 a year. These are final prices. You only pay if you expressly confirm it on the payment page.",
+          "Whoever starts Pro for the first time gets the first 48 hours free. For that you give a payment method when you start. If you don't cancel before the 48 hours end, the paid subscription starts automatically and the first payment is taken.",
+          "After that the subscription renews every month or every year for the same period until you cancel. You can cancel at any time, in Settings under “Manage subscription”. You then keep Pro until the end of the paid period. Periods already paid are not refunded pro rata unless the law requires it.",
+          "Payment runs through Stripe (see the privacy notice). Stripe emails you the invoices. If a payment fails, Stripe tries again; if it stays unpaid, Pro ends.",
+        ],
+      },
+      {
+        heading: "Right of withdrawal",
+        paragraphs: [
+          "As a consumer you can withdraw from the contract for Pro within 14 days without giving a reason. The period starts when the contract is made, that is, when Pro starts. To do so, send a clear statement to {email}.",
+          "If you expressly ask for Pro to start before the period ends, you must pay for the time you used if you withdraw. For a contract for digital services the right of withdrawal ends early once I have fully performed, after you expressly agreed and confirmed that you lose your right of withdrawal as a result.",
         ],
       },
       {
