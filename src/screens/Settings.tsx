@@ -96,13 +96,9 @@ export function Settings() {
         </section>
       )}
 
-      {/* Privacy — what leaves the device, stated plainly. */}
-      <section className="mt-xl">
-        <h2 className="label-caps">{t("settingsPrivacyTitle")}</h2>
-        <p className="mt-sm max-w-prose text-sm leading-24 text-muted">{t("settingsPrivacyBody")}</p>
-        <div className="mt-sm text-sm text-muted">
-          <LegalLinks align="start" className="underline underline-offset-4 hover:text-ink" />
-        </div>
+      {/* Legal — what leaves the device is spelled out in the privacy notice. */}
+      <section className="mt-xl text-sm text-muted">
+        <LegalLinks align="start" className="underline underline-offset-4 hover:text-ink" />
       </section>
 
       {/* Data */}
