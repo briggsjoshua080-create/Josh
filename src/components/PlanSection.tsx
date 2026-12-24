@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/Button";
-import { openPortal, usePlan } from "@/lib/plan";
+import { openPortal, PRO_ENABLED, usePlan } from "@/lib/plan";
 import type { StringKey } from "@/lib/strings";
 
 /** Settings → Plan: what the person has, and the way to change or cancel it. */
@@ -11,6 +11,7 @@ export function PlanSection() {
   const { plan, pro } = usePlan();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  if (!PRO_ENABLED) return null;
 
   async function manage() {
     setBusy(true);

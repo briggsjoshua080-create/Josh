@@ -12,6 +12,19 @@ import type { Lang } from "./types";
  * shown by screens that load before any data does.
  */
 
+/**
+ * The launch switch. Pro only exists in builds made with VITE_PRO_ENABLED=true;
+ * in every other build nothing is locked, no offer is shown and the server is
+ * never asked. Production stays off until Stripe, the legal facts and the
+ * cancellation page are ready; the test copies turn it on.
+ */
+export const PRO_ENABLED = import.meta.env.VITE_PRO_ENABLED === "true";
+
+/** Whether the paid parts are open: always when Pro is switched off, else only for Pro. */
+export function hasPro(plan: Pick<Plan, "pro"> | null, enabled: boolean = PRO_ENABLED): boolean {
+  return !enabled || plan?.pro === true;
+}
+
 export type Interval = "month" | "year";
 
 export interface Plan {
@@ -81,7 +94,7 @@ export function usePlan(): PlanState & { pro: boolean } {
     },
     () => state,
   );
-  return { ...s, pro: s.plan?.pro === true };
+  return { ...s, loading: PRO_ENABLED && s.loading, pro: hasPro(s.plan) };
 }
 
 export class PlanError extends Error {
@@ -139,6 +152,7 @@ export async function refreshPlan(): Promise<Plan | null> {
  * the payment a moment after the person does.
  */
 export function startPlan(): void {
+  if (!PRO_ENABLED) return;
   void refreshPlan();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void refreshPlan();

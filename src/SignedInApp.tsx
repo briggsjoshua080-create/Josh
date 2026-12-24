@@ -10,7 +10,7 @@ import { Feedback } from "./screens/Feedback";
 import { Progress } from "./screens/Progress";
 import { Settings } from "./screens/Settings";
 import { Paywall } from "./components/Paywall";
-import { startPlan } from "./lib/plan";
+import { PRO_ENABLED, startPlan } from "./lib/plan";
 import { repairTypedSessions } from "./lib/db";
 import { registerStrings } from "./lib/i18n";
 import { appStrings } from "./lib/strings-app";
@@ -45,7 +45,7 @@ export default function SignedInApp() {
           <Route path="/session" element={<Session />} />
           <Route path="/feedback/:id" element={<Feedback />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="/pro" element={<Paywall />} />
+          <Route path="/pro" element={PRO_ENABLED ? <Paywall /> : <Navigate to="/" replace />} />
           {/* Signing in from /signin lands here: go to the app. */}
           <Route path="/signin" element={<Navigate to="/" replace />} />
           {/* The tabs render above; nothing more to show for them here. */}
