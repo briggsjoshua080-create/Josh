@@ -9,11 +9,11 @@
  */
 export const OWNER = {
   /** Full postal address, one line: "Straße Nr., PLZ Ort". */
-  address: "",
+  address: "Siedlergarten 39, 21379 Scharnebeck",
   /** Optional telephone number for the Impressum. Leave empty if none is offered. */
   phone: "",
   /** Legal form as registered with the trade office, e.g. "Einzelunternehmen". */
-  business: "",
+  business: "Einzelunternehmen",
   /** "small" = Kleinunternehmer under § 19 UStG (no VAT); "vat" = charges VAT. */
   taxMode: "small" as "" | "small" | "vat",
   /** The VAT ID (USt-IdNr.), needed when taxMode is "vat". */
