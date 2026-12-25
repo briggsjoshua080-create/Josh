@@ -86,6 +86,11 @@ export function Paywall() {
         {t("paywallTerms")}
       </Link>
 
+      {error && (
+        <p role="alert" className="mb-sm max-w-(--container-sm) rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
+          {t(error)}
+        </p>
+      )}
       <div className="mt-sm flex max-w-(--container-sm) flex-col gap-sm">
         <Button variant="patina" size="lg" loading={busy === "year"} disabled={busy !== null} onClick={() => choose("year")}>
           {t("paywallYearly")}
@@ -96,11 +101,6 @@ export function Paywall() {
         </Button>
       </div>
 
-      {error && (
-        <p role="alert" className="mt-md max-w-prose rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
-          {t(error)}
-        </p>
-      )}
     </div>
   );
 }
