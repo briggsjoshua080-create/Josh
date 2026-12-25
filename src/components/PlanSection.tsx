@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { Button } from "@/components/Button";
+import { Button, buttonClass } from "@/components/Button";
+import { CANCEL_PATH } from "@/legal/pages";
 import { openPortal, PRO_ENABLED, usePlan } from "@/lib/plan";
 import type { StringKey } from "@/lib/strings";
 
@@ -57,9 +58,15 @@ export function PlanSection() {
         </p>
       )}
       {pro ? (
-        <Button variant="ghost" className="mt-md" loading={busy} onClick={manage}>
-          {t("planManage")}
-        </Button>
+        <div className="mt-md flex flex-wrap gap-sm">
+          <Button variant="ghost" loading={busy} onClick={manage}>
+            {t("planManage")}
+          </Button>
+          {/* The cancel button belongs beside the plan, not only among the legal links (§ 312k BGB). */}
+          <Link to={CANCEL_PATH} className={buttonClass("ghost")}>
+            {t("legalCancel")}
+          </Link>
+        </div>
       ) : (
         <Link
           to="/pro"
