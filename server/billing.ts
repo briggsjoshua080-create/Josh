@@ -1,7 +1,8 @@
 import Stripe from "stripe";
 import { getRedis } from "./redis.js";
 import { authenticate, type Env, type Out, type Store } from "./account.js";
-import { appUrl } from "./mail.js";
+import { appUrl, resendMailer, type Lang, type Mailer } from "./mail.js";
+import { cancellationMessage, cancellationNotice } from "./cancelMail.js";
 
 /**
  * Fakundiae Pro: a Stripe subscription (5 € / month or 50 € / year, 48-hour
@@ -66,6 +67,7 @@ export async function handleBilling(
   ip: string,
   storeOverride?: Store,
   stripeOverride?: Stripe,
+  mailerOverride?: Mailer,
 ): Promise<Out> {
   if (bodyText.length > 10_000) return json(413, { error: "too_large" });
   const store: Store | null = storeOverride ?? (getRedis(env) as unknown as Store | null);
@@ -78,6 +80,13 @@ export async function handleBilling(
     return json(400, { error: "bad_json" });
   }
   if (!body || typeof body !== "object") return json(400, { error: "bad_request" });
+
+  // Cancelling needs no sign-in: the law asks for a button anyone can reach (§ 312k BGB).
+  if (body.action === "cancel") {
+    const mailer = mailerOverride ?? resendMailer(env);
+    if (!mailer) return json(503, { error: "unavailable" });
+    return cancel(store, stripeOverride ?? getStripe(env), mailer, ip, body);
+  }
 
   const auth = await authenticate(store, body.token);
   if (!auth) return json(401, { error: "signed_out" });
@@ -127,6 +136,9 @@ async function checkout(
   body: Record<string, unknown>,
 ): Promise<Out> {
   const interval: Interval = body.interval === "year" ? "year" : "month";
+  // The one consent box: AGB and withdrawal notice, 18 or over, start right away.
+  if (body.consent !== true) return json(400, { error: "consent_required" });
+  const metadata = { consent_at: new Date().toISOString(), consent: "terms,withdrawal_notice,age_18,immediate_start" };
   const existing = await store.get<Entitlement>(`fk:sub:${email}`);
   // Already subscribed: a second subscription would double-charge. Send them to the portal instead.
   if (isPro(existing)) return json(409, { error: "already_pro" });
@@ -142,7 +154,7 @@ async function checkout(
     customer,
     line_items: [{ price: price.id, quantity: 1 }],
     // The trial is for first-timers only: anyone who has ever subscribed pays from day one.
-    subscription_data: existing ? {} : { trial_period_days: TRIAL_DAYS },
+    subscription_data: existing ? { metadata } : { trial_period_days: TRIAL_DAYS, metadata },
     // Without a trial the card is always asked for; with one it must be too, so the
     // subscription turns into a paid one on its own unless the person cancels in time.
     payment_method_collection: "always",
@@ -167,6 +179,78 @@ async function portal(store: Store, stripe: Stripe, env: Env, email: string): Pr
     return_url: `${appUrl(env)}/app/settings`,
   });
   return json(200, { url: session.url });
+}
+
+/* ————— The cancel button ————— */
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function overLimit(store: Store, key: string, max: number, seconds: number): Promise<boolean> {
+  const n = await store.incr(key);
+  if (n === 1) await store.expire(key, seconds);
+  return n > max;
+}
+
+/** Ends every running subscription at the end of its period. Returns that end (Unix seconds), or null if none runs. */
+async function endAtPeriodEnd(store: Store, stripe: Stripe | null, email: string): Promise<number | null> {
+  const customer = await store.get<string>(`fk:cus:${email}`);
+  if (!customer) return null;
+  if (!stripe) throw new Error("billing_unavailable");
+  const subs = await stripe.subscriptions.list({ customer, status: "all", limit: 10 });
+  let end: number | null = null;
+  for (const s of subs.data) {
+    if (!PRO_STATUSES.has(s.status)) continue;
+    const updated = await stripe.subscriptions.update(s.id, { cancel_at_period_end: true });
+    end = Math.max(end ?? 0, toEntitlement(updated, 0).periodEnd ?? 0) || null;
+  }
+  return end;
+}
+
+/**
+ * The answer on screen is the same whether or not the address has an account,
+ * so the page can't be used to find out who does. What was found goes only to
+ * that mailbox. The owner gets a copy of every notice: a cancellation counts
+ * even when Stripe or the account lookup fails, and then it is done by hand.
+ */
+async function cancel(
+  store: Store,
+  stripe: Stripe | null,
+  mailer: Mailer,
+  ip: string,
+  body: Record<string, unknown>,
+): Promise<Out> {
+  const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const email = text(body.email, 254).toLowerCase();
+  const name = text(body.name, 100);
+  const reason = text(body.reason, 1000);
+  const important = body.kind === "important";
+  const lang: Lang = body.lang === "en" ? "en" : "de";
+  if (!name || !EMAIL.test(email)) return json(400, { error: "bad_request" });
+  if (
+    (await overLimit(store, `fk:cancelip:${ip}`, 10, 60 * 60)) ||
+    (await overLimit(store, `fk:cancelmail:${email}`, 5, 24 * 60 * 60))
+  ) {
+    return json(429, { error: "too_many_attempts" });
+  }
+
+  const received = new Date();
+  let end: number | null = null;
+  let failed = false;
+  try {
+    end = await endAtPeriodEnd(store, stripe, email);
+  } catch (err) {
+    console.error("cancellation failed at Stripe", err);
+    failed = true;
+  }
+
+  try {
+    await mailer(cancellationNotice({ email, name, reason, important, received, end, failed }));
+    await mailer(cancellationMessage({ lang, to: email, important, received, end, failed }));
+  } catch (err) {
+    console.error("cancellation mail failed", err);
+    return json(502, { error: "mail_failed" });
+  }
+  return json(200, { received: received.toISOString() });
 }
 
 /* ————— Stripe → us ————— */

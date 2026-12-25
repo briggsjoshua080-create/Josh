@@ -81,14 +81,14 @@ describe("checkout", () => {
     const store = memoryStore();
     const token = await signedIn(store);
     const { stripe, calls } = fakeStripe();
-    const out = await billing(store, stripe, { action: "checkout", token, interval: "year", lang: "de" });
+    const out = await billing(store, stripe, { action: "checkout", token, interval: "year", lang: "de", consent: true });
     expect(out).toMatchObject({ status: 200, data: { url: "https://checkout.stripe.test/session" } });
     const params = calls.checkout[0];
     expect(params).toMatchObject({
       mode: "subscription",
       customer: "cus_1",
       line_items: [{ price: `price_${PRICE_KEYS.year}`, quantity: 1 }],
-      subscription_data: { trial_period_days: TRIAL_DAYS },
+      subscription_data: { trial_period_days: TRIAL_DAYS, metadata: { consent: "terms,withdrawal_notice,age_18,immediate_start" } },
       payment_method_collection: "always",
       locale: "de",
     });
@@ -103,7 +103,7 @@ describe("checkout", () => {
     const store = memoryStore();
     const token = await signedIn(store);
     const { stripe, calls } = fakeStripe();
-    await billing(store, stripe, { action: "checkout", token });
+    await billing(store, stripe, { action: "checkout", token, consent: true });
     expect(calls.checkout[0].line_items).toEqual([{ price: `price_${PRICE_KEYS.month}`, quantity: 1 }]);
   });
 
@@ -112,8 +112,8 @@ describe("checkout", () => {
     const token = await signedIn(store);
     await store.set("fk:sub:josh@example.com", { status: "canceled", trialEnd: 1, periodEnd: 1, cancelAtPeriodEnd: false, interval: "month", eventAt: 1 });
     const { stripe, calls } = fakeStripe();
-    await billing(store, stripe, { action: "checkout", token });
-    expect(calls.checkout[0].subscription_data).toEqual({});
+    await billing(store, stripe, { action: "checkout", token, consent: true });
+    expect(calls.checkout[0].subscription_data).not.toHaveProperty("trial_period_days");
     const plan = await billing(store, stripe, { action: "plan", token });
     expect(plan.data.trialAvailable).toBe(false);
   });
@@ -123,7 +123,7 @@ describe("checkout", () => {
     const token = await signedIn(store);
     await store.set("fk:sub:josh@example.com", { status: "active", trialEnd: null, periodEnd: 9, cancelAtPeriodEnd: false, interval: "month", eventAt: 1 });
     const { stripe, calls } = fakeStripe();
-    const out = await billing(store, stripe, { action: "checkout", token });
+    const out = await billing(store, stripe, { action: "checkout", token, consent: true });
     expect(out).toMatchObject({ status: 409, data: { error: "already_pro" } });
     expect(calls.checkout).toHaveLength(0);
   });
@@ -131,10 +131,10 @@ describe("checkout", () => {
   it("says billing is unavailable without a Stripe key, and when the price is missing", async () => {
     const store = memoryStore();
     const token = await signedIn(store);
-    expect((await billing(store, undefined, { action: "checkout", token })).data.error).toBe("billing_unavailable");
+    expect((await billing(store, undefined, { action: "checkout", token, consent: true })).data.error).toBe("billing_unavailable");
     const { stripe, raw } = fakeStripe();
     raw.prices.list.mockResolvedValueOnce({ data: [] });
-    expect((await billing(store, stripe, { action: "checkout", token })).data.error).toBe("billing_unavailable");
+    expect((await billing(store, stripe, { action: "checkout", token, consent: true })).data.error).toBe("billing_unavailable");
   });
 
   it("opens the portal only for someone who has a Stripe customer", async () => {
@@ -142,8 +142,67 @@ describe("checkout", () => {
     const token = await signedIn(store);
     const { stripe } = fakeStripe();
     expect((await billing(store, stripe, { action: "portal", token })).status).toBe(404);
-    await billing(store, stripe, { action: "checkout", token }); // creates the customer
+    await billing(store, stripe, { action: "checkout", token, consent: true }); // creates the customer
     expect((await billing(store, stripe, { action: "portal", token })).data.url).toBe("https://billing.stripe.test/portal");
+  });
+});
+
+describe("consent", () => {
+  it("starts no checkout without the ticked box", async () => {
+    const store = memoryStore();
+    const token = await signedIn(store);
+    const { stripe, calls } = fakeStripe();
+    const out = await billing(store, stripe, { action: "checkout", token });
+    expect(out).toMatchObject({ status: 400, data: { error: "consent_required" } });
+    expect(calls.checkout).toHaveLength(0);
+  });
+});
+
+describe("cancel button", () => {
+  const notice = { action: "cancel", name: "Jo", email: "Josh@example.com ", kind: "ordinary", lang: "de" };
+  const run = async (store: Store, stripe: Stripe, body: unknown = notice) => {
+    const mails: { to: string; text: string }[] = [];
+    const out = await handleBilling(JSON.stringify(body), {}, "2.2.2.2", store, stripe, async (m) => void mails.push(m));
+    return { status: out.status, data: JSON.parse(out.body), mails };
+  };
+  const withSub = async () => {
+    const store = memoryStore();
+    await store.set("fk:cus:josh@example.com", "cus_1");
+    const { stripe, raw } = fakeStripe();
+    const update = vi.fn(async () => ({ status: "active", items: { data: [{ current_period_end: 2_000_000_000 }] } }));
+    Object.assign(raw.subscriptions, { update });
+    return { store, stripe, update, raw };
+  };
+
+  it("ends the subscription at period end without sign-in, and confirms by mail", async () => {
+    const { store, stripe, update } = await withSub();
+    const out = await run(store, stripe);
+    expect(out.status).toBe(200);
+    expect(update).toHaveBeenCalledWith("sub_1", { cancel_at_period_end: true });
+    expect(out.mails.map((m) => m.to)).toEqual(["fakundiae@gmail.com", "josh@example.com"]);
+    expect(out.mails[1].text).toContain("2033");
+  });
+
+  it("answers an unknown address the same way and changes nothing", async () => {
+    const { stripe, update } = await withSub();
+    const out = await run(memoryStore(), stripe);
+    expect(out.status).toBe(200);
+    expect(Object.keys(out.data)).toEqual(["received"]);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("still records the notice when Stripe fails, for the owner to do by hand", async () => {
+    const { store, stripe, raw } = await withSub();
+    raw.subscriptions.list.mockRejectedValueOnce(new Error("down"));
+    const out = await run(store, stripe);
+    expect(out.status).toBe(200);
+    expect(out.mails[0].text).toContain("VON HAND");
+  });
+
+  it("needs a name and an email address", async () => {
+    const { store, stripe } = await withSub();
+    expect((await run(store, stripe, { ...notice, name: "" })).status).toBe(400);
+    expect((await run(store, stripe, { ...notice, email: "nope" })).status).toBe(400);
   });
 });
 

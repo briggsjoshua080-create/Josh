@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { LEGAL_PATHS } from "@/legal/pages";
+import { CANCEL_PATH, LEGAL_PATHS } from "@/legal/pages";
+import { PRO_ENABLED } from "@/lib/plan";
 import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { useAccount } from "@/lib/account";
@@ -265,6 +266,11 @@ function LandingPage() {
               {label}
             </Link>
           ))}
+          {PRO_ENABLED && (
+            <Link to={CANCEL_PATH} className="inline-flex min-h-tap items-center hover:text-ink">
+              {c.cancel}
+            </Link>
+          )}
         </nav>
       </footer>
 

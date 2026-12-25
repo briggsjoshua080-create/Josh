@@ -174,8 +174,8 @@ export function startPlan(): void {
 }
 
 /** Sends the person to Stripe's payment page. Resolves only if the redirect could not start. */
-export async function startCheckout(interval: Interval, lang: Lang): Promise<void> {
-  const { url } = await call<{ url: string }>({ action: "checkout", interval, lang });
+export async function startCheckout(interval: Interval, lang: Lang, consent: boolean): Promise<void> {
+  const { url } = await call<{ url: string }>({ action: "checkout", interval, lang, consent });
   window.location.assign(url);
 }
 

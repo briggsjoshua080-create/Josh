@@ -644,10 +644,19 @@ export const appStrings = {
   paywallYearlyNote: { en: "2 months free", de: "2 Monate gratis" },
   paywallMonthly: { en: "€5 a month", de: "5 € im Monat" },
   paywallTrial: {
-    en: "The first 48 hours are free. Cancel before they end and you pay nothing.",
-    de: "Die ersten 48 Stunden sind gratis. Kündige davor, und du zahlst nichts.",
+    en: "48 hours free, then charged and renewed automatically until you cancel.",
+    de: "48 Stunden gratis, danach automatisch abgebucht und verlängert, bis du kündigst.",
   },
-  paywallNoTrial: { en: "Cancel any time in Settings.", de: "Jederzeit in den Einstellungen kündbar." },
+  paywallNoTrial: {
+    en: "Charged now and renewed automatically until you cancel.",
+    de: "Wird sofort abgebucht und automatisch verlängert, bis du kündigst.",
+  },
+  paywallConsent: {
+    en: "I am 18 or over, accept the terms and the withdrawal notice, and want Pro to start right away.",
+    de: "Ich bin mindestens 18, akzeptiere AGB und Widerrufsbelehrung und möchte, dass Pro sofort beginnt.",
+  },
+  paywallTerms: { en: "Read the terms", de: "AGB lesen" },
+  paywallConsentMissing: { en: "Tick the box first.", de: "Setze zuerst das Häkchen." },
   paywallError: {
     en: "The payment page didn't open. Try again in a moment.",
     de: "Die Zahlungsseite ließ sich nicht öffnen. Versuch es gleich noch einmal.",

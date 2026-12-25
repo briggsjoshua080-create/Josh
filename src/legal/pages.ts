@@ -17,6 +17,9 @@ export const LEGAL_PATHS: Record<LegalPageId, string> = {
   terms: "/agb",
 };
 
+/** The cancel button required by § 312k BGB; the AGB name this address. */
+export const CANCEL_PATH = "/kuendigen";
+
 /** Old placeholder addresses that still resolve, so existing links keep working. */
 export const LEGACY_PATHS: Record<string, string> = {
   "/terms": LEGAL_PATHS.terms,

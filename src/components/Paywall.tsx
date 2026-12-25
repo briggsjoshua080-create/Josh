@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { LEGAL_PATHS } from "@/legal/pages";
 import { useI18n } from "@/lib/i18n";
 import { Icon } from "@/components/Icon";
 import { Button } from "@/components/Button";
@@ -19,12 +21,15 @@ export function Paywall() {
   const [busy, setBusy] = useState<Interval | null>(null);
   const [error, setError] = useState<StringKey | null>(null);
 
+  const [consent, setConsent] = useState(false);
+
   async function choose(interval: Interval) {
     if (busy) return;
+    if (!consent) return setError("paywallConsentMissing");
     setBusy(interval);
     setError(null);
     try {
-      await startCheckout(interval, lang);
+      await startCheckout(interval, lang, consent);
       // The browser is on its way to Stripe; leave the button busy until it goes.
     } catch (err) {
       setBusy(null);
@@ -63,7 +68,25 @@ export function Paywall() {
         ))}
       </ul>
 
-      <div className="mt-xl flex max-w-(--container-sm) flex-col gap-sm">
+      <p className="mt-xl max-w-prose text-sm leading-24 text-muted">{t(trial ? "paywallTrial" : "paywallNoTrial")}</p>
+
+      <label className="mt-md flex max-w-(--container-sm) cursor-pointer items-start gap-ms text-sm leading-24 text-ink">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => {
+            setConsent(e.target.checked);
+            setError(null);
+          }}
+          className="mt-xs h-lg w-lg shrink-0 accent-patina"
+        />
+        <span>{t("paywallConsent")}</span>
+      </label>
+      <Link to={LEGAL_PATHS.terms} className="ml-2xl inline-flex min-h-tap items-center text-sm text-muted underline underline-offset-4 hover:text-ink">
+        {t("paywallTerms")}
+      </Link>
+
+      <div className="mt-sm flex max-w-(--container-sm) flex-col gap-sm">
         <Button variant="patina" size="lg" loading={busy === "year"} disabled={busy !== null} onClick={() => choose("year")}>
           {t("paywallYearly")}
           <span className="font-normal opacity-80">· {t("paywallYearlyNote")}</span>
@@ -78,7 +101,6 @@ export function Paywall() {
           {t(error)}
         </p>
       )}
-      <p className="mt-md max-w-prose text-sm leading-24 text-muted">{t(trial ? "paywallTrial" : "paywallNoTrial")}</p>
     </div>
   );
 }

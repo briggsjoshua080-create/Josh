@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Icon } from "./Icon";
+import { LegalLinks } from "./LegalLinks";
 
 /**
  * Pages that must open without being logged in (terms, privacy, and the pages
@@ -17,6 +18,9 @@ export function PublicPage({ children }: { children: ReactNode }) {
         {t("legalBack")}
       </Link>
       <div className="mt-md">{children}</div>
+      <footer className="mt-2xl">
+        <LegalLinks align="start" className="text-sm text-muted hover:text-ink" />
+      </footer>
     </main>
   );
 }
