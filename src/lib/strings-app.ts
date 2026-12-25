@@ -677,6 +677,10 @@ export const appStrings = {
     en: "Free trial until {date}. After that your plan is charged.",
     de: "Gratis testen bis {date}. Danach wird dein Abo berechnet.",
   },
+  planTrialEnding: {
+    en: "Cancelled. Pro stays until {date}, and nothing is charged.",
+    de: "Gekündigt. Pro bleibt bis {date}, es wird nichts abgebucht.",
+  },
   planActiveMonth: { en: "Pro, €5 a month. Renews on {date}.", de: "Pro, 5 € im Monat. Verlängert sich am {date}." },
   planActiveYear: { en: "Pro, €50 a year. Renews on {date}.", de: "Pro, 50 € im Jahr. Verlängert sich am {date}." },
   planActive: { en: "Pro. Renews on {date}.", de: "Pro. Verlängert sich am {date}." },

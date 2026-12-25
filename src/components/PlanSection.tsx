@@ -38,7 +38,8 @@ export function PlanSection() {
   let vars: Record<string, string> = {};
   if (plan?.pro) {
     if (plan.status === "past_due") line = "planPastDue";
-    else if (plan.status === "trialing") [line, vars] = ["planTrial", { date: date(plan.trialEnd) }];
+    // A cancelled trial must not say it will be charged.
+    else if (plan.status === "trialing") [line, vars] = [plan.cancelAtPeriodEnd ? "planTrialEnding" : "planTrial", { date: date(plan.trialEnd) }];
     else if (plan.cancelAtPeriodEnd) [line, vars] = ["planEnding", { date: date(plan.periodEnd) }];
     else {
       line = plan.interval === "year" ? "planActiveYear" : plan.interval === "month" ? "planActiveMonth" : "planActive";
