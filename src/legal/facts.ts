@@ -79,7 +79,7 @@ export const FACTS = {
 export type FactKey = keyof typeof FACTS;
 
 /** The date the texts were last revised, shown on every page. */
-export const LEGAL_UPDATED = "2026-12-19";
+export const LEGAL_UPDATED = "2026-12-25";
 
 /** "19. Dezember 2026" / "19 December 2026". */
 export function formatUpdated(lang: Lang): string {

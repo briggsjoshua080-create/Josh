@@ -1,7 +1,7 @@
 # Pro subscription: what the legal pages already promise
 
 The AGB, privacy notice and cookie page already describe the Pro subscription
-(5,00 EUR/month, 40,00 EUR/year, 7-day trial, Stripe Checkout). **No payment
+(5,00 EUR/month, 50,00 EUR/year, 48-hour trial, Stripe Checkout). **No payment
 code exists yet.** When it is built, it must do exactly the following, or the
 pages must change in the same change (legal-pages rules 1, 5 and 6).
 
