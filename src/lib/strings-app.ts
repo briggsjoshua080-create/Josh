@@ -634,4 +634,55 @@ export const appStrings = {
     en: "Your words are still here. This device may be out of storage space — free some up, then try again.",
     de: "Deine Aufnahme ist noch da. Möglicherweise ist der Speicher voll — gib etwas frei und versuch es erneut.",
   },
+
+  // Fakundiae Pro (paywall, plan section in Settings)
+  navPro: { en: "Pro", de: "Pro" },
+  paywallPerkLibrary: { en: "All scenarios and the technique library", de: "Alle Szenarien und die Techniken-Bibliothek" },
+  paywallPerkFeedback: { en: "Extended feedback after every take", de: "Erweitertes Feedback nach jeder Aufnahme" },
+  paywallPerkSwap: { en: "Swap your daily challenge", de: "Tagesaufgabe wechseln" },
+  paywallYearly: { en: "€50 a year", de: "50 € im Jahr" },
+  paywallYearlyNote: { en: "2 months free", de: "2 Monate gratis" },
+  paywallMonthly: { en: "€5 a month", de: "5 € im Monat" },
+  paywallTrial: {
+    en: "The first 48 hours are free. Cancel before they end and you pay nothing.",
+    de: "Die ersten 48 Stunden sind gratis. Kündige davor, und du zahlst nichts.",
+  },
+  paywallNoTrial: { en: "Cancel any time in Settings.", de: "Jederzeit in den Einstellungen kündbar." },
+  paywallError: {
+    en: "The payment page didn't open. Try again in a moment.",
+    de: "Die Zahlungsseite ließ sich nicht öffnen. Versuch es gleich noch einmal.",
+  },
+  paywallUnavailable: {
+    en: "Payments aren't switched on yet. Try again later.",
+    de: "Zahlungen sind noch nicht freigeschaltet. Versuch es später noch einmal.",
+  },
+  paywallChecking: { en: "Checking your plan…", de: "Dein Abo wird geprüft …" },
+  proLocked: { en: "Pro", de: "Pro" },
+  planTitle: { en: "Plan", de: "Abo" },
+  planFree: {
+    en: "Free. Scenarios, the library and extended feedback are part of Pro.",
+    de: "Kostenlos. Szenarien, Bibliothek und erweitertes Feedback gehören zu Pro.",
+  },
+  planSeePro: { en: "See Pro", de: "Pro ansehen" },
+  planTrial: {
+    en: "Free trial until {date}. After that your plan is charged.",
+    de: "Gratis testen bis {date}. Danach wird dein Abo berechnet.",
+  },
+  planActiveMonth: { en: "Pro, €5 a month. Renews on {date}.", de: "Pro, 5 € im Monat. Verlängert sich am {date}." },
+  planActiveYear: { en: "Pro, €50 a year. Renews on {date}.", de: "Pro, 50 € im Jahr. Verlängert sich am {date}." },
+  planActive: { en: "Pro. Renews on {date}.", de: "Pro. Verlängert sich am {date}." },
+  planEnding: { en: "Pro until {date}. It won't renew.", de: "Pro bis {date}. Keine Verlängerung." },
+  planPastDue: {
+    en: "Your last payment failed. Update your card to keep Pro.",
+    de: "Die letzte Zahlung ist fehlgeschlagen. Aktualisiere deine Karte, um Pro zu behalten.",
+  },
+  planManage: { en: "Manage subscription", de: "Abo verwalten" },
+  planManageFailed: {
+    en: "Couldn't open your subscription. Try again in a moment.",
+    de: "Dein Abo ließ sich nicht öffnen. Versuch es gleich noch einmal.",
+  },
+  accountDeleteBilling: {
+    en: "Your subscription couldn't be cancelled, so nothing was deleted. Try again in a moment.",
+    de: "Dein Abo ließ sich nicht kündigen, deshalb wurde nichts gelöscht. Versuch es gleich noch einmal.",
+  },
 } as const;

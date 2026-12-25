@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { getRedis } from "./redis.js";
+import { cancelForDeletedAccount } from "./billing.js";
 import { appUrl, linkMessage, passwordChangedMessage, resendMailer, type Lang, type Mailer } from "./mail.js";
 
 /**
@@ -208,13 +209,13 @@ async function recordFailure(store: Store, email: string, ip: string): Promise<v
 
 const sha = (v: string) => createHash("sha256").update(v).digest("hex");
 
-interface Authed {
+export interface Authed {
   email: string;
   user: StoredUser;
 }
 
 /** The account a sign-in token belongs to, or null if it is unknown, expired or voided. */
-async function authenticate(store: Store, token: unknown): Promise<Authed | null> {
+export async function authenticate(store: Store, token: unknown): Promise<Authed | null> {
   if (typeof token !== "string" || token.length < 32 || token.length > 128) return null;
   const rec = await store.get<string | { email: string; iat: number }>(tokenKey(token));
   if (!rec) return null;
@@ -313,7 +314,7 @@ export async function handleAccount(
       return json(200, { ok: true });
     }
     case "delete":
-      return deleteAccount(store, body);
+      return deleteAccount(store, ctx.env, body);
     default:
       return json(400, { error: "bad_request" });
   }
@@ -544,10 +545,18 @@ async function upload(store: Store, body: Record<string, unknown>): Promise<Out>
 }
 
 /** Deletes the account and every take stored for it (the reset in Settings, when signed in). */
-async function deleteAccount(store: Store, body: Record<string, unknown>): Promise<Out> {
+async function deleteAccount(store: Store, env: Env, body: Record<string, unknown>): Promise<Out> {
   const auth = await authenticate(store, body.token);
   if (!auth) return json(401, { error: "signed_out" });
   const { email } = auth;
+  // A Pro subscription must not keep billing after the account is gone. If it
+  // can't be cancelled right now, keep the account so nobody is charged for nothing.
+  try {
+    await cancelForDeletedAccount(store, env, email);
+  } catch (err) {
+    console.error("cancelling the subscription failed", err);
+    return json(502, { error: "billing_failed" });
+  }
   await store.del(
     `fk:user:${email}`,
     `fk:sess:${email}`,

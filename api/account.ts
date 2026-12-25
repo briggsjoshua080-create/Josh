@@ -49,6 +49,7 @@ export default async function handler(req: IncomingMessage, res: ResponseLike) {
         RESEND_API_KEY: process.env.RESEND_API_KEY,
         MAIL_FROM: process.env.MAIL_FROM,
         APP_URL: process.env.APP_URL,
+        STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
       },
       clientIp(req),
     );

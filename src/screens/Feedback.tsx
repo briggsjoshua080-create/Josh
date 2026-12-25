@@ -21,6 +21,7 @@ import { LoadError } from "@/components/LoadError";
 import { ParticleBurst } from "@/components/kokonut/ParticleBurst";
 import { MetricRadar, MetricRadarSkeleton } from "@/components/progress/MetricRadar";
 import { notifyLocalChange } from "@/lib/changes";
+import { usePlan } from "@/lib/plan";
 import { pauseRateReading, pauseReading, pitchReading, placementReading, runReading, volumeReading } from "@/lib/vocalReading";
 
 /** Pace meter domain: 60–220 wpm covers everything a human plausibly records. */
@@ -35,6 +36,7 @@ interface Earned {
 
 export function Feedback() {
   const { t, lang } = useI18n();
+  const { pro } = usePlan();
   const { id } = useParams();
   const [params] = useSearchParams();
   const fresh = params.get("fresh") === "1";
@@ -552,6 +554,16 @@ export function Feedback() {
       )}
 
       {/* ——— Everything else, folded away ——— */}
+      {!pro ? (
+        <Link
+          to="/pro"
+          className="snap-section mt-md box flex min-h-tap items-center justify-between gap-sm px-md py-sm text-sm font-medium text-muted hover:text-ink"
+          data-testid="more-detail-locked"
+        >
+          {t("moreDetail")}
+          <Icon name="lock" size={16} className="shrink-0" />
+        </Link>
+      ) : (
       <details className="disclosure snap-section mt-md box px-md py-sm" data-testid="more-detail">
         <summary className="flex min-h-tap cursor-pointer items-center justify-between gap-sm text-sm font-medium text-muted hover:text-ink">
           {t("moreDetail")}
@@ -712,6 +724,7 @@ export function Feedback() {
           <p className="lectern mt-sm text-base leading-28 text-ink/80">{session.transcript}</p>
         </div>
       </details>
+      )}
 
       <div className="mt-xl flex flex-col gap-sm pb-lg">
         <Link to="/progress" className={`w-full ${buttonClass("patina")}`}>
