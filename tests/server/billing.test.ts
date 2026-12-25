@@ -250,6 +250,15 @@ describe("webhook", () => {
     expect(out.status).toBe(400);
   });
 
+  // With flexible billing the customer portal sets cancel_at and leaves cancel_at_period_end false.
+  it("shows a portal cancellation, which only sets cancel_at, as ending", async () => {
+    const store = await linked();
+    await send(store, subscriptionEvent("customer.subscription.updated", 100, { status: "active", cancel_at: 2_000_000_000 }));
+    const token = await signedIn(store);
+    const plan = await billing(store, undefined, { action: "plan", token });
+    expect(plan.data).toMatchObject({ pro: true, cancelAtPeriodEnd: true, periodEnd: 2_000_000_000 });
+  });
+
   it("unlocks Pro when a trial starts, and records when it ends", async () => {
     const store = await linked();
     expect((await send(store, subscriptionEvent("customer.subscription.created", 100))).status).toBe(200);

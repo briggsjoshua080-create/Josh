@@ -267,7 +267,8 @@ function toEntitlement(sub: Stripe.Subscription, eventAt: number): Entitlement {
     status: sub.status,
     trialEnd: sub.trial_end ?? null,
     periodEnd,
-    cancelAtPeriodEnd: sub.cancel_at_period_end,
+    // A cancellation can arrive as either field: the portal sets cancel_at.
+    cancelAtPeriodEnd: sub.cancel_at_period_end || !!sub.cancel_at,
     interval: key === PRICE_KEYS.year ? "year" : key === PRICE_KEYS.month ? "month" : null,
     eventAt,
   };
