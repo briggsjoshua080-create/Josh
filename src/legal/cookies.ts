@@ -25,7 +25,6 @@ export function buildCookies(launched: boolean): LegalPage {
           ],
           items: [
             "fakundiae.account (localStorage): Ihre E-Mail-Adresse, Ihr Anmelde-Token und der Bestätigungsstatus der E-Mail-Adresse. Dient dazu, Sie angemeldet zu halten. Der Eintrag besteht bis zur Abmeldung oder zum Zurücksetzen Ihrer Daten; das Token ist höchstens ein Jahr gültig.",
-            "fakundiae.pro (localStorage): der zuletzt vom Server gemeldete Status Ihres Pro-Abonnements (Tarif und Laufzeit), sofern Pro angeboten wird. Der Eintrag gehört zu Ihrem Konto und wird bei jedem Start erneut vom Server abgefragt.",
             "orato.lang (localStorage): Ihre Sprachauswahl. Der Eintrag besteht bis zum Zurücksetzen Ihrer Daten.",
             "fakundiae.takeDraft.v1 (localStorage): der Entwurf der laufenden Übung, damit bei einer Unterbrechung nichts verloren geht. Er wird gelöscht, sobald die Übung gespeichert oder verworfen wird.",
             "fakundiae.plan (localStorage): ob Ihr Pro-Abonnement läuft und bis wann, damit die App sofort und auch ohne Verbindung weiß, was freigeschaltet ist. Gilt höchstens sieben Tage ohne neue Prüfung; bleibt, bis Sie sich abmelden oder Ihre Daten zurücksetzen.",
@@ -55,7 +54,7 @@ export function buildCookies(launched: boolean): LegalPage {
         {
           heading: "Löschung",
           paragraphs: [
-            "In den Einstellungen löscht die Funktion „Daten zurücksetzen“ alle genannten Einträge auf Ihrem Gerät sowie Ihr Konto auf dem Server. Sie können die Einträge auch in den Einstellungen Ihres Browsers entfernen; Sie müssen sich dann erneut anmelden. Weitere Informationen zur Verarbeitung Ihrer Daten enthält die Datenschutzerklärung.",
+            "In den Einstellungen löscht die Funktion „Daten zurücksetzen“ die genannten Einträge im localStorage, Ihren Übungsverlauf und Ihr Konto auf dem Server. Das bereits gezogene Tageswort und die Tagesaufgabe bleiben auf dem Gerät erhalten. App-Cache und sessionStorage werden dabei nicht entfernt. Sie können die Einträge auch in den Einstellungen Ihres Browsers entfernen; Sie müssen sich dann erneut anmelden. Weitere Informationen zur Verarbeitung Ihrer Daten enthält die Datenschutzerklärung.",
           ],
         },
       ],
@@ -76,7 +75,6 @@ export function buildCookies(launched: boolean): LegalPage {
           ],
           items: [
             "fakundiae.account (localStorage): your email address, your sign-in token and the confirmation status of your email address. It keeps you signed in. The entry remains until you sign out or reset your data; the token is valid for one year at most.",
-            "fakundiae.pro (localStorage): the most recent status of your Pro subscription (plan and term) reported by the server, where Pro is offered. The entry belongs to your account and is requested from the server again at every start.",
             "orato.lang (localStorage): your language selection. The entry remains until you reset your data.",
             "fakundiae.takeDraft.v1 (localStorage): the draft of the exercise in progress, so that nothing is lost if it is interrupted. It is deleted as soon as the exercise is saved or discarded.",
             "fakundiae.plan (localStorage): whether your Pro subscription is running and until when, so that the app knows at once, and offline, what is unlocked. Trusted for at most seven days without a new check; it stays until you log out or reset your data.",
@@ -106,7 +104,7 @@ export function buildCookies(launched: boolean): LegalPage {
         {
           heading: "Deletion",
           paragraphs: [
-            "In Settings, the function “Reset data” deletes all of the entries listed on your device and your account on the server. You may also remove the entries in your browser’s settings; you will then need to sign in again. Further information on the processing of your data is provided in the privacy notice.",
+            "In Settings, the function “Reset data” deletes the localStorage entries listed, your practice history and your account on the server. The word of the day and the daily challenge already drawn stay on your device. The app cache and sessionStorage are not removed. You may also remove the entries in your browser’s settings; you will then need to sign in again. Further information on the processing of your data is provided in the privacy notice.",
           ],
         },
       ],
