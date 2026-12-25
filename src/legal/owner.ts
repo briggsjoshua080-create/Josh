@@ -32,4 +32,4 @@ export function legalReady(o: typeof OWNER = OWNER): boolean {
 }
 
 /** The prices the terms, the landing page and Stripe must all agree on (EUR). */
-export const PRO_PRICES = { monthly: 5, yearly: 40, trialDays: 7 } as const;
+export const PRO_PRICES = { monthly: 5, yearly: 50, trialDays: 2 } as const;
