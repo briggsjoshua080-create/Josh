@@ -162,6 +162,7 @@ const en = {
 
   imprint: "Legal notice",
   terms: "Terms",
+  cancel: "Cancel contracts here",
   privacy: "Privacy",
   cookies: "Cookies",
   legalNav: "Legal",
@@ -326,6 +327,7 @@ const de: LandingCopy = {
 
   imprint: "Impressum",
   terms: "Nutzungsbedingungen",
+  cancel: "Verträge hier kündigen",
   privacy: "Datenschutz",
   cookies: "Cookies",
   legalNav: "Rechtliches",

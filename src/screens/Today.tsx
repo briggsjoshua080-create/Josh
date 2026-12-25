@@ -12,6 +12,7 @@ import { LoadError } from "@/components/LoadError";
 import { SnapSection } from "@/components/SnapSection";
 import { AnimatePresence, motion } from "motion/react";
 import { useToday } from "@/lib/useToday";
+import { usePlan } from "@/lib/plan";
 import { InstallNudge } from "@/components/InstallNudge";
 import type { Scenario, Session, WordEntry } from "@/lib/types";
 
@@ -235,6 +236,7 @@ function ChallengeCard({
   onRerolled: (scenario: Scenario) => void;
 }) {
   const { t, lang } = useI18n();
+  const { pro } = usePlan();
   const [busy, setBusy] = useState(false);
 
   const [rerollFailed, setRerollFailed] = useState(false);
@@ -275,15 +277,25 @@ function ChallengeCard({
         <span className="rounded-full border border-line px-sm py-xs text-xs font-medium">
           {t(DIFFICULTY_LABEL[scenario.difficulty])}
         </span>
-        <button
-          type="button"
-          onClick={reroll}
-          disabled={busy}
-          className="ml-auto flex min-h-tap shrink-0 items-center gap-sm whitespace-nowrap rounded-(--radius-pill) px-sm py-xs text-sm text-muted transition-colors hover:text-ink disabled:opacity-50"
-        >
-          <Icon name="refresh" size={16} className="text-gold/70" />
-          {t("newChallenge")}
-        </button>
+        {pro ? (
+          <button
+            type="button"
+            onClick={reroll}
+            disabled={busy}
+            className="ml-auto flex min-h-tap shrink-0 items-center gap-sm whitespace-nowrap rounded-(--radius-pill) px-sm py-xs text-sm text-muted transition-colors hover:text-ink disabled:opacity-50"
+          >
+            <Icon name="refresh" size={16} className="text-gold/70" />
+            {t("newChallenge")}
+          </button>
+        ) : (
+          <Link
+            to="/pro"
+            className="ml-auto flex min-h-tap shrink-0 items-center gap-sm whitespace-nowrap rounded-(--radius-pill) px-sm py-xs text-sm text-muted transition-colors hover:text-ink"
+          >
+            <Icon name="lock" size={16} className="text-gold/70" />
+            {t("newChallenge")}
+          </Link>
+        )}
       </div>
       {rerollFailed && (
         <p role="alert" className="mt-sm text-sm text-bad">

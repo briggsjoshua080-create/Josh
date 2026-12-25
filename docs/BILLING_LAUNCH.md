@@ -1,8 +1,9 @@
 # Pro subscription: what the legal pages already promise
 
 The AGB, privacy notice and cookie page already describe the Pro subscription
-(5,00 EUR/month, 50,00 EUR/year, 48-hour trial, Stripe Checkout). **No payment
-code exists yet.** When it is built, it must do exactly the following, or the
+(5,00 EUR/month, 50,00 EUR/year, 48-hour trial, Stripe Checkout). The
+payment code (server/billing.ts, api/billing.ts, api/stripe-webhook.ts) exists on
+the branch `claude/confident-lovelace-lo5af1` (cancel page, consent box and 18+ included). When it is built, it must do exactly the following, or the
 pages must change in the same change (legal-pages rules 1, 5 and 6).
 
 ## 1. The owner's facts (src/legal/owner.ts)
@@ -47,3 +48,8 @@ The payment feature must stay off while `legalReady()` is false.
 
 Have a lawyer read the AGB and the withdrawal notice once. The texts follow the
 statutory model wording but are not legal advice.
+
+## 5. Open before go-live
+
+- A lawyer checks the order button: in subscription mode Stripe's button cannot say "zahlungspflichtig bestellen".
+- The preview shares the live Upstash database. Delete the test keys (`fk:sub:*`, `fk:cus:*`, `fk:cusmail:*`) before switching to the live Stripe key.

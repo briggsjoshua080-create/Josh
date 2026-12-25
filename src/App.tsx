@@ -5,7 +5,9 @@ import { ResetPassword } from "./screens/ResetPassword";
 import { ConfirmEmail } from "./screens/ConfirmEmail";
 import { AuthScreen } from "./screens/AuthScreen";
 import { Terms, Privacy, Imprint, Cookies, LegalRedirect } from "./screens/Legal";
-import { LEGAL_PATHS, LEGACY_PATHS } from "./legal/pages";
+import { CANCEL_PATH, LEGAL_PATHS, LEGACY_PATHS } from "./legal/pages";
+import { PRO_ENABLED } from "./lib/plan";
+import { Cancel } from "./screens/Cancel";
 import { PublicPage } from "./components/PublicPage";
 import { useAccount } from "./lib/account";
 import { isStandalone } from "./lib/install";
@@ -33,7 +35,7 @@ const IN_APP = isAppPath(window.location.pathname);
  */
 const SENT_HOME =
   IN_APP &&
-  !/^\/app\/(agb|datenschutz|impressum|cookies|terms|privacy|imprint|reset|confirm)\/?$/.test(window.location.pathname) &&
+  !/^\/app\/(agb|datenschutz|impressum|cookies|terms|privacy|imprint|kuendigen|reset|confirm)\/?$/.test(window.location.pathname) &&
   !mayEnterApp({ signedIn: !!getSnapshot().account, installed: isStandalone() });
 
 /** Leaves the website for the app, keeping the rest of the address. */
@@ -99,6 +101,7 @@ export default function App() {
         {Object.entries(LEGACY_PATHS).map(([from, to]) => (
           <Route key={from} path={from} element={<LegalRedirect to={to} />} />
         ))}
+        {PRO_ENABLED && <Route path={CANCEL_PATH} element={<PublicPage><Cancel /></PublicPage>} />}
         <Route path="/reset" element={<PublicPage><ResetPassword /></PublicPage>} />
         <Route path="/confirm" element={<PublicPage><ConfirmEmail /></PublicPage>} />
         {IN_APP ? (

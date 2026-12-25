@@ -28,6 +28,7 @@ function routeNameKey(pathname: string) {
   if (pathname === "/library") return "navLibrary" as const;
   if (pathname === "/progress") return "navProgress" as const;
   if (pathname === "/settings") return "navSettings" as const;
+  if (pathname === "/pro") return "navPro" as const;
   if (pathname === "/session") return "routeSession" as const;
   if (pathname.startsWith("/feedback")) return "routeFeedback" as const;
   if (pathname === "/reset") return "routeReset" as const;
@@ -91,8 +92,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Swipe: left/right between tabs; right = back on the pushed screens
   // (Feedback, Settings). Session is left out — a stray swipe mid-take is costly.
   const tabIdx = TAB_ORDER.indexOf(pathname);
-  const canGoBack = /^\/(feedback\/|settings$|session$)/.test(pathname);
-  const swipeBack = /^\/(feedback\/|settings$)/.test(pathname);
+  const canGoBack = /^\/(feedback\/|settings$|pro$|session$)/.test(pathname);
+  const swipeBack = /^\/(feedback\/|settings$|pro$)/.test(pathname);
   function goBack() {
     // Opened straight on this screen (no earlier entry): fall back to Today.
     if (window.history.state?.idx > 0) navigate(-1);

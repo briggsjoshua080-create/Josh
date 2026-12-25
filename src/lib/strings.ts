@@ -136,6 +136,7 @@ export const strings = {
     de: "Nutzung auf eigene Gefahr. Fakundiae befindet sich noch in der Entwicklung.",
   },
   legalTerms: { en: "Terms of use", de: "Nutzungsbedingungen" },
+  legalCancel: { en: "Cancel contracts here", de: "Verträge hier kündigen" },
   legalPrivacy: { en: "Privacy notice", de: "Datenschutzerklärung" },
   legalImprint: { en: "Legal notice", de: "Impressum" },
   legalCookies: { en: "Cookies", de: "Cookies" },
