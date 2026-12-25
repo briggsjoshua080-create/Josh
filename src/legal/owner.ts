@@ -15,7 +15,7 @@ export const OWNER = {
   /** Legal form as registered with the trade office, e.g. "Einzelunternehmen". */
   business: "",
   /** "small" = Kleinunternehmer under § 19 UStG (no VAT); "vat" = charges VAT. */
-  taxMode: "" as "" | "small" | "vat",
+  taxMode: "small" as "" | "small" | "vat",
   /** The VAT ID (USt-IdNr.), needed when taxMode is "vat". */
   vatId: "",
   /** The Upstash database region, e.g. "eu-central-1 (Frankfurt)". Optional. */
