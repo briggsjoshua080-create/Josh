@@ -22,6 +22,8 @@ export function Paywall() {
   const [error, setError] = useState<StringKey | null>(null);
 
   const [consent, setConsent] = useState(false);
+  /** The chosen plan while the order summary is open. */
+  const [order, setOrder] = useState<Interval | null>(null);
 
   async function choose(interval: Interval) {
     if (busy) return;
@@ -68,39 +70,63 @@ export function Paywall() {
         ))}
       </ul>
 
-      <p className="mt-xl max-w-prose text-sm leading-24 text-muted">{t(trial ? "paywallTrial" : "paywallNoTrial")}</p>
-
-      <label className="mt-md flex max-w-(--container-sm) cursor-pointer items-start gap-ms text-sm leading-24 text-ink">
-        <input
-          type="checkbox"
-          checked={consent}
-          onChange={(e) => {
-            setConsent(e.target.checked);
-            setError(null);
-          }}
-          className="mt-xs h-lg w-lg shrink-0 accent-patina"
-        />
-        <span>{t("paywallConsent")}</span>
-      </label>
-      <Link to={LEGAL_PATHS.terms} className="ml-2xl inline-flex min-h-tap items-center text-sm text-muted underline underline-offset-4 hover:text-ink">
-        {t("paywallTerms")}
-      </Link>
-
-      {error && (
-        <p role="alert" className="mb-sm max-w-(--container-sm) rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
-          {t(error)}
-        </p>
+      {order ? (
+        <>
+          <h2 className="label-caps mt-xl">{t("orderTitle")}</h2>
+          <p className="mt-sm max-w-prose text-base leading-24 text-ink">{t(order === "year" ? "orderPriceYear" : "orderPriceMonth")}</p>
+          <p className="mt-sm max-w-prose text-sm leading-24 text-muted">{t(trial ? "paywallTrial" : "paywallNoTrial")}</p>
+          <label className="mt-md flex max-w-(--container-sm) cursor-pointer items-start gap-ms text-sm leading-24 text-ink">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => {
+                setConsent(e.target.checked);
+                setError(null);
+              }}
+              className="mt-xs h-lg w-lg shrink-0 accent-patina"
+            />
+            <span>{t("paywallConsent")}</span>
+          </label>
+          <Link to={LEGAL_PATHS.terms} className="ml-2xl inline-flex min-h-tap items-center text-sm text-muted underline underline-offset-4 hover:text-ink">
+            {t("paywallTerms")}
+          </Link>
+          {error && (
+            <p role="alert" className="mb-sm max-w-(--container-sm) rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
+              {t(error)}
+            </p>
+          )}
+          <div className="mt-sm flex max-w-(--container-sm) flex-col gap-sm">
+            <Button variant="patina" size="lg" loading={busy !== null} onClick={() => choose(order)}>
+              {t("orderSubmit")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="lg"
+              disabled={busy !== null}
+              onClick={() => {
+                setOrder(null);
+                setError(null);
+              }}
+            >
+              {t("orderBack")}
+            </Button>
+          </div>
+          <p className="mt-sm max-w-prose text-sm leading-24 text-muted">{t("orderNext")}</p>
+        </>
+      ) : (
+        <>
+          <p className="mt-xl max-w-prose text-sm leading-24 text-muted">{t(trial ? "paywallTrial" : "paywallNoTrial")}</p>
+          <div className="mt-md flex max-w-(--container-sm) flex-col gap-sm">
+            <Button variant="patina" size="lg" onClick={() => setOrder("year")}>
+              {t("paywallYearly")}
+              <span className="font-normal opacity-80">· {t("paywallYearlyNote")}</span>
+            </Button>
+            <Button variant="ghost" size="lg" onClick={() => setOrder("month")}>
+              {t("paywallMonthly")}
+            </Button>
+          </div>
+        </>
       )}
-      <div className="mt-sm flex max-w-(--container-sm) flex-col gap-sm">
-        <Button variant="patina" size="lg" loading={busy === "year"} disabled={busy !== null} onClick={() => choose("year")}>
-          {t("paywallYearly")}
-          <span className="font-normal opacity-80">· {t("paywallYearlyNote")}</span>
-        </Button>
-        <Button variant="ghost" size="lg" loading={busy === "month"} disabled={busy !== null} onClick={() => choose("month")}>
-          {t("paywallMonthly")}
-        </Button>
-      </div>
-
     </div>
   );
 }

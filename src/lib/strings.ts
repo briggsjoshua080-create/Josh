@@ -137,6 +137,7 @@ export const strings = {
   },
   legalTerms: { en: "Terms of use", de: "Nutzungsbedingungen" },
   legalCancel: { en: "Cancel contracts here", de: "Verträge hier kündigen" },
+  legalWithdraw: { en: "Withdraw from contract here", de: "Vertrag widerrufen" },
   legalPrivacy: { en: "Privacy notice", de: "Datenschutzerklärung" },
   legalImprint: { en: "Legal notice", de: "Impressum" },
   legalCookies: { en: "Cookies", de: "Cookies" },

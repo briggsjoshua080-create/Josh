@@ -35,6 +35,10 @@ The payment feature must stay off while `legalReady()` is false.
 8. **Minimum age 18** for buying Pro.
 9. **Tests:** remove the "ships no payment library" ban in `tests/legal/legal.test.ts` (it is there because no payment code exists), and keep the price test pinned to `PRO_PRICES` in `owner.ts`.
 
+10. **Withdrawal button** at `/widerrufen` (built). On each "PRÜFEN: Widerruf" mail:
+    check the 14 days, end the subscription in Stripe now, refund within 14 days.
+11. **Webhook** needs `RESEND_API_KEY` (and `MAIL_FROM`) to send the contract confirmation.
+
 ## 3. Stripe dashboard (owner, in this order)
 
 1. Activate the account (business details, bank account).

@@ -14,6 +14,9 @@ const en = {
   heroBody:
     "One speaking challenge a day. You talk, Fakundiae listens, and the coach tells you what worked, what didn’t, and how to say it better.",
   heroNote: "Free. English and German.",
+  heroNotePro: "Free to start. English and German.",
+  faqPro: { q: "Is it free?", a: "The daily challenge and the feedback are free. Pro adds all scenarios, the library and swapping your daily challenge for €5 a month or €50 a year." },
+  withdraw: "Withdraw from contract here",
 
   scenesTitle: "Five minutes a day, out loud",
   scenes: [
@@ -181,6 +184,9 @@ const de: LandingCopy = {
   heroBody:
     "Jeden Tag eine Sprechaufgabe. Du redest, Fakundiae hört zu, und der Coach sagt dir, was saß, was nicht und wie du es besser sagst.",
   heroNote: "Kostenlos. Auf Deutsch und Englisch.",
+  heroNotePro: "Kostenlos starten. Auf Deutsch und Englisch.",
+  faqPro: { q: "Kostet es etwas?", a: "Tagesaufgabe und Feedback sind kostenlos. Pro bringt alle Szenarien, die Bibliothek und den Tausch der Tagesaufgabe für 5 € im Monat oder 50 € im Jahr." },
+  withdraw: "Vertrag widerrufen",
 
   scenesTitle: "Fünf Minuten am Tag, laut",
   scenes: [

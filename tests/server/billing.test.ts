@@ -10,7 +10,7 @@ import {
   TRIAL_DAYS,
   type Entitlement,
 } from "../../server/billing";
-import { PRO_PRICES } from "../../src/legal/owner";
+import { legalReady, PRO_PRICES } from "../../src/legal/owner";
 import { memoryStore } from "../helpers/memoryStore";
 
 type Store = ReturnType<typeof memoryStore>;
@@ -88,7 +88,7 @@ describe("checkout", () => {
       mode: "subscription",
       customer: "cus_1",
       line_items: [{ price: `price_${PRICE_KEYS.year}`, quantity: 1 }],
-      subscription_data: { trial_period_days: TRIAL_DAYS, metadata: { consent: "terms,withdrawal_notice,age_18,immediate_start" } },
+      subscription_data: { trial_period_days: TRIAL_DAYS, metadata: { consent: "terms,withdrawal_notice,age_18,immediate_start,pro_rata_on_withdrawal" } },
       payment_method_collection: "always",
       locale: "de",
     });
@@ -203,6 +203,89 @@ describe("cancel button", () => {
     const { store, stripe } = await withSub();
     expect((await run(store, stripe, { ...notice, name: "" })).status).toBe(400);
     expect((await run(store, stripe, { ...notice, email: "nope" })).status).toBe(400);
+  });
+});
+
+describe("withdrawal button", () => {
+  const notice = { action: "withdraw", name: "Jo", email: "Josh@example.com", ordered: "", lang: "de" };
+  const run = async (store: Store, stripe: Stripe, body: unknown = notice) => {
+    const mails: { to: string; text: string }[] = [];
+    const out = await handleBilling(JSON.stringify(body), {}, "3.3.3.3", store, stripe, async (m) => void mails.push(m));
+    return { status: out.status, mails };
+  };
+
+  it("stops renewal without cancelling outright, and acknowledges with date and content", async () => {
+    const store = memoryStore();
+    await store.set("fk:cus:josh@example.com", "cus_1");
+    const { stripe, raw, calls } = fakeStripe();
+    const update = vi.fn(async () => ({ status: "active", items: { data: [{ current_period_end: 2_000_000_000 }] } }));
+    Object.assign(raw.subscriptions, { update });
+    const out = await run(store, stripe);
+    expect(out.status).toBe(200);
+    expect(update).toHaveBeenCalledWith("sub_1", { cancel_at_period_end: true });
+    expect(calls.cancelled).toEqual([]);
+    expect(out.mails.map((m) => m.to)).toEqual(["fakundiae@gmail.com", "josh@example.com"]);
+    expect(out.mails[1].text).toContain("Ich widerrufe");
+    expect(out.mails[1].text).toMatch(/\d{4} um \d{2}:\d{2}/);
+  });
+
+  it("needs a name and an email address", async () => {
+    expect((await run(memoryStore(), fakeStripe().stripe, { ...notice, name: "" })).status).toBe(400);
+  });
+});
+
+describe("contract confirmation", () => {
+  const real = new Stripe("sk_test_x");
+  const payload = JSON.stringify({
+    id: "evt_1",
+    object: "event",
+    type: "customer.subscription.created",
+    created: 100,
+    data: {
+      object: {
+        id: "sub_1",
+        customer: "cus_1",
+        status: "trialing",
+        trial_end: 2_000_000_000,
+        metadata: { lang: "de" },
+        items: { data: [{ price: { lookup_key: PRICE_KEYS.year } }] },
+      },
+    },
+  });
+  const send = (store: Store, mailer: (m: { to: string; text: string }) => Promise<void>) =>
+    handleStripeWebhook(
+      payload,
+      real.webhooks.generateTestHeaderString({ payload, secret: "whsec_test" }),
+      { STRIPE_WEBHOOK_SECRET: "whsec_test" },
+      store,
+      real,
+      mailer,
+    );
+
+  it("is sent once, with the withdrawal notice and form, and retried if the mail fails", async () => {
+    const store = memoryStore();
+    await store.set("fk:cusmail:cus_1", "josh@example.com");
+    expect((await send(store, async () => Promise.reject(new Error("down")))).status).toBe(500);
+    const mails: { to: string; text: string }[] = [];
+    const ok = async (m: { to: string; text: string }) => void mails.push(m);
+    await send(store, ok);
+    await send(store, ok);
+    expect(mails).toHaveLength(1);
+    for (const must of ["50,00 €", "Widerrufsbelehrung", "Muster-Widerrufsformular", "/widerrufen"]) {
+      expect(mails[0].text).toContain(must);
+    }
+  });
+});
+
+describe("live keys", () => {
+  it("take no money while a legal fact is missing", async () => {
+    const store = memoryStore();
+    const token = await signedIn(store);
+    const { stripe, calls } = fakeStripe();
+    const out = await handleBilling(JSON.stringify({ action: "checkout", token, consent: true }), { STRIPE_SECRET_KEY: "sk_live_x" }, "1.1.1.1", store, stripe);
+    // processorsConfirmed is still false in owner.ts
+    expect(out.status).toBe(legalReady() ? 200 : 503);
+    expect(calls.checkout).toHaveLength(legalReady() ? 1 : 0);
   });
 });
 

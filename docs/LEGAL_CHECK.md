@@ -1,6 +1,7 @@
 # Legal check of Fakundiae, including the Pro preview (25 December 2026)
 
-Checked: the code of branch `claude/confident-lovelace-lo5af1` (Pro preview).
+Checked: the code of branch `claude/confident-lovelace-lo5af1` (Pro preview). The findings
+numbered 1 to 5 were built afterwards on the same branch.
 This is not legal advice and not a lawyer's sign-off.
 
 How sure: **[law]** checked against the official EU text on eur-lex.europa.eu.
@@ -8,26 +9,23 @@ How sure: **[law]** checked against the official EU text on eur-lex.europa.eu.
 The German law site (gesetze-im-internet.de) could not be reached, so no German
 statute wording was verified directly.
 
-## Fix before Pro goes on sale
+## Built on the preview branch, to be tested
 
-1. **No withdrawal button.** Needed: "Vertrag widerrufen", then "Widerruf bestätigen",
-   with an emailed receipt showing content, date and time. The withdrawal notice
-   must then mention it. [law: Directive 2023/2673 Art. 11a; secondary: § 356a BGB,
-   in force 19 June 2026]
-2. **Order button does not say you pay.** Paywall buttons say "50 € im Jahr" and
-   Stripe's page says "Subscribe" or "Start trial". Without wording like
-   "zahlungspflichtig bestellen" the customer is not bound. Likely fix: an own
-   last step with price, term, renewal, cancellation and that button. A lawyer
-   should confirm this works with Stripe's page after it. [law: Directive 2011/83
-   Art. 8(2); secondary: § 312j BGB, OLG Düsseldorf 20 UKl 4/23]
-3. **No contract confirmation email.** The terms promise one; the code sends none.
-   It must contain the terms, withdrawal notice and model form. [law: Art. 8(7)]
-4. **Landing page says "no subscription".** The FAQ ("Kostet es etwas?") and
-   "Kostenlos." stay unchanged when Pro is on, which would be misleading.
-5. **`legalReady()` is never checked** by checkout, although BILLING_LAUNCH.md
-   says Pro must stay off while it is false.
-6. **No telephone number** (`OWNER.phone` is empty). [secondary/unchecked: needed
-   for consumer sales; courts differ for the withdrawal notice]
+1. Withdrawal button: "Vertrag widerrufen" in the footer, `/widerrufen`, receipt by email.
+   It switches renewal off; **you end the subscription and refund by hand** within
+   14 days (the mail to you says "PRÜFEN").
+2. Order step with price, terms of renewal and "Zahlungspflichtig bestellen".
+   A lawyer should still check it together with Stripe's page that follows.
+3. Contract confirmation email with the terms, withdrawal notice and model form.
+4. Landing page no longer says "no subscription" when Pro is on.
+5. With a live Stripe key, checkout is refused while `legalReady()` is false.
+
+## Still open before Pro goes on sale
+
+6. **No telephone number** (`OWNER.phone` is empty). Once filled in, it appears in the
+   legal notice and the withdrawal notice. [secondary/unchecked]
+- Test one purchase, one cancellation and one withdrawal on the preview with Stripe
+  test mode and real email delivery. None of this was run against Stripe or Resend.
 
 ## Fix now (live site)
 

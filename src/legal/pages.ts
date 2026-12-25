@@ -20,6 +20,9 @@ export const LEGAL_PATHS: Record<LegalPageId, string> = {
 /** The cancel button required by § 312k BGB; the AGB name this address. */
 export const CANCEL_PATH = "/kuendigen";
 
+/** The withdrawal button (Art. 11a of Directive 2011/83, § 356a BGB); the AGB name this address. */
+export const WITHDRAW_PATH = "/widerrufen";
+
 /** Old placeholder addresses that still resolve, so existing links keep working. */
 export const LEGACY_PATHS: Record<string, string> = {
   "/terms": LEGAL_PATHS.terms,

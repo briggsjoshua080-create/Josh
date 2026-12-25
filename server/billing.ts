@@ -3,6 +3,8 @@ import { getRedis } from "./redis.js";
 import { authenticate, type Env, type Out, type Store } from "./account.js";
 import { appUrl, resendMailer, type Lang, type Mailer } from "./mail.js";
 import { cancellationMessage, cancellationNotice } from "./cancelMail.js";
+import { contractMessage, withdrawalMessage, withdrawalNotice } from "./contractMail.js";
+import { legalReady } from "../src/legal/owner.js";
 
 /**
  * Fakundiae Pro: a Stripe subscription (5 € / month or 50 € / year, 48-hour
@@ -82,10 +84,11 @@ export async function handleBilling(
   if (!body || typeof body !== "object") return json(400, { error: "bad_request" });
 
   // Cancelling needs no sign-in: the law asks for a button anyone can reach (§ 312k BGB).
-  if (body.action === "cancel") {
+  if (body.action === "cancel" || body.action === "withdraw") {
     const mailer = mailerOverride ?? resendMailer(env);
     if (!mailer) return json(503, { error: "unavailable" });
-    return cancel(store, stripeOverride ?? getStripe(env), mailer, ip, body);
+    const handle = body.action === "cancel" ? cancel : withdraw;
+    return handle(store, stripeOverride ?? getStripe(env), mailer, ip, body);
   }
 
   const auth = await authenticate(store, body.token);
@@ -138,7 +141,9 @@ async function checkout(
   const interval: Interval = body.interval === "year" ? "year" : "month";
   // The one consent box: AGB and withdrawal notice, 18 or over, start right away.
   if (body.consent !== true) return json(400, { error: "consent_required" });
-  const metadata = { consent_at: new Date().toISOString(), consent: "terms,withdrawal_notice,age_18,immediate_start" };
+  // Real money is only taken once every legal fact is in owner.ts. Test keys stay usable.
+  if (/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY ?? "") && !legalReady()) return json(503, { error: "billing_unavailable" });
+  const metadata = { consent_at: new Date().toISOString(), consent: "terms,withdrawal_notice,age_18,immediate_start,pro_rata_on_withdrawal", lang: body.lang === "de" ? "de" : "en" };
   const existing = await store.get<Entitlement>(`fk:sub:${email}`);
   // Already subscribed: a second subscription would double-charge. Send them to the portal instead.
   if (isPro(existing)) return json(409, { error: "already_pro" });
@@ -253,6 +258,54 @@ async function cancel(
   return json(200, { received: received.toISOString() });
 }
 
+/* ————— The withdrawal button ————— */
+
+/**
+ * Art. 11a of Directive 2011/83 (§ 356a BGB). Anyone can send it, so nothing
+ * irreversible happens here: renewal is switched off, which the person can undo,
+ * and the owner checks the notice and refunds by hand.
+ */
+async function withdraw(
+  store: Store,
+  stripe: Stripe | null,
+  mailer: Mailer,
+  ip: string,
+  body: Record<string, unknown>,
+): Promise<Out> {
+  const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const email = text(body.email, 254).toLowerCase();
+  const name = text(body.name, 100);
+  const ordered = text(body.ordered, 40);
+  const lang: Lang = body.lang === "en" ? "en" : "de";
+  if (!name || !EMAIL.test(email)) return json(400, { error: "bad_request" });
+  if (
+    (await overLimit(store, `fk:withdrawip:${ip}`, 10, 60 * 60)) ||
+    (await overLimit(store, `fk:withdrawmail:${email}`, 5, 24 * 60 * 60))
+  ) {
+    return json(429, { error: "too_many_attempts" });
+  }
+
+  const received = new Date();
+  let found = false;
+  let failed = false;
+  try {
+    found = (await endAtPeriodEnd(store, stripe, email)) !== null;
+  } catch (err) {
+    console.error("stopping renewal after a withdrawal failed", err);
+    failed = true;
+  }
+
+  const notice = { name, email, ordered, received, lang };
+  try {
+    await mailer(withdrawalNotice({ ...notice, found, failed }));
+    await mailer(withdrawalMessage(notice));
+  } catch (err) {
+    console.error("withdrawal mail failed", err);
+    return json(502, { error: "mail_failed" });
+  }
+  return json(200, { received: received.toISOString() });
+}
+
 /* ————— Stripe → us ————— */
 
 function toEntitlement(sub: Stripe.Subscription, eventAt: number): Entitlement {
@@ -290,6 +343,7 @@ export async function handleStripeWebhook(
   env: Env,
   storeOverride?: Store,
   stripeOverride?: Stripe,
+  mailerOverride?: Mailer,
 ): Promise<Out> {
   const stripe = stripeOverride ?? getStripe(env);
   const secret = env.STRIPE_WEBHOOK_SECRET;
@@ -319,7 +373,29 @@ export async function handleStripeWebhook(
   const current = await store.get<Entitlement>(`fk:sub:${email}`);
   if (current && current.eventAt > eventAt) return json(200, { received: true });
 
-  await store.set(`fk:sub:${email}`, toEntitlement(sub, eventAt));
+  const entitlement = toEntitlement(sub, eventAt);
+  await store.set(`fk:sub:${email}`, entitlement);
+
+  // The contract confirmation on a durable medium, once per subscription.
+  const mailer = mailerOverride ?? resendMailer(env);
+  const sentKey = `fk:confirm:${sub.id}`;
+  if (mailer && (sub.status === "trialing" || sub.status === "active") && !(await store.get(sentKey))) {
+    try {
+      await mailer(
+        contractMessage({
+          to: email,
+          lang: sub.metadata?.lang === "en" ? "en" : "de",
+          interval: entitlement.interval,
+          trialEnd: sub.status === "trialing" ? entitlement.trialEnd : null,
+          concluded: new Date(eventAt),
+        }),
+      );
+    } catch (err) {
+      console.error("contract confirmation failed", err);
+      return json(500, { error: "mail_failed" }); // Stripe sends the event again
+    }
+    await store.set(sentKey, 1, { ex: 400 * 24 * 60 * 60 });
+  }
   return json(200, { received: true });
 }
 

@@ -42,6 +42,8 @@ export default async function handler(req: IncomingMessage, res: ResponseLike) {
         UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
         STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
         STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+        RESEND_API_KEY: process.env.RESEND_API_KEY,
+        MAIL_FROM: process.env.MAIL_FROM,
       },
     );
     send(res, out.status, out.body);

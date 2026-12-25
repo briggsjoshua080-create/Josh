@@ -1,6 +1,6 @@
-import type { Lang } from "@/lib/types";
-import type { LegalDoc, LegalSection } from "./types";
-import { OWNER, PRO_PRICES } from "./owner";
+import type { Lang } from "../lib/types.js";
+import type { LegalDoc, LegalSection } from "./types.js";
+import { OWNER, PRO_PRICES } from "./owner.js";
 
 /**
  * Facts the legal texts use, as `{key}` tokens, in both languages. The owner
@@ -73,6 +73,7 @@ export const FACTS = {
   },
   /** The public address of the cancellation page. */
   cancelUrl: both("https://www.fakundiae.com/kuendigen"),
+  withdrawUrl: both("https://www.fakundiae.com/widerrufen"),
   termsUrl: both("https://www.fakundiae.com/agb"),
 } as const;
 

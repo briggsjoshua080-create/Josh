@@ -1,4 +1,4 @@
-import type { LegalPage, LegalSection } from "./types";
+import type { LegalPage, LegalSection } from "./types.js";
 
 /**
  * Allgemeine Geschäftsbedingungen (German law). They are written ahead of the
@@ -20,7 +20,7 @@ export function buildTerms(launched: boolean): LegalPage {
     {
       heading: "Vertragsschluss",
       paragraphs: [
-        "Die Darstellung der Tarife ist kein verbindliches Angebot. Mit dem Abschluss des Bestellvorgangs auf der Bezahlseite von Stripe und dem Klick auf die Schaltfläche, die eine Zahlungspflicht auslöst, geben Sie ein verbindliches Angebot zum Abschluss eines Pro-Abonnements ab. Der Vertrag kommt zustande, wenn der Anbieter Pro für Ihr Konto freischaltet; hierüber erhalten Sie eine Bestätigung per E-Mail. Eingabefehler können Sie bis zum Absenden im Bestellformular berichtigen. Diese Bedingungen können Sie jederzeit unter {termsUrl} abrufen und ausdrucken. Pro kann nur erwerben, wer mindestens {minAgePaid} Jahre alt ist.",
+        "Die Darstellung der Tarife ist kein verbindliches Angebot. Mit dem Klick auf „Zahlungspflichtig bestellen“ und dem anschließenden Abschluss auf der Bezahlseite von Stripe geben Sie ein verbindliches Angebot zum Abschluss eines Pro-Abonnements ab. Der Vertrag kommt zustande, wenn der Anbieter Pro für Ihr Konto freischaltet; hierüber erhalten Sie eine Bestätigung per E-Mail. Eingabefehler können Sie bis zum Absenden im Bestellformular berichtigen. Diese Bedingungen können Sie jederzeit unter {termsUrl} abrufen und ausdrucken. Pro kann nur erwerben, wer mindestens {minAgePaid} Jahre alt ist.",
       ],
     },
     {
@@ -42,6 +42,8 @@ export function buildTerms(launched: boolean): LegalPage {
       paragraphs: [
         "Widerrufsrecht: Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.",
         "Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({provider}, E-Mail: {email}) mittels einer eindeutigen Erklärung, z. B. eines mit der Post versandten Briefes oder einer E-Mail, über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.",
+        "Sie können Ihr Widerrufsrecht auch online ausüben: über die Schaltfläche „Vertrag widerrufen“ auf jeder Seite von Fakundiae ({withdrawUrl}). Machen Sie davon Gebrauch, so übermitteln wir Ihnen unverzüglich per E-Mail eine Empfangsbestätigung mit dem Inhalt Ihrer Widerrufserklärung sowie Datum und Uhrzeit ihres Eingangs.",
+        "Telefonisch erreichen Sie uns unter {phone}.",
         "Folgen des Widerrufs: Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben. Haben Sie verlangt, dass die Dienstleistung während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.",
       ],
     },
@@ -73,7 +75,7 @@ export function buildTerms(launched: boolean): LegalPage {
     {
       heading: "Formation of the contract",
       paragraphs: [
-        "The presentation of the plans is not a binding offer. By completing the order process on Stripe’s payment page and clicking the button that triggers an obligation to pay, you submit a binding offer to enter into a Pro subscription. The contract is formed when the Provider activates Pro for your account; you will receive a confirmation by email. You may correct input errors in the order form until you submit it. You may retrieve and print these terms at any time at {termsUrl}. Only persons aged {minAgePaid} or over may purchase Pro.",
+        "The presentation of the plans is not a binding offer. By clicking “Order with obligation to pay” and then completing the order on Stripe’s payment page, you submit a binding offer to enter into a Pro subscription. The contract is formed when the Provider activates Pro for your account; you will receive a confirmation by email. You may correct input errors in the order form until you submit it. You may retrieve and print these terms at any time at {termsUrl}. Only persons aged {minAgePaid} or over may purchase Pro.",
       ],
     },
     {
@@ -95,6 +97,8 @@ export function buildTerms(launched: boolean): LegalPage {
       paragraphs: [
         "Right of withdrawal: You have the right to withdraw from this contract within fourteen days without giving any reason. The withdrawal period is fourteen days from the day of the conclusion of the contract.",
         "To exercise your right of withdrawal, you must inform us ({provider}, email: {email}) of your decision to withdraw from this contract by an unequivocal statement, for example a letter sent by post or an email. You may use the model withdrawal form below, but it is not obligatory. To meet the withdrawal deadline, it is sufficient to send your communication concerning the exercise of the right of withdrawal before the withdrawal period has expired.",
+        "You may also exercise your right of withdrawal online: use the button “Withdraw from contract here” (German: “Vertrag widerrufen”) on every page of Fakundiae ({withdrawUrl}). If you do, we will send you without delay by email an acknowledgement of receipt stating the content of your withdrawal and the date and time it was received.",
+        "You can reach us by telephone on {phone}.",
         "Effects of withdrawal: If you withdraw from this contract, we shall reimburse all payments received from you without undue delay and in any event not later than fourteen days from the day on which we are informed of your decision to withdraw. We will carry out the reimbursement using the same means of payment you used for the initial transaction. If you requested that the service begin during the withdrawal period, you shall pay us a reasonable amount corresponding to the proportion of the services already provided up to the time you informed us of your withdrawal, in comparison with the full coverage of the services provided for in the contract.",
       ],
     },

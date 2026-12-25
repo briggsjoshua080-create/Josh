@@ -5,9 +5,10 @@ import { ResetPassword } from "./screens/ResetPassword";
 import { ConfirmEmail } from "./screens/ConfirmEmail";
 import { AuthScreen } from "./screens/AuthScreen";
 import { Terms, Privacy, Imprint, Cookies, LegalRedirect } from "./screens/Legal";
-import { CANCEL_PATH, LEGAL_PATHS, LEGACY_PATHS } from "./legal/pages";
+import { CANCEL_PATH, LEGAL_PATHS, LEGACY_PATHS, WITHDRAW_PATH } from "./legal/pages";
 import { PRO_ENABLED } from "./lib/plan";
 import { Cancel } from "./screens/Cancel";
+import { Withdraw } from "./screens/Withdraw";
 import { PublicPage } from "./components/PublicPage";
 import { useAccount } from "./lib/account";
 import { isStandalone } from "./lib/install";
@@ -102,6 +103,7 @@ export default function App() {
           <Route key={from} path={from} element={<LegalRedirect to={to} />} />
         ))}
         {PRO_ENABLED && <Route path={CANCEL_PATH} element={<PublicPage><Cancel /></PublicPage>} />}
+        {PRO_ENABLED && <Route path={WITHDRAW_PATH} element={<PublicPage><Withdraw /></PublicPage>} />}
         <Route path="/reset" element={<PublicPage><ResetPassword /></PublicPage>} />
         <Route path="/confirm" element={<PublicPage><ConfirmEmail /></PublicPage>} />
         {IN_APP ? (

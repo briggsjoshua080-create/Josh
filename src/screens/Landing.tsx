@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { CANCEL_PATH, LEGAL_PATHS } from "@/legal/pages";
+import { CANCEL_PATH, LEGAL_PATHS, WITHDRAW_PATH } from "@/legal/pages";
 import { PRO_ENABLED } from "@/lib/plan";
 import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { useI18n } from "@/lib/i18n";
@@ -59,7 +59,7 @@ function Hero({ c, ctaRef }: { c: LandingCopy; ctaRef: React.RefObject<HTMLDivEl
             <a href={appHref("/signin")} className={buttonClass("patina", "lg")}>
               {c.getApp}
             </a>
-            <p className="text-sm text-faint">{c.heroNote}</p>
+            <p className="text-sm text-faint">{PRO_ENABLED ? c.heroNotePro : c.heroNote}</p>
           </motion.div>
         </div>
         <FakundiaeMark className="landing-hero-mark" />
@@ -157,7 +157,7 @@ function Faq({ c }: { c: LandingCopy }) {
         {c.faqTitle}
       </h2>
       <div className="max-w-[46rem]">
-        {c.faq.map((item) => (
+        {(PRO_ENABLED ? [c.faqPro, ...c.faq.slice(1)] : c.faq).map((item) => (
           <details key={item.q} className="disclosure border-b hairline">
             <summary className="flex min-h-cta cursor-pointer list-none items-center justify-between gap-md py-ms text-lg text-ink hover:text-accent">
               {item.q}
@@ -267,9 +267,14 @@ function LandingPage() {
             </Link>
           ))}
           {PRO_ENABLED && (
-            <Link to={CANCEL_PATH} className="inline-flex min-h-tap items-center hover:text-ink">
-              {c.cancel}
-            </Link>
+            <>
+              <Link to={CANCEL_PATH} className="inline-flex min-h-tap items-center hover:text-ink">
+                {c.cancel}
+              </Link>
+              <Link to={WITHDRAW_PATH} className="inline-flex min-h-tap items-center hover:text-ink">
+                {c.withdraw}
+              </Link>
+            </>
           )}
         </nav>
       </footer>

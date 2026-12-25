@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { CANCEL_PATH, LEGAL_PATHS } from "@/legal/pages";
+import { CANCEL_PATH, LEGAL_PATHS, WITHDRAW_PATH } from "@/legal/pages";
 import { PRO_ENABLED } from "@/lib/plan";
 import type { StringKey } from "@/lib/strings";
 import type { LegalPageId } from "@/legal/types";
@@ -23,9 +23,14 @@ export function LegalLinks({ className = "", align = "center" }: { className?: s
         </Link>
       ))}
       {PRO_ENABLED && (
-        <Link to={CANCEL_PATH} className={`inline-flex min-h-tap items-center ${className}`}>
-          {t("legalCancel")}
-        </Link>
+        <>
+          <Link to={CANCEL_PATH} className={`inline-flex min-h-tap items-center ${className}`}>
+            {t("legalCancel")}
+          </Link>
+          <Link to={WITHDRAW_PATH} className={`inline-flex min-h-tap items-center ${className}`}>
+            {t("legalWithdraw")}
+          </Link>
+        </>
       )}
     </nav>
   );
