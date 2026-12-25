@@ -548,8 +548,6 @@ export const appStrings = {
   accountSignOutWorking: { en: "Signing out…", de: "Abmeldung läuft…" },
   routeReset: { en: "New password", de: "Neues Passwort" },
   routeConfirm: { en: "Email confirmation", de: "E-Mail-Bestätigung" },
-  settingsPrivacyTitle: { en: "Privacy", de: "Datenschutz" },
-  settingsPrivacyBody: { en: "Sessions, scores and transcripts are stored on this device and in your account. For feedback, the transcript text is sent to Anthropic (the maker of Claude) and is not kept by Fakundiae. Your browser's speech recognition may send audio to its own provider (Chrome uses Google).", de: "Übungen, Bewertungen und Transkripte liegen auf diesem Gerät und in deinem Konto. Für das Feedback geht der Transkript-Text an Anthropic (Hersteller von Claude); Fakundiae speichert ihn nicht. Die Spracherkennung deines Browsers sendet Audio eventuell an ihren Anbieter (Chrome nutzt Google)." },
   settingsLanguage: { en: "Language", de: "Sprache" },
   settingsDataTitle: { en: "Data", de: "Daten" },
   resetDataTitle: { en: "Reset app data", de: "App-Daten zurücksetzen" },
