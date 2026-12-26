@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/CountUp";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { useI18n } from "@/lib/i18n";
@@ -406,7 +407,7 @@ export function MetricRadar({
           <span className="text-base font-medium text-vellum">{t(METRIC_META[selected].nameKey)}</span>
           {detail.score !== null && (
             <span className="tnum flex items-baseline gap-xs text-base font-semibold" style={{ color: detail.color }}>
-              {detail.score} · <GradeLetter grade={letterGrade(detail.score)} />
+              <CountUp value={detail.score} /> · <GradeLetter grade={letterGrade(detail.score)} />
             </span>
           )}
           {detail.delta !== null && (
