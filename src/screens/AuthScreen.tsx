@@ -129,7 +129,7 @@ export function AuthScreen() {
   }
 
   const errorLine = error && (
-    <p role="alert" className="rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
+    <p role="alert" className="rounded-(--radius-control) bg-bad/10 px-md py-ms text-base text-bad">
       {t(error)}
     </p>
   );
@@ -141,7 +141,7 @@ export function AuthScreen() {
       <button
         type="button"
         onClick={() => goTo("email")}
-        className="min-h-tap shrink-0 text-sm text-muted underline underline-offset-4 hover:text-ink"
+        className="min-h-tap shrink-0 text-base text-muted underline underline-offset-4 hover:text-ink"
       >
         {t("authChange")}
       </button>
@@ -154,7 +154,7 @@ export function AuthScreen() {
     props: { type: string; value: string; set: (v: string) => void; autoComplete: string; autoFocus?: boolean },
   ) => (
     <div className="flex flex-col gap-sm">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="text-xs font-medium text-ink">
         {t(label)}
       </label>
       <input
@@ -186,12 +186,12 @@ export function AuthScreen() {
       <div className="flex flex-col gap-md">
         <div>
           <h1 className="text-base font-medium text-ink">{t("accountUnverifiedTitle")}</h1>
-          <p className="mt-xs text-sm leading-24 text-muted">
+          <p className="mt-xs text-base text-muted">
             {t("accountUnverifiedBody", { email: account.email })}
           </p>
         </div>
         {note && (
-          <p role="status" className="text-sm text-muted">
+          <p role="status" className="text-base text-muted">
             {t(note)}
           </p>
         )}
@@ -227,7 +227,7 @@ export function AuthScreen() {
           type="button"
           disabled={busy}
           onClick={() => void run(() => signOut())}
-          className="min-h-tap self-start text-sm text-muted underline underline-offset-4 hover:text-ink"
+          className="min-h-tap self-start text-base text-muted underline underline-offset-4 hover:text-ink"
         >
           {t("accountOtherEmail")}
         </button>
@@ -264,7 +264,7 @@ export function AuthScreen() {
         <button
           type="button"
           onClick={() => goTo("forgot")}
-          className="min-h-tap self-start text-sm text-muted underline underline-offset-4 hover:text-ink"
+          className="min-h-tap self-start text-base text-muted underline underline-offset-4 hover:text-ink"
         >
           {t("accountForgot")}
         </button>
@@ -274,7 +274,7 @@ export function AuthScreen() {
     body = (
       <form onSubmit={submitCreate} className="flex flex-col gap-md" noValidate>
         {emailRow}
-        <p className="text-sm text-muted">{t("authNewHint")}</p>
+        <p className="text-base text-muted">{t("authNewHint")}</p>
         <PasswordField
           id="auth-password"
           label="accountPassword"
@@ -295,7 +295,7 @@ export function AuthScreen() {
           autoComplete="new-password"
         />
         {errorLine}
-        <p className="text-sm leading-24 text-muted">
+        <p className="text-base text-muted">
           {withParts(t("authConsent"), {
             terms: (
               <Link to={LEGAL_PATHS.terms} className={LINK}>
@@ -317,7 +317,7 @@ export function AuthScreen() {
   } else if (step === "forgot") {
     body = (
       <form onSubmit={submitForgot} className="flex flex-col gap-md" noValidate>
-        <p className="text-sm leading-24 text-muted">{t("accountForgotIntro")}</p>
+        <p className="text-base text-muted">{t("accountForgotIntro")}</p>
         {emailField}
         {errorLine}
         <Button type="submit" size="lg" variant="patina" className="w-full" loading={busy} disabled={!email.trim()}>
@@ -328,7 +328,7 @@ export function AuthScreen() {
   } else {
     body = (
       <div className="flex flex-col gap-md">
-        <p role="status" className="text-base leading-28 text-ink">
+        <p role="status" className="text-base text-ink">
           {t("accountForgotSent", { email: email.trim() })}
         </p>
         <Button size="lg" variant="ghost" className="w-full" onClick={() => goTo("login")}>
@@ -346,7 +346,7 @@ export function AuthScreen() {
             <button
               type="button"
               onClick={() => goTo(BACK[step])}
-              className="-ml-sm inline-flex min-h-tap items-center gap-xs px-sm text-sm text-muted hover:text-ink"
+              className="-ml-sm inline-flex min-h-tap items-center gap-xs px-sm text-base text-muted hover:text-ink"
             >
               <Icon name="back" size={20} />
               {t("authBack")}
@@ -360,7 +360,7 @@ export function AuthScreen() {
 
         {body}
 
-        <footer className="mt-xl text-center text-sm leading-24 text-muted">
+        <footer className="mt-xl text-center text-base text-muted">
           <p>{t("authDevNote")}</p>
           <LegalLinks className={LINK} />
         </footer>

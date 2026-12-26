@@ -86,8 +86,8 @@ export function Today() {
 
       {/* Challenge */}
       <SnapSection>
-        <h1 className="text-2xl font-semibold text-ink">{t("dayLabel", { n: state.day })}</h1>
-        <p className="mt-xs text-sm text-muted">{t("todayChallenge")}</p>
+        <h1 className="text-3xl font-semibold text-ink">{t("dayLabel", { n: state.day })}</h1>
+        <p className="mt-xs text-xs text-muted">{t("todayChallenge")}</p>
         {state.doneToday ? (
           <div className="mt-sm">
             <div className="box flex items-center gap-sm p-md">
@@ -96,7 +96,7 @@ export function Today() {
               </span>
               <div>
                 <p className="font-medium text-ink">{t("doneToday", { n: state.day })}</p>
-                <p className="mt-xs text-sm text-muted">{t("doneTodaySub")}</p>
+                <p className="mt-xs text-xs text-muted">{t("doneTodaySub")}</p>
               </div>
             </div>
             <div className="mt-md flex flex-col gap-sm">
@@ -105,7 +105,7 @@ export function Today() {
                   {t("reviewFeedback")}
                 </Button>
               )}
-              <Link to="/scenarios" className="inline-flex min-h-tap items-center justify-center text-center text-sm text-muted hover:text-ink underline underline-offset-4">
+              <Link to="/scenarios" className="inline-flex min-h-tap items-center justify-center text-center text-base text-muted hover:text-ink underline underline-offset-4">
                 {t("practiceScenario")}
               </Link>
             </div>
@@ -207,15 +207,15 @@ function DailyTips() {
                 </span>
               </button>
               <div className="min-w-0">
-                <p className="text-sm font-medium text-accent-dim">{tip.title[lang]}</p>
-                <p className="mt-xs text-sm leading-24 text-ink/85">{tip.body[lang]}</p>
+                <p className="text-base font-medium text-accent-dim">{tip.title[lang]}</p>
+                <p className="mt-xs text-base text-ink/85">{tip.body[lang]}</p>
               </div>
             </li>
           );
         })}
       </ul>
       {failed && (
-        <p role="alert" className="mt-sm text-sm text-bad">
+        <p role="alert" className="mt-sm text-base text-bad">
           {t("tipSaveFailed")}
         </p>
       )}
@@ -260,10 +260,10 @@ function ChallengeCard({
   return (
     <>
       <div className="box box-raised mt-sm p-md">
-        <h3 className="lectern text-2xl lg:text-3xl text-ink">{scenario.title[lang]}</h3>
-        <p className="lectern mt-md text-lg leading-28 text-ink/90">{scenario.prompt[lang]}</p>
+        <h3 className="lectern text-xl lg:text-3xl text-ink">{scenario.title[lang]}</h3>
+        <p className="lectern mt-md text-base text-ink/90">{scenario.prompt[lang]}</p>
       </div>
-      <div className="mt-md flex flex-wrap items-center gap-x-sm gap-y-sm text-sm text-muted">
+      <div className="mt-md flex flex-wrap items-center gap-x-sm gap-y-sm text-xs text-muted">
         <span className="flex items-center gap-sm">
           <Icon name="clock" size={16} />
           {t("targetLength", {
@@ -279,14 +279,14 @@ function ChallengeCard({
           type="button"
           onClick={reroll}
           disabled={busy}
-          className="ml-auto flex min-h-tap shrink-0 items-center gap-sm whitespace-nowrap rounded-(--radius-pill) px-sm py-xs text-sm text-muted transition-colors hover:text-ink disabled:opacity-50"
+          className="ml-auto flex min-h-tap shrink-0 items-center gap-sm whitespace-nowrap rounded-(--radius-pill) px-sm py-xs text-xs text-muted transition-colors hover:text-ink disabled:opacity-50"
         >
           <Icon name="refresh" size={16} className="text-gold/70" />
           {t("newChallenge")}
         </button>
       </div>
       {rerollFailed && (
-        <p role="alert" className="mt-sm text-sm text-bad">
+        <p role="alert" className="mt-sm text-base text-bad">
           {t("rerollFailed")}
         </p>
       )}
@@ -322,10 +322,10 @@ function WordOfDay({ word }: { word: WordEntry }) {
         className="flex w-full items-center gap-sm p-md text-left"
       >
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-sm">
-          <span className="lectern text-2xl text-ink" style={{ overflowWrap: "break-word" }}>
+          <span className="lectern text-xl text-ink" style={{ overflowWrap: "break-word" }}>
             {word.word}
           </span>
-          <span className="text-sm text-champagne">{word.pronunciation}</span>
+          <span className="text-xs text-champagne">{word.pronunciation}</span>
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-xs text-xs font-medium text-patina-light">
           {!open && t("wordRevealHint")}
@@ -344,14 +344,14 @@ function WordOfDay({ word }: { word: WordEntry }) {
             className="overflow-hidden"
           >
             <div className="max-w-prose px-md pb-md">
-              <p className="text-sm italic text-muted">{word.pos}</p>
+              <p className="text-xs italic text-muted">{word.pos}</p>
               <p className="mt-xs text-base text-ink/90" style={{ overflowWrap: "break-word" }}>
                 {word.definition}
               </p>
               <p className="lectern mt-sm text-base text-muted" style={{ overflowWrap: "break-word" }}>
                 {quoted(word.example, lang)}
               </p>
-              <p className="mt-sm text-sm text-accent-dim">{t("wordOfDayHint")}</p>
+              <p className="mt-sm text-base text-accent-dim">{t("wordOfDayHint")}</p>
             </div>
           </motion.div>
         )}

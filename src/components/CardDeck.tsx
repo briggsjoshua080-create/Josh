@@ -79,7 +79,7 @@ export function CardDeck<T>({ items, keyOf, renderCard, renderAction }: CardDeck
       {/* Non-gesture navigation + position */}
       <div className="mt-md flex items-center justify-center gap-md">
         <DeckArrow dir="up" label={t("deckPrev")} onClick={() => go(-1)} disabled={index === 0} />
-        <span className="tnum text-sm text-muted">
+        <span className="tnum text-xs text-muted">
           {index + 1} / {n}
         </span>
         <DeckArrow dir="down" label={t("deckNext")} onClick={() => go(1)} disabled={index === n - 1} />

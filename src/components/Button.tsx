@@ -35,7 +35,7 @@ const VARIANTS: Record<string, string> = {
 // growing. Padding keeps the single-line height identical to before.
 const SIZES: Record<string, string> = {
   md: "min-h-tap py-ms px-md text-base",
-  lg: "min-h-cta py-ms px-lg text-lg",
+  lg: "min-h-cta py-ms px-lg text-base",
 };
 
 /**

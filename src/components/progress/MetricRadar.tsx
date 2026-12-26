@@ -286,7 +286,7 @@ export function MetricRadar({
 
   if (!primary) {
     return (
-      <p className="box-border py-xl text-center text-sm text-claret-light" style={{ overflowWrap: "break-word" }}>
+      <p className="box-border py-xl text-center text-base text-claret-light" style={{ overflowWrap: "break-word" }}>
         {t("radarEmpty")}
       </p>
     );
@@ -326,11 +326,11 @@ export function MetricRadar({
           only appears with a comparison. */}
       {overlay && overlayLabel && (
         <div className="flex flex-wrap items-center justify-center gap-x-md gap-y-xs">
-          <span className="flex items-center gap-sm text-[11px] leading-16 text-muted">
+          <span className="flex items-center gap-sm text-xs text-muted">
             <span aria-hidden="true" className="inline-block h-[3px] w-dot rounded-full bg-gold" />
             {primaryLabel}
           </span>
-          <span className="flex items-center gap-sm text-[11px] leading-16 text-muted">
+          <span className="flex items-center gap-sm text-xs text-muted">
             <span aria-hidden="true" className="inline-block h-0 w-dot border-t-2 border-dashed border-bronze" />
             {overlayLabel}
           </span>
@@ -403,9 +403,9 @@ export function MetricRadar({
         style={{ minHeight: 96 }}
       >
         <div className="flex flex-wrap items-baseline gap-x-sm gap-y-xs">
-          <span className="text-[15px] leading-20 font-medium text-vellum">{t(METRIC_META[selected].nameKey)}</span>
+          <span className="text-base font-medium text-vellum">{t(METRIC_META[selected].nameKey)}</span>
           {detail.score !== null && (
-            <span className="tnum flex items-baseline gap-xs text-[15px] leading-20 font-semibold" style={{ color: detail.color }}>
+            <span className="tnum flex items-baseline gap-xs text-base font-semibold" style={{ color: detail.color }}>
               {detail.score} · <GradeLetter grade={letterGrade(detail.score)} />
             </span>
           )}
@@ -422,7 +422,7 @@ export function MetricRadar({
           </p>
         )}
         <p
-          className={`mt-sm text-[13px] leading-20 ${detail.sentence ? "text-gold" : "text-claret-light"}`}
+          className={`mt-sm text-xs ${detail.sentence ? "text-gold" : "text-claret-light"}`}
           style={{ overflowWrap: "anywhere" }}
         >
           {detail.sentence ?? t("metricNoNote")}

@@ -32,12 +32,12 @@ export function ConfirmEmail() {
 
   return (
     <div className="pt-md lg:pt-0">
-      <h1 className="text-2xl font-semibold text-ink">{t("confirmPageTitle")}</h1>
+      <h1 className="text-3xl font-semibold text-ink">{t("confirmPageTitle")}</h1>
       {state === "working" ? (
         <SlowLoader label={t("authChecking")} className="mt-sm justify-start" />
       ) : state === "done" ? (
         <>
-          <p role="status" className="mt-sm max-w-prose text-base leading-28 text-ink">
+          <p role="status" className="mt-sm max-w-prose text-base text-ink">
             {t("confirmPageDone")}
           </p>
           {/* These pages open on the website (emailed links); the app is at /app. */}
@@ -46,7 +46,7 @@ export function ConfirmEmail() {
           </a>
         </>
       ) : (
-        <p role="alert" className="mt-sm max-w-prose text-base leading-28 text-ink">
+        <p role="alert" className="mt-sm max-w-prose text-base text-ink">
           {t(state)}
         </p>
       )}

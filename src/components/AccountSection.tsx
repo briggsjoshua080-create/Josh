@@ -53,13 +53,13 @@ export function AccountSection() {
       <p className="mt-sm break-all text-base text-ink">{t("accountSignedInAs", { email: account.email })}</p>
       <p
         role="status"
-        className={`mt-xs flex max-w-prose items-center gap-sm text-sm leading-24 ${sync === "error" ? "text-bad" : "text-muted"}`}
+        className={`mt-xs flex max-w-prose items-center gap-sm text-base ${sync === "error" ? "text-bad" : "text-muted"}`}
       >
         {sync === "syncing" && <SyncSpinner />}
         {t(status)}
       </p>
       {error && (
-        <p role="alert" className="mt-sm max-w-prose rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
+        <p role="alert" className="mt-sm max-w-prose rounded-(--radius-control) bg-bad/10 px-md py-ms text-base text-bad">
           {t(error)}
         </p>
       )}

@@ -71,7 +71,7 @@ export function DraftBanner() {
       <div className="flex items-start gap-sm">
         <Icon name="mic" size={16} className="mt-xs shrink-0 text-accent" />
         <div className="min-w-0">
-          <p className="text-sm font-medium text-ink">
+          <p className="text-base font-medium text-ink">
             {words === 1 ? t("draftFoundOne") : t("draftFound", { n: words })}
           </p>
           <p className="mt-xs truncate text-xs text-muted">{draft.promptTitle}</p>

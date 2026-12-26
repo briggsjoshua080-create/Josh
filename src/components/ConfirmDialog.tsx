@@ -69,10 +69,10 @@ export function ConfirmDialog({
       onClick={busy ? undefined : onCancel}
     >
       <div className="box w-full p-lg" onClick={(e) => e.stopPropagation()}>
-        <h2 id={titleId} className="text-lg font-semibold text-ink">
+        <h2 id={titleId} className="text-base font-semibold text-ink">
           {title}
         </h2>
-        <div className="mt-ms text-sm leading-24 text-muted">{children}</div>
+        <div className="mt-ms text-base text-muted">{children}</div>
         <div className="mt-lg flex flex-col gap-sm">
           <Button variant="ghost" className="w-full" autoFocus disabled={busy} onClick={onCancel}>
             {cancelLabel}

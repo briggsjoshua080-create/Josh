@@ -240,7 +240,7 @@ function Ring({ t }: { t: MotionValue<number> }) {
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-xs">
         <motion.span className="lectern tnum text-[3rem] font-semibold leading-none text-ink">{shown}</motion.span>
         <motion.span style={{ opacity: gradeO }}>
-          <GradeLetter grade={letterGrade(OVERALL)} color={scoreColorVar(OVERALL)} className="lectern text-lg leading-none" />
+          <GradeLetter grade={letterGrade(OVERALL)} color={scoreColorVar(OVERALL)} className="lectern text-base leading-none" />
         </motion.span>
       </div>
     </div>
@@ -312,8 +312,8 @@ function FeedbackScreen({
         </div>
         <motion.div className="rounded-(--radius-control) border border-wine bg-deep-wine p-ms" style={{ opacity: detailO }}>
           <div className="flex flex-wrap items-baseline gap-x-sm">
-            <span className="text-sm font-medium text-vellum">{c.fbDetailName}</span>
-            <span className="tnum flex items-baseline gap-xs text-sm font-semibold" style={{ color: scoreColorVar(NOW[FOCUS]) }}>
+            <span className="text-xs font-medium text-vellum">{c.fbDetailName}</span>
+            <span className="tnum flex items-baseline gap-xs text-xs font-semibold" style={{ color: scoreColorVar(NOW[FOCUS]) }}>
               {NOW[FOCUS]} · <GradeLetter grade={letterGrade(NOW[FOCUS])} />
             </span>
             <motion.span className="tnum text-[10px] text-verdigris" style={{ opacity: deltaO }}>
@@ -336,7 +336,7 @@ function FeedbackScreen({
             <Icon name="check" size={10} />
           </span>
           <span>
-            <span className="block text-sm font-medium text-ink">{c.fbWellPoint}</span>
+            <span className="block text-xs font-medium text-ink">{c.fbWellPoint}</span>
             <span className="mt-xs block text-xs leading-16 text-muted">{c.fbWellDetail}</span>
           </span>
         </div>
@@ -347,7 +347,7 @@ function FeedbackScreen({
         <ol className="mt-xs flex flex-col gap-sm">
           {c.fbFixes.map((f, i) => (
             <li key={f.issue} className="flex items-start gap-sm">
-              <span className="tnum shrink-0 text-sm font-semibold text-accent-dim">{i + 1}.</span>
+              <span className="tnum shrink-0 text-xs font-semibold text-accent-dim">{i + 1}.</span>
               <span className="min-w-0 text-xs leading-16">
                 <span className="block font-medium text-ink">{f.issue}</span>
                 <span className="mt-xs block text-muted">{f.action}</span>
@@ -486,7 +486,7 @@ export function FeedbackTour({ c }: { c: LandingCopy }) {
                   aria-hidden={step !== i}
                 >
                   <h3 className="lectern text-xl leading-28 text-ink lg:text-3xl lg:leading-32">{beat.title}</h3>
-                  <p className="text-sm leading-20 text-muted lg:text-lg lg:leading-28">{beat.body}</p>
+                  <p className="text-base text-muted lg:text-base">{beat.body}</p>
                 </motion.li>
               ))}
             </ol>

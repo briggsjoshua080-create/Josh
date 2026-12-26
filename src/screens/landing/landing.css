@@ -52,6 +52,14 @@ html:has(.landing) {
   color: var(--text-primary);
 }
 
+/* Narrow phones: a slightly smaller name keeps the header on one line. */
+@media (max-width: 419px) {
+  .landing-wordmark {
+    font-size: 0.875rem;
+    letter-spacing: 0.18em;
+  }
+}
+
 /* Under 375px the lettered name, the language switch and the sign-in button
    don't fit on one line (German "Anmelden" ran 48px off a 320px screen).
    The mark stays; the link's aria-label still names the site. */
@@ -96,6 +104,10 @@ html:has(.landing) {
   background: var(--fakundiae-wine-shadow);
   border: 0.5px solid var(--border-emphasis);
   flex-shrink: 0;
+  /* A picture of the app, not text to read: smaller sizes so it fits the frame. */
+  --text-xs: 12px;
+  --text-base: 14px;
+  --text-xl: 18px;
 }
 .landing-phone-screen {
   position: relative;

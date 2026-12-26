@@ -61,15 +61,21 @@
      Bodoni loads. See DESIGN.md § Typography. */
   --font-logotype: "Bodoni Moda Variable", "Newsreader Variable", Georgia, serif;
 
-  /* Fixed rem scale, ratio ≈ 1.2 (product register) */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
+  /* Four text sizes, nothing else (tests/styles/type-scale.test.ts). rem, so
+     they grow with the reader's text setting; line heights are ratios, so they
+     grow with them. 13 small labels · 17 reading, buttons, inputs ·
+     22 section and card titles · 34 screen titles. Hero numbers (score, timer)
+     and the drawn phone on the landing page are artwork and sit outside. */
+  --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.54; /* 20px */
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5; /* 25.5px */
   --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2.25rem;
-  --text-4xl: 2.75rem;
+  --text-xl--line-height: 1.27; /* 28px */
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.12; /* 38px */
+  --text-3xl--letter-spacing: -0.02em;
 
   --radius-card: 14px;
   --radius-control: 10px;
@@ -101,6 +107,8 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  /* Every digit the same width, so timers, scores and counters never jiggle. */
+  font-variant-numeric: tabular-nums;
   min-height: 100dvh;
 }
 
@@ -108,6 +116,9 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+  /* Long German words at large text sizes break instead of running off. */
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 p {
@@ -420,12 +431,12 @@ p {
   transform: rotate(180deg);
 }
 
-/* Wide-tracked uppercase section labels (STATS, VOCAL DELIVERY) */
+/* The one section heading style. Sentence case: several headings run to five
+   words, too long to read in capitals. */
 .label-caps {
   font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
   color: var(--color-muted);
 }
 

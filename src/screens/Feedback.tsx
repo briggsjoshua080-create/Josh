@@ -279,10 +279,10 @@ export function Feedback() {
       <div className="pt-md lg:pt-0">
         <div className="box mt-xl flex flex-col items-center gap-md p-lg text-center">
           <Icon name="info" size={24} className="text-bad" />
-          <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
+          <p className="text-xs text-muted" style={{ overflowWrap: "break-word" }}>
             {t("sessionMissing")}
           </p>
-          <Link to="/" className="inline-flex min-h-tap items-center text-sm text-accent underline underline-offset-4">
+          <Link to="/" className="inline-flex min-h-tap items-center text-base text-accent underline underline-offset-4">
             {t("backToToday")}
           </Link>
         </div>
@@ -342,7 +342,7 @@ export function Feedback() {
         {doneMessage}
       </span>
       <section className="snap-section">
-        <p className="text-sm text-muted">{session.promptTitle}</p>
+        <p className="text-xs text-muted">{session.promptTitle}</p>
 
         {/* ——— Hero: the score in its ring, then the XP moment ——— */}
         <div className="mt-md flex flex-col items-center text-center">
@@ -360,7 +360,7 @@ export function Feedback() {
                 <div className="mt-md max-w-prose">
                   {trend && (
                     <p
-                      className={`tnum text-sm font-medium ${trend.delta > 0 ? "text-verdigris" : trend.delta < 0 ? "text-bole" : "text-muted"}`}
+                      className={`tnum text-xs font-medium ${trend.delta > 0 ? "text-verdigris" : trend.delta < 0 ? "text-bole" : "text-muted"}`}
                     >
                       {trend.delta === 0
                         ? t("gradeTrendFlat", { k: trend.count })
@@ -375,7 +375,7 @@ export function Feedback() {
               <div className="mt-md flex flex-wrap items-center justify-center gap-sm">
                 {session.progress?.xpPending === false && session.progress.xpEarned > 0 && (
                   <ParticleBurst key={earned ? "burst" : "static"} count={earned ? 14 : 0}>
-                    <span className="tnum rounded-full bg-accent/12 px-ms py-xs text-sm font-semibold text-accent">
+                    <span className="tnum rounded-full bg-accent/12 px-ms py-xs text-xs font-semibold text-accent">
                       {earned ? <CountUp value={earned.xp} prefix="+" suffix=" XP" delay={0.4} /> : `+${session.progress.xpEarned} XP`}
                     </span>
                   </ParticleBurst>
@@ -407,7 +407,7 @@ export function Feedback() {
           )}
 
           {/* Delivery stats — pace, length and the filler count, always visible */}
-          <div className="tnum mt-md flex flex-wrap justify-center gap-x-md gap-y-xs text-sm text-muted">
+          <div className="tnum mt-md flex flex-wrap justify-center gap-x-md gap-y-xs text-xs text-muted">
             {/* A typed transcript has no speaking tempo; showing typing speed
                 as "wpm" would be a made-up number. */}
             {!m.typed && (
@@ -437,7 +437,7 @@ export function Feedback() {
             <Icon name="clock" size={20} className="shrink-0 text-warn" />
             <p className="text-base font-medium text-ink">{t("coachBusyTitle")}</p>
           </div>
-          <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
+          <p className="text-base text-muted" style={{ overflowWrap: "break-word" }}>
             {t("coachBusyBody")}
           </p>
         </div>
@@ -452,7 +452,7 @@ export function Feedback() {
               {coachError === "timeout" ? t("coachTimeout") : t("coachOfflineTitle")}
             </p>
           </div>
-          <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
+          <p className="text-base text-muted" style={{ overflowWrap: "break-word" }}>
             {coachError === "timeout"
               ? t("coachTimeoutBody")
               : coachError === "storage"
@@ -461,7 +461,7 @@ export function Feedback() {
             {t("xpPendingNote")}
           </p>
           {coachError && coachError !== "timeout" && coachError !== "storage" && (
-            <p className="text-sm text-muted" style={{ overflowWrap: "break-word" }}>
+            <p className="text-base text-muted" style={{ overflowWrap: "break-word" }}>
               {t(coachFailureKey(coachError, coachDetail))}{" "}
               <span className="whitespace-nowrap opacity-70">
                 ({t("coachCodeLabel")}: {coachFailureCode(coachError, coachDetail)})
@@ -492,7 +492,7 @@ export function Feedback() {
             />
           </div>
         )}
-        {unanalysed && <p className="mt-sm text-sm text-muted">{t("reconnectNote")}</p>}
+        {unanalysed && <p className="mt-sm text-base text-muted">{t("reconnectNote")}</p>}
       </section>
 
       {report && phase === "ready" && (
@@ -501,7 +501,7 @@ export function Feedback() {
           {report.progressNote?.trim() && (
             <section className="snap-section mt-md box p-md">
               <h2 className="label-caps">{t("sinceLastTime")}</h2>
-              <p className="mt-sm text-sm leading-24 text-muted">{report.progressNote}</p>
+              <p className="mt-sm text-base text-muted">{report.progressNote}</p>
             </section>
           )}
 
@@ -515,7 +515,7 @@ export function Feedback() {
                 </span>
                 <span>
                   <span className="text-base font-medium text-ink">{win.point}</span>
-                  <span className="mt-xs block text-sm leading-24 text-muted">{win.detail}</span>
+                  <span className="mt-xs block text-base text-muted">{win.detail}</span>
                 </span>
               </div>
             </section>
@@ -532,7 +532,7 @@ export function Feedback() {
                     {/* The problem, then the fix on its own line. Run together
                         they read as one broken sentence: "Fillers at the
                         start Take a breath…" */}
-                    <span className="min-w-0 text-sm leading-24">
+                    <span className="min-w-0 text-base">
                       <span className="block font-medium text-ink">{item.issue}</span>
                       <span className="mt-xs block text-muted">{item.action}</span>
                     </span>
@@ -543,7 +543,7 @@ export function Feedback() {
               {report.drill?.trim() && (
                 <div className="mt-lg">
                   <h3 className="label-caps">{t("drillTitle")}</h3>
-                  <p className="mt-sm text-sm leading-relaxed text-ink">{report.drill}</p>
+                  <p className="mt-sm text-base text-ink">{report.drill}</p>
                 </div>
               )}
             </section>
@@ -553,7 +553,7 @@ export function Feedback() {
 
       {/* ——— Everything else, folded away ——— */}
       <details className="disclosure snap-section mt-md box px-md py-sm" data-testid="more-detail">
-        <summary className="flex min-h-tap cursor-pointer items-center justify-between gap-sm text-sm font-medium text-muted hover:text-ink">
+        <summary className="flex min-h-tap cursor-pointer items-center justify-between gap-sm text-base font-medium text-muted hover:text-ink">
           {t("moreDetail")}
           <Icon name="chevronDown" size={16} className="disclosure-chevron shrink-0" />
         </summary>
@@ -563,10 +563,10 @@ export function Feedback() {
             {report.tighten.quote && (
               <div className="mt-md border-t hairline pt-md">
                 <h3 className="label-caps">{t("sayItBetter")}</h3>
-                <p className="mt-sm text-sm text-muted">
+                <p className="mt-sm text-base text-muted">
                   {t("yourVersion")}: <span className="quoted-phrase text-ink/70">{quoted(report.tighten.quote, lang)}</span>
                 </p>
-                <p className="mt-sm text-sm text-muted">
+                <p className="mt-sm text-base text-muted">
                   {t("betterVersion")}: <span className="quoted-phrase text-accent">{quoted(report.tighten.rewrite, lang)}</span>
                 </p>
               </div>
@@ -587,10 +587,10 @@ export function Feedback() {
               )}
               <div className="mt-md flex flex-col gap-sm">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm text-muted">{t("articulationLabel")}</span>
-                  <span className="lectern tnum text-lg text-ink">
+                  <span className="text-xs text-muted">{t("articulationLabel")}</span>
+                  <span className="lectern tnum text-base text-ink">
                     {report.articulation}
-                    <span className="text-sm text-faint">/100</span>
+                    <span className="text-xs text-faint">/100</span>
                   </span>
                 </div>
               </div>
@@ -646,7 +646,7 @@ export function Feedback() {
                     />
                   )}
                 </dl>
-                {!m.typed && !m.vocal && <p className="mt-md text-sm leading-24 text-muted">{t("melodyUnmeasured")}</p>}
+                {!m.typed && !m.vocal && <p className="mt-md text-base text-muted">{t("melodyUnmeasured")}</p>}
               </div>
             )}
 
@@ -654,7 +654,7 @@ export function Feedback() {
               <div className="mt-md border-t hairline pt-md">
                 <div className="flex items-baseline justify-between">
                   <h3 className="label-caps">{t("confidenceTitle")}</h3>
-                  <span className="text-sm font-medium text-accent-dim">
+                  <span className="text-xs font-medium text-accent-dim">
                     {t(CONFIDENCE_LABEL_KEY[report.confidenceLabel] ?? "confLabelSteady")}
                   </span>
                 </div>
@@ -666,7 +666,7 @@ export function Feedback() {
                     ariaLabel={`${t("confidenceTitle")}: ${eight.confidence}/100`}
                   />
                 </div>
-                {report.confidenceNote && <p className="mt-sm text-sm text-muted">{report.confidenceNote}</p>}
+                {report.confidenceNote && <p className="mt-sm text-base text-muted">{report.confidenceNote}</p>}
               </div>
             )}
 
@@ -674,7 +674,7 @@ export function Feedback() {
               <div className="mt-md border-t hairline pt-md">
                 <div className="flex items-baseline justify-between">
                   <h3 className="label-caps">{t("paceSectionTitle")}</h3>
-                  <span className="tnum text-sm font-medium text-ink">
+                  <span className="tnum text-xs font-medium text-ink">
                     {m.wpm} {t("wpmUnit")}
                   </span>
                 </div>
@@ -687,7 +687,7 @@ export function Feedback() {
                     ariaLabel={`${t("paceSectionTitle")}: ${m.wpm} ${t("wpmUnit")}`}
                   />
                 </div>
-                {report.oneLiners.pace && <p className="mt-sm text-sm text-muted">{report.oneLiners.pace}</p>}
+                {report.oneLiners.pace && <p className="mt-sm text-base text-muted">{report.oneLiners.pace}</p>}
               </div>
             )}
 
@@ -696,9 +696,9 @@ export function Feedback() {
                 <h3 className="label-caps">{t("stylisticTitle")}</h3>
                 <ul className="mt-sm flex flex-col gap-sm">
                   {report.stylisticDevices!.slice(0, 2).map((d) => (
-                    <li key={d.device} className="flex items-baseline gap-sm">
+                    <li key={d.device} className="flex flex-wrap items-baseline gap-sm">
                       <span className="shrink-0 text-base font-medium text-ink">{d.device}</span>
-                      <span className="text-sm leading-24 text-muted">{d.note}</span>
+                      <span className="text-base text-muted">{d.note}</span>
                     </li>
                   ))}
                 </ul>
@@ -709,7 +709,7 @@ export function Feedback() {
 
         <div className="mt-md border-t hairline pb-ms pt-md">
           <h3 className="label-caps">{t("transcriptTitle")}</h3>
-          <p className="lectern mt-sm text-base leading-28 text-ink/80">{session.transcript}</p>
+          <p className="lectern mt-sm text-base text-ink/80">{session.transcript}</p>
         </div>
       </details>
 
@@ -722,7 +722,7 @@ export function Feedback() {
           {t("backToToday")}
         </Link>
         {session.kind === "scenario" && (
-          <Link to="/scenarios" className="inline-flex min-h-tap items-center justify-center text-center text-sm text-muted hover:text-ink underline underline-offset-4">
+          <Link to="/scenarios" className="inline-flex min-h-tap items-center justify-center text-center text-base text-muted hover:text-ink underline underline-offset-4">
             {t("anotherScenario")}
           </Link>
         )}
@@ -746,8 +746,8 @@ function LevelUpFlourish({ state, lang, title }: { state: LevelState; lang: "en"
       transition={{ type: "spring", stiffness: 180, damping: 16, delay: 0.9 }}
     >
       <Icon name="sparkle" size={20} className="text-accent" />
-      <span className="text-sm text-muted">{title}</span>
-      <span className="lectern text-lg text-accent">
+      <span className="text-xs text-muted">{title}</span>
+      <span className="lectern text-base text-accent">
         {state.level} — {state.rank.name[lang]}
       </span>
     </motion.div>
@@ -772,10 +772,10 @@ function VocalRow({ label, value, meaning }: { label: string; value: string; mea
   return (
     <div>
       <div className="flex items-baseline justify-between gap-sm">
-        <dt className="text-sm text-muted">{label}</dt>
+        <dt className="text-xs text-muted">{label}</dt>
         <dd className="tnum text-base text-ink">{value}</dd>
       </div>
-      <p className="mt-xs text-sm leading-24 text-muted">{meaning}</p>
+      <p className="mt-xs text-base text-muted">{meaning}</p>
     </div>
   );
 }
