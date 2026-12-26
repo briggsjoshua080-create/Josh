@@ -131,7 +131,7 @@ export function Progress() {
         <XpBar progress={level.progress} />
         <p className="tnum mt-sm text-xs text-muted">
           {level.nextRank
-            ? <CountUp value={level.xpToNext} format={(n) => t("xpToNext", { n, rank: level.nextRank!.name[lang] })} />
+            ? <CountUp id="xp-to-next" value={level.xpToNext} format={(n) => t("xpToNext", { n, rank: level.nextRank!.name[lang] })} />
             : t("maxRank")}
         </p>
       </div>
@@ -139,9 +139,9 @@ export function Progress() {
 
       {/* ——— Headline aggregates across all sessions ——— */}
       <section className="snap-section mt-xl grid grid-cols-3 gap-md" data-testid="progress-stats">
-        <StatTile label={t("sessionsCount")} value={sessions.length} />
-        <StatTile label={t("avgScoreRecent")} value={recentAvg} grade={letterGrade(recentAvg)} />
-        <StatTile label={t("bestScore")} value={bestScore} />
+        <StatTile id="sessions" label={t("sessionsCount")} value={sessions.length} />
+        <StatTile id="recent-average" label={t("avgScoreRecent")} value={recentAvg} grade={letterGrade(recentAvg)} />
+        <StatTile id="best-score" label={t("bestScore")} value={bestScore} />
       </section>
 
       {/* ——— Speaking profile radar (replaces the eight-bar list + Focus Point) ——— */}
@@ -227,11 +227,11 @@ export function Progress() {
   );
 }
 
-function StatTile({ label, value, grade }: { label: string; value: number; grade?: string }) {
+function StatTile({ id, label, value, grade }: { id: string; label: string; value: number; grade?: string }) {
   return (
     <div>
       <p className="lectern tnum flex items-baseline gap-sm text-xl font-semibold text-ink">
-        <CountUp value={value} />
+        <CountUp id={id} value={value} />
         {grade && <GradeLetter grade={grade} color={scoreColorVar(value)} className="text-base" />}
       </p>
       <p className="mt-xs text-xs text-muted">{label}</p>

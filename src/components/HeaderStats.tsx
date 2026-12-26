@@ -76,7 +76,7 @@ export function HeaderStats() {
         <Icon name="flame" size={12} className="text-gold" />
         {/* Spelled out: a bare flame and "0" meant nothing to a new user. */}
         <span className={`tnum text-xs font-semibold text-gold ${streak !== null && streak >= 3 ? "shimmer-text" : ""}`}>
-          {streak === null ? "—" : <CountUp value={streak} format={streakText} />}
+          {streak === null ? "—" : <CountUp id="streak" value={streak} format={streakText} />}
         </span>
       </span>
       <span
@@ -88,7 +88,7 @@ export function HeaderStats() {
       >
         <Icon name="bolt" size={12} className="text-gold" />
         <span className="tnum text-xs font-semibold text-gold">
-          {xp === undefined ? "—" : <CountUp value={xp} format={(n) => `${n} XP`} />}
+          {xp === undefined ? "—" : <CountUp id="xp" value={xp} format={(n) => `${n} XP`} />}
         </span>
       </span>
     </div>

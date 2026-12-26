@@ -125,7 +125,8 @@ durations from `--dur-fast/base/slow` (180/420/900ms). The sanctioned set pieces
    in the product. Colour is token-only: the ground is deep-wine → obsidian, never the
    neutral black of the references it was drawn from.
 
-Stats also count up from 0 (`CountUp`) when they first scroll into view: header streak and XP,
+Stats also count up (`CountUp`) when they first scroll into view, from 0, and from the
+previous value when they change: header streak and XP,
 Progress and Feedback figures, the landing counts. Never dates, day numbers or the timer.
 
 Every animation short-circuits to its end state under `prefers-reduced-motion` — three
