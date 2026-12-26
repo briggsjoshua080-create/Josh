@@ -326,11 +326,11 @@ export function MetricRadar({
           only appears with a comparison. */}
       {overlay && overlayLabel && (
         <div className="flex flex-wrap items-center justify-center gap-x-md gap-y-xs">
-          <span className="flex items-center gap-sm text-xs leading-16 text-muted">
+          <span className="flex items-center gap-sm text-xs text-muted">
             <span aria-hidden="true" className="inline-block h-[3px] w-dot rounded-full bg-gold" />
             {primaryLabel}
           </span>
-          <span className="flex items-center gap-sm text-xs leading-16 text-muted">
+          <span className="flex items-center gap-sm text-xs text-muted">
             <span aria-hidden="true" className="inline-block h-0 w-dot border-t-2 border-dashed border-bronze" />
             {overlayLabel}
           </span>
