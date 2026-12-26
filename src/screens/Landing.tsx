@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/CountUp";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { LEGAL_PATHS } from "@/legal/pages";
@@ -138,7 +139,9 @@ function Inside({ c }: { c: LandingCopy }) {
         {c.inside.map((item) => (
           <li key={item.title} className="flex max-w-[28rem] flex-col gap-sm">
             <h3 className="flex items-baseline gap-ms">
-              <span className="lectern text-3xl text-accent tnum">{item.n}</span>
+              <span className="lectern text-3xl text-accent tnum">
+                <CountUp value={Number(item.n)} />
+              </span>
               <span className="min-w-0 text-base font-medium text-ink">{item.title}</span>
             </h3>
             <p className="text-base text-muted">{item.body}</p>

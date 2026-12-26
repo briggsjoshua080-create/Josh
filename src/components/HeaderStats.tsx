@@ -4,6 +4,7 @@ import { db, currentStreak, tipCheckXp } from "@/lib/db";
 import { progressFromSessions } from "@/lib/progression";
 import { useI18n } from "@/lib/i18n";
 import { Icon } from "./Icon";
+import { CountUp } from "./CountUp";
 import { useToday } from "@/lib/useToday";
 
 /**
@@ -62,8 +63,8 @@ export function HeaderStats() {
   }, [xp]);
 
   // Hold the row's height while IndexedDB answers, so the header never jumps.
-  const streakLabel =
-    streak === 1 ? t("streakOneDay") : streak && streak > 0 ? t("streakDays", { n: streak }) : t("streakNone");
+  const streakText = (n: number) =>
+    n === 1 ? t("streakOneDay") : n > 0 || (streak ?? 0) > 0 ? t("streakDays", { n }) : t("streakNone");
 
   return (
     <div className="flex items-center justify-center gap-sm" data-testid="header-stats">
@@ -75,7 +76,7 @@ export function HeaderStats() {
         <Icon name="flame" size={12} className="text-gold" />
         {/* Spelled out: a bare flame and "0" meant nothing to a new user. */}
         <span className={`tnum text-xs font-semibold text-gold ${streak !== null && streak >= 3 ? "shimmer-text" : ""}`}>
-          {streak === null ? "—" : streakLabel}
+          {streak === null ? "—" : <CountUp id="streak" value={streak} format={streakText} />}
         </span>
       </span>
       <span
@@ -87,7 +88,7 @@ export function HeaderStats() {
       >
         <Icon name="bolt" size={12} className="text-gold" />
         <span className="tnum text-xs font-semibold text-gold">
-          {xp === undefined ? "—" : `${xp} XP`}
+          {xp === undefined ? "—" : <CountUp id="xp" value={xp} format={(n) => `${n} XP`} />}
         </span>
       </span>
     </div>

@@ -351,7 +351,7 @@ export function Feedback() {
           ) : (
             <>
               {overall !== null ? (
-                <ScoreRing value={overall} active={fresh || earned !== null} />
+                <ScoreRing value={overall} />
               ) : (
                 <span className="lectern text-[4rem] leading-none font-semibold text-ink">—</span>
               )}
@@ -364,7 +364,7 @@ export function Feedback() {
                     >
                       {trend.delta === 0
                         ? t("gradeTrendFlat", { k: trend.count })
-                        : t(trend.delta > 0 ? "gradeTrendUp" : "gradeTrendDown", { n: Math.abs(trend.delta), k: trend.count })}
+                        : <CountUp value={Math.abs(trend.delta)} format={(n) => t(trend.delta > 0 ? "gradeTrendUp" : "gradeTrendDown", { n, k: trend.count })} />}
                     </p>
                   )}
                   <p className="mt-xs text-xs text-muted">{t("gradeVariesNote")}</p>
@@ -376,7 +376,7 @@ export function Feedback() {
                 {session.progress?.xpPending === false && session.progress.xpEarned > 0 && (
                   <ParticleBurst key={earned ? "burst" : "static"} count={earned ? 14 : 0}>
                     <span className="tnum rounded-full bg-accent/12 px-ms py-xs text-xs font-semibold text-accent">
-                      {earned ? <CountUp value={earned.xp} prefix="+" suffix=" XP" delay={0.4} /> : `+${session.progress.xpEarned} XP`}
+                      <CountUp value={earned?.xp ?? session.progress.xpEarned} format={(n) => `+${n} XP`} delay={0.4} />
                     </span>
                   </ParticleBurst>
                 )}
@@ -387,12 +387,12 @@ export function Feedback() {
                 )}
                 {(bonuses?.daily ?? 0) > 0 && (
                   <span className="rounded-full border border-line px-ms py-xs text-xs text-accent-dim">
-                    {t("dailyBonusChip", { n: bonuses!.daily! })}
+                    <CountUp value={bonuses!.daily!} format={(n) => t("dailyBonusChip", { n })} />
                   </span>
                 )}
                 {(bonuses?.improvement ?? 0) > 0 && (
                   <span className="rounded-full border border-line px-ms py-xs text-xs text-accent-dim">
-                    {t("improvementBonusChip", { n: bonuses!.improvement! })}
+                    <CountUp value={bonuses!.improvement!} format={(n) => t("improvementBonusChip", { n })} />
                   </span>
                 )}
                 {(unanalysed || session.progress?.xpPending !== false) && (
@@ -412,19 +412,19 @@ export function Feedback() {
                 as "wpm" would be a made-up number. */}
             {!m.typed && (
               <span>
-                <b className="font-semibold text-ink">{m.wpm}</b> {t("wpmUnit")}
+                <b className="font-semibold text-ink"><CountUp value={m.wpm} /></b> {t("wpmUnit")}
               </span>
             )}
             <span>
-              <b className="font-semibold text-ink">{m.wordCount}</b> {t("wordsUnit")}
+              <b className="font-semibold text-ink"><CountUp value={m.wordCount} /></b> {t("wordsUnit")}
             </span>
             <span>
               <b className="font-semibold text-ink">
-                {Math.floor(m.durationSec / 60)}:{String(m.durationSec % 60).padStart(2, "0")}
+                <CountUp value={m.durationSec} format={(n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`} />
               </b>
             </span>
             <span>
-              <b className="font-semibold text-ink">{m.fillers.total}</b> {t("fillersDetected")}
+              <b className="font-semibold text-ink"><CountUp value={m.fillers.total} /></b> {t("fillersDetected")}
             </span>
           </div>
         </div>
@@ -589,7 +589,7 @@ export function Feedback() {
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs text-muted">{t("articulationLabel")}</span>
                   <span className="lectern tnum text-base text-ink">
-                    {report.articulation}
+                    <CountUp value={report.articulation} />
                     <span className="text-xs text-faint">/100</span>
                   </span>
                 </div>
@@ -675,7 +675,7 @@ export function Feedback() {
                 <div className="flex items-baseline justify-between">
                   <h3 className="label-caps">{t("paceSectionTitle")}</h3>
                   <span className="tnum text-xs font-medium text-ink">
-                    {m.wpm} {t("wpmUnit")}
+                    <CountUp value={m.wpm} format={(n) => `${n} ${t("wpmUnit")}`} />
                   </span>
                 </div>
                 <div className="mt-md">
