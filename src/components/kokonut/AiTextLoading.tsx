@@ -27,12 +27,12 @@ export function AiTextLoading({ phrases, intervalMs = 2400 }: { phrases: string[
       className="box-border flex min-h-mic w-full items-center justify-center rounded-(--radius-card) bg-obsidian px-lg py-xl"
     >
       {reduced ? (
-        <span className="text-sm text-gold">{phrases[0]}</span>
+        <span className="text-base text-gold">{phrases[0]}</span>
       ) : (
         <AnimatePresence mode="wait">
           <motion.span
             key={index}
-            className="text-sm text-gold"
+            className="text-base text-gold"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}

@@ -33,12 +33,8 @@
   --spacing-mic: 96px; /* record button */
   --spacing-tabbar: calc(96px + env(safe-area-inset-bottom)); /* room under the content for the floating tab bar */
 
-  /* Line heights on the 4px grid. Tailwind's defaults gave 30.8px (xl),
-     37.3px (2xl) and 48.9px (4xl). */
-  --text-xl--line-height: 28px;
-  --text-2xl--line-height: 36px;
-  --text-3xl--line-height: 40px;
-  --text-4xl--line-height: 48px;
+  /* Extra line heights on the 4px grid. Each text size carries its own
+     (theme.css); use these only where one line must sit tighter. */
   --leading-16: 16px;
   --leading-20: 20px;
   --leading-24: 24px;
@@ -49,7 +45,7 @@
 /* One screen-edge margin on every screen. max() keeps content clear of the
    notch when the phone is turned sideways. */
 :root {
-  --edge: 16px;
+  --edge: 24px;
 }
 @media (min-width: 1024px) {
   :root {

@@ -137,10 +137,10 @@ export function Scenarios() {
 
   return (
     <div className="pt-md lg:pt-0">
-      <div className="flex items-start justify-between gap-md">
+      <div className="flex flex-wrap items-start justify-between gap-md">
         <div>
-          <h1 className="text-2xl font-semibold text-ink">{t("libraryTitle")}</h1>
-          <p className="mt-xs text-sm text-muted">{t("librarySub", { n: SCENARIOS.length })}</p>
+          <h1 className="text-3xl font-semibold text-ink">{t("libraryTitle")}</h1>
+          <p className="mt-xs text-xs text-muted">{t("librarySub", { n: SCENARIOS.length })}</p>
         </div>
         {/* Two toggle buttons, described as exactly that. role="tablist" would
             promise arrow-key navigation between roving-tabindex tabs and a
@@ -175,7 +175,7 @@ export function Scenarios() {
           <button
             type="button"
             onClick={() => start(recommended.scenario)}
-            className="group mt-md flex min-h-tap w-full items-center gap-sm text-left text-sm text-muted transition-colors hover:text-ink"
+            className="group mt-md flex min-h-tap w-full items-center gap-sm text-left text-base text-muted transition-colors hover:text-ink"
           >
             <span className="min-w-0">
               {t("emptyLibraryLead")}{" "}
@@ -193,7 +193,7 @@ export function Scenarios() {
             <h2 className="label-caps">{t("recommendedNext")}</h2>
             <h3 className="lectern mt-sm text-xl text-ink">{recommended.scenario.title[lang]}</h3>
             {recommended.weakest && (
-              <p className="mt-sm text-sm leading-24 text-muted">
+              <p className="mt-sm text-base text-muted">
                 {t("recommendedReason", { dim: t(METRIC_META[recommended.weakest].nameKey) })}
               </p>
             )}
@@ -229,7 +229,7 @@ export function Scenarios() {
           onClick={surprise}
           aria-label={t("surpriseMe")}
           title={t("surpriseMe")}
-          className="box-control flex h-tap w-tap shrink-0 items-center justify-center gap-sm text-sm font-medium text-ink transition-colors hover:bg-card/70 sm:w-auto sm:px-md"
+          className="box-control flex h-tap w-tap shrink-0 items-center justify-center gap-sm text-base font-medium text-ink transition-colors hover:bg-card/70 sm:w-auto sm:px-md"
         >
           <Icon name="dice" size={20} className="text-gold/70" />
           {/* On a phone the dice alone: the label squeezed the search box
@@ -250,7 +250,7 @@ export function Scenarios() {
       </div>
 
       {list.length === 0 ? (
-        <p className="mt-xl text-center text-sm text-muted">{t("noResults")}</p>
+        <p className="mt-xl text-center text-base text-muted">{t("noResults")}</p>
       ) : view === "deck" ? (
         <div className="mt-md lg:mx-auto lg:max-w-(--container-md)" data-testid="scenario-deck">
           <CardDeck
@@ -263,17 +263,17 @@ export function Scenarios() {
               const mastery = masteryById.get(s.id);
               return (
                 <div className="flex h-full flex-col">
-                  <div className="flex items-center gap-sm text-xs text-muted">
+                  <div className="flex flex-wrap items-center gap-sm text-xs text-muted">
                     <Icon name={cat.icon} size={16} />
                     {cat.label[lang]}
                     <span className="ml-auto rounded-full border border-line px-sm py-xs font-medium">
                       {t(DIFFICULTY_LABEL[s.difficulty])}
                     </span>
                   </div>
-                  <h3 className="lectern mt-md text-2xl text-ink">{s.title[lang]}</h3>
-                  <p className="lectern mt-sm text-base leading-28 text-ink/85 line-clamp-3">{s.prompt[lang]}</p>
-                  <p className="mt-sm text-sm font-medium text-ink">{skill.trains[lang]}</p>
-                  <p className="mt-xs text-sm leading-24 text-muted line-clamp-2">{skill.why[lang]}</p>
+                  <h3 className="lectern mt-md text-xl text-ink">{s.title[lang]}</h3>
+                  <p className="lectern mt-sm text-base text-ink/85 line-clamp-3">{s.prompt[lang]}</p>
+                  <p className="mt-sm text-base font-medium text-ink">{skill.trains[lang]}</p>
+                  <p className="mt-xs text-base text-muted line-clamp-2">{skill.why[lang]}</p>
                   <div className="mt-auto pt-ms">
                     <div className="flex items-center justify-between text-xs text-muted">
                       <span className="flex items-center gap-sm">
@@ -302,7 +302,7 @@ export function Scenarios() {
           {(groups ?? [{ cat: null, items: list }]).map((g, gi) => (
             <section key={g.cat?.id ?? `flat-${gi}`}>
               {g.cat && (
-                <h2 className="mt-md mb-xs flex items-center gap-sm text-sm font-medium text-muted first:mt-0">
+                <h2 className="mt-md mb-xs flex items-center gap-sm text-xs font-medium text-muted first:mt-0">
                   <Icon name={g.cat.icon} size={16} />
                   {g.cat.label[lang]}
                 </h2>
@@ -372,7 +372,7 @@ function MasteryBar({ pct }: { pct: number }) {
 function ScenariosSkeleton({ title }: { title: string }) {
   return (
     <div className="pt-md lg:pt-0" aria-busy="true">
-      <h1 className="text-2xl font-semibold text-ink">{title}</h1>
+      <h1 className="text-3xl font-semibold text-ink">{title}</h1>
       <div className="mt-xs h-md w-[208px] animate-pulse rounded bg-surface-2" />
       <div className="mt-md h-tap animate-pulse rounded-(--radius-control) bg-surface" />
       <div className="mt-sm flex gap-sm">

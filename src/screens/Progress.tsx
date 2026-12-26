@@ -122,7 +122,7 @@ export function Progress() {
       {/* The streak and total XP live in the header on every screen; this
           block used to repeat both (streak three times on one screen). */}
       <div className="mt-sm">
-        <p className="text-sm text-muted">{t("levelLabel", { n: level.level })}</p>
+        <p className="text-xs text-muted">{t("levelLabel", { n: level.level })}</p>
         <h1 className="lectern mt-xs text-3xl text-ink">{level.rank.name[lang]}</h1>
       </div>
 
@@ -182,7 +182,7 @@ export function Progress() {
                 metric={trendMetric === "overall" ? undefined : t(METRIC_META[trendMetric].nameKey)}
               />
             ) : (
-              <p className="py-xl text-center text-sm text-muted">{t("trendMetricFew")}</p>
+              <p className="py-xl text-center text-base text-muted">{t("trendMetricFew")}</p>
             )}
           </div>
         </section>
@@ -196,7 +196,7 @@ export function Progress() {
             <li key={s.id} className="border-b hairline">
               <Link to={`/feedback/${s.id}`} className="flex items-center gap-md py-ms hover:bg-surface/50 -mx-sm px-sm rounded-(--radius-control) transition-colors">
                 <span
-                  className="tnum flex h-avatar w-avatar shrink-0 items-center justify-center rounded-full bg-surface text-sm font-semibold"
+                  className="tnum flex h-avatar w-avatar shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold"
                   style={{ color: scoreColorVar(s.progress?.overallScore ?? s.scores.overall) }}
                 >
                   {s.progress?.overallScore ?? s.scores.overall}
@@ -229,9 +229,9 @@ export function Progress() {
 function StatTile({ label, value, grade }: { label: string; value: number; grade?: string }) {
   return (
     <div>
-      <p className="lectern tnum flex items-baseline gap-sm text-2xl font-semibold text-ink">
+      <p className="lectern tnum flex items-baseline gap-sm text-xl font-semibold text-ink">
         {value}
-        {grade && <GradeLetter grade={grade} color={scoreColorVar(value)} className="text-lg" />}
+        {grade && <GradeLetter grade={grade} color={scoreColorVar(value)} className="text-base" />}
       </p>
       <p className="mt-xs text-xs text-muted">{label}</p>
     </div>

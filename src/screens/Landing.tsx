@@ -51,14 +51,14 @@ function Hero({ c, ctaRef }: { c: LandingCopy; ctaRef: React.RefObject<HTMLDivEl
           <motion.h1 className="landing-display lectern text-ink" {...rise(0.15)}>
             {c.heroTitle}
           </motion.h1>
-          <motion.p className="max-w-[34rem] text-lg leading-28 text-muted" {...rise(0.3)}>
+          <motion.p className="max-w-[34rem] text-base text-muted" {...rise(0.3)}>
             {c.heroBody}
           </motion.p>
           <motion.div ref={ctaRef} className="flex flex-col items-start gap-ms" {...rise(0.45)}>
             <a href={appHref("/signin")} className={buttonClass("patina", "lg")}>
               {c.getApp}
             </a>
-            <p className="text-sm text-faint">{c.heroNote}</p>
+            <p className="text-base text-faint">{c.heroNote}</p>
           </motion.div>
         </div>
         <FakundiaeMark className="landing-hero-mark" />
@@ -88,11 +88,11 @@ function Step({
   return (
     <li ref={ref} className="landing-step flex flex-col gap-lg">
       <div className="flex max-w-[30rem] flex-col gap-sm">
-        <span className="lectern text-lg text-accent tnum" aria-hidden="true">
+        <span className="lectern text-base text-accent tnum" aria-hidden="true">
           {i + 1}
         </span>
-        <h3 className="lectern text-2xl leading-32 text-ink lg:text-3xl ">{scene.title}</h3>
-        <p className="text-base leading-24 text-muted lg:text-lg lg:leading-28">{scene.body}</p>
+        <h3 className="lectern text-xl leading-32 text-ink lg:text-3xl ">{scene.title}</h3>
+        <p className="text-base text-muted lg:text-base">{scene.body}</p>
       </div>
       {!wide && (
         <div className="flex justify-center">
@@ -134,14 +134,14 @@ function Inside({ c }: { c: LandingCopy }) {
       <h2 id="inside-title" className="lectern mb-2xl text-3xl text-ink">
         {c.insideTitle}
       </h2>
-      <ul className="grid gap-xl sm:grid-cols-2 sm:gap-x-3xl">
+      <ul className="grid grid-cols-1 gap-xl hyphens-auto break-words sm:grid-cols-2 sm:gap-x-3xl">
         {c.inside.map((item) => (
           <li key={item.title} className="flex max-w-[28rem] flex-col gap-sm">
             <h3 className="flex items-baseline gap-ms">
-              <span className="lectern text-4xl text-accent tnum">{item.n}</span>
-              <span className="text-lg font-medium text-ink">{item.title}</span>
+              <span className="lectern text-3xl text-accent tnum">{item.n}</span>
+              <span className="min-w-0 text-base font-medium text-ink">{item.title}</span>
             </h3>
-            <p className="text-base leading-24 text-muted">{item.body}</p>
+            <p className="text-base text-muted">{item.body}</p>
           </li>
         ))}
       </ul>
@@ -158,13 +158,13 @@ function Faq({ c }: { c: LandingCopy }) {
       <div className="max-w-[46rem]">
         {c.faq.map((item) => (
           <details key={item.q} className="disclosure border-b hairline">
-            <summary className="flex min-h-cta cursor-pointer list-none items-center justify-between gap-md py-ms text-lg text-ink hover:text-accent">
+            <summary className="flex min-h-cta cursor-pointer list-none items-center justify-between gap-md py-ms text-base text-ink hover:text-accent">
               {item.q}
               <svg className="disclosure-chevron shrink-0 text-accent" viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </summary>
-            <p className="max-w-[40rem] pb-md text-base leading-24 text-muted">{item.a}</p>
+            <p className="max-w-[40rem] pb-md text-base text-muted">{item.a}</p>
           </details>
         ))}
       </div>
@@ -209,23 +209,23 @@ function LandingPage() {
 
   return (
     <div className="landing relative min-h-svh bg-bg text-ink">
-      <header className="landing-wrap absolute inset-x-0 top-0 z-10 flex min-h-cta items-center justify-between gap-md pt-safe">
+      <header className="landing-wrap absolute inset-x-0 top-0 z-10 flex min-h-cta flex-wrap items-center justify-between gap-x-sm pt-safe">
         <a href="/" className="flex items-center gap-sm" aria-label="Fakundiae">
           <FakundiaeMark drawing={false} className="h-lg w-auto" />
           <span className="landing-wordmark">FAKUNDIAE</span>
         </a>
-        <nav className="flex items-center gap-xs">
+        <nav className="ml-auto flex flex-wrap items-center justify-end">
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "de" : "en")}
             aria-label={c.langSwitchLabel}
             lang={lang === "en" ? "de" : "en"}
-            className="min-h-tap px-sm text-sm text-muted hover:text-ink"
+            className="min-h-tap px-sm text-xs text-muted hover:text-ink"
           >
             {c.langSwitch}
           </button>
           {/* Into the app (a full page load: the app lives at /app). */}
-          <a href={appHref("/signin")} className={buttonClass("ghost")}>
+          <a href={appHref("/signin")} className={`${buttonClass("ghost")} whitespace-nowrap`}>
             {signedIn ? c.openApp : c.signIn}
           </a>
         </nav>
@@ -243,7 +243,7 @@ function LandingPage() {
               <h2 id="install-title" className="lectern text-3xl text-ink">
                 {c.installTitle}
               </h2>
-              <p className="text-base leading-24 text-muted">{c.installBody}</p>
+              <p className="text-base text-muted">{c.installBody}</p>
             </div>
             <InstallGuide c={c} ctx={ctx} />
           </div>
@@ -252,7 +252,7 @@ function LandingPage() {
 
       <footer className="landing-wrap flex flex-wrap items-center justify-between gap-md border-t hairline py-xl pb-safe">
         <FakundiaeMark drawing={false} className="h-xl w-auto opacity-70" />
-        <nav aria-label={c.legalNav} className="flex flex-wrap gap-x-lg text-sm text-muted">
+        <nav aria-label={c.legalNav} className="flex flex-wrap gap-x-lg text-xs text-muted">
           {(
             [
               [LEGAL_PATHS.imprint, c.imprint],

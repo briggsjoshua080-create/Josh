@@ -57,15 +57,15 @@ function Challenge({ c }: { c: LandingCopy }) {
   return (
     <div className="flex h-full flex-col gap-md">
       <div className="flex items-center justify-between">
-        <span className="text-sm text-muted">{c.mockDay}</span>
+        <span className="text-xs text-muted">{c.mockDay}</span>
         <span className="inline-flex items-center gap-xs rounded-(--radius-pill) bg-card px-sm py-xs text-xs text-ink tnum">
           <Icon name="flame" size={12} className="text-accent" />3
         </span>
       </div>
       <p className="label-caps">{c.mockChallenge}</p>
       <div className="box box-raised flex flex-col gap-sm p-md">
-        <p className="text-sm text-muted">{c.mockScenario}</p>
-        <p className="lectern text-lg leading-24 text-ink">{c.mockPrompt}</p>
+        <p className="text-xs text-muted">{c.mockScenario}</p>
+        <p className="lectern text-base leading-24 text-ink">{c.mockPrompt}</p>
       </div>
       <div className="box flex items-center justify-between gap-sm px-md py-ms">
         <span className="text-xs text-muted">{c.mockWordLabel}</span>
@@ -91,7 +91,7 @@ function Recording({ c, active }: { c: LandingCopy; active: boolean }) {
 
   return (
     <div className="flex h-full flex-col items-center gap-lg">
-      <div className="flex items-center gap-sm self-start text-sm text-muted">
+      <div className="flex items-center gap-sm self-start text-xs text-muted">
         <span className="rec-pulse inline-block size-dot rounded-(--radius-pill) bg-bole" />
         {c.mockRecording}
       </div>

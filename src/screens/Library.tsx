@@ -59,8 +59,8 @@ export function Library() {
   return (
     <div className="pt-md lg:pt-0">
       <section className="snap-section">
-      <h1 className="text-2xl font-semibold text-ink">{t("tipsTitle")}</h1>
-      <p className="mt-xs text-sm text-muted">{t("tipsSub", { n: LIBRARY_CARDS.length })}</p>
+      <h1 className="text-3xl font-semibold text-ink">{t("tipsTitle")}</h1>
+      <p className="mt-xs text-xs text-muted">{t("tipsSub", { n: LIBRARY_CARDS.length })}</p>
 
       {/* Search — on-device, against the local JSON only */}
       <div className="relative mt-md">
@@ -96,7 +96,7 @@ export function Library() {
       </span>
 
       {list.length === 0 ? (
-        <p className="mt-xl text-center text-sm text-muted">{t("noResults")}</p>
+        <p className="mt-xl text-center text-base text-muted">{t("noResults")}</p>
       ) : (
         <ul className="mt-md flex flex-col gap-sm" data-testid="library-list">
           {list.map((card) => (
@@ -212,7 +212,7 @@ function TechniqueCard({
           wall — and the tags only repeated the filters above. */}
       {open && (
         <div id={regionId} className="px-md pb-md">
-          <p className="max-w-prose text-sm leading-24 text-ink/85">{card.technique[lang]}</p>
+          <p className="max-w-prose text-base text-ink/85">{card.technique[lang]}</p>
           <div className="mt-sm flex flex-wrap gap-sm">
             {card.context_tags.map((tag) => (
               <TagChip key={tag} tag={tag} lang={lang} />
@@ -222,11 +222,11 @@ function TechniqueCard({
             ))}
           </div>
           {card.caveat && (
-            <p className="mt-sm text-xs leading-24 text-warn">
+            <p className="mt-sm text-xs text-warn">
               {caveatLabel}: {card.caveat[lang]}
             </p>
           )}
-          <p className="mt-sm text-xs leading-24 text-faint">
+          <p className="mt-sm text-xs text-faint">
             {sourceLabel}: {card.source}
           </p>
         </div>

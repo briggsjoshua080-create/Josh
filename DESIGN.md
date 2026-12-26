@@ -72,9 +72,11 @@ Pairing on a contrast axis: editorial serif for the spoken word, grotesque sans 
 - **Data**: Instrument Sans with `font-variant-numeric: tabular-nums` everywhere numbers align.
   Exception, deliberate: the two hero numbers (overall score, recording timer) render in the
   serif — they are the performance, not the chrome.
-- Fixed rem scale, ratio ≈1.2: 0.75 / 0.875 / 1 / 1.125 / 1.375 / 1.75 / 2.25rem.
-- Sentence case on labels and buttons. Section headers keep the wide-tracked uppercase
-  treatment (`.label-caps`) as a styling transform over sentence-case strings.
+- Four sizes: 13 (`text-xs`, small labels) · 17 (`text-base`, reading, buttons, inputs) ·
+  22 (`text-xl`, section and card titles) · 34 (`text-3xl`, screen titles). Line heights
+  1.5 for reading, 1.12 and −2% tracking at 34. `tests/styles/type-scale.test.ts` holds it.
+  Exempt as artwork: hero numbers, chart labels, the logotype and the landing page's drawn phone.
+- Sentence case everywhere, section headings (`.label-caps`) included.
 
 ## Shape & depth
 
@@ -164,7 +166,7 @@ One scale, defined in `src/styles/spacing.css`: **4 · 8 · 12 · 16 · 24 · 32
 
 - **Three rhythms per screen:** `sm` (8) inside a group, `md` (16) between items and as card
   padding, `xl` (32) between sections. `xs`, `ms` and `lg` stay inside components.
-- **One screen edge:** `px-edge`, 16px on phones and 32px on desktop, and never under the notch.
+- **One screen edge:** `px-edge`, 24px on phones and 32px on desktop, and never under the notch.
 - **Tap targets:** at least `tap` (48px) both ways; large actions are `cta` (56px).
 - **Line heights** land on the 4px grid (`leading-16…32`); never `leading-relaxed`.
 - Canvas charts and inline styles take numbers from `src/lib/spacing.ts`.

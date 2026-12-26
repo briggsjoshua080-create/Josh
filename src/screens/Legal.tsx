@@ -14,19 +14,19 @@ function LegalPageView({ id }: { id: LegalPageId }) {
   }, [doc.title]);
 
   return (
-    <article>
-      <h1 className="text-2xl font-semibold text-ink">{doc.title}</h1>
-      <p className="mt-xs text-sm text-muted">{t("legalUpdated", { date: formatUpdated(lang) })}</p>
+    <article className="hyphens-auto break-words">
+      <h1 className="text-3xl font-semibold text-ink">{doc.title}</h1>
+      <p className="mt-xs text-base text-muted">{t("legalUpdated", { date: formatUpdated(lang) })}</p>
       {doc.sections.map((s) => (
         <section key={s.heading} className="mt-xl">
           <h2 className="label-caps">{s.heading}</h2>
           {s.paragraphs?.map((p, i) => (
-            <p key={i} className="mt-sm max-w-prose text-base leading-28 text-ink">
+            <p key={i} className="mt-sm max-w-prose text-base text-ink">
               {p}
             </p>
           ))}
           {s.items && (
-            <ul className="mt-sm flex max-w-prose flex-col gap-sm text-base leading-28 text-ink">
+            <ul className="mt-sm flex max-w-prose flex-col gap-sm text-base text-ink">
               {s.items.map((item, i) => (
                 <li key={i}>
                   {item}

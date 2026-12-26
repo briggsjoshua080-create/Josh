@@ -44,11 +44,11 @@ export function ResetPassword() {
 
   return (
     <div className="pt-md lg:pt-0">
-      <h1 className="text-2xl font-semibold text-ink">{t("resetPageTitle")}</h1>
+      <h1 className="text-3xl font-semibold text-ink">{t("resetPageTitle")}</h1>
 
       {done ? (
         <>
-          <p role="status" className="mt-sm max-w-prose text-base leading-28 text-ink">
+          <p role="status" className="mt-sm max-w-prose text-base text-ink">
             {t(done === "in" ? "resetPageDone" : "resetPageDoneOther")}
           </p>
           {/* These pages open on the website (emailed links); the app is at /app. */}
@@ -57,12 +57,12 @@ export function ResetPassword() {
           </a>
         </>
       ) : !token ? (
-        <p role="alert" className="mt-sm max-w-prose text-base leading-28 text-ink">
+        <p role="alert" className="mt-sm max-w-prose text-base text-ink">
           {t("resetPageNoLink")}
         </p>
       ) : (
         <>
-          <p className="mt-xs max-w-prose text-sm text-muted">{t("resetPageSub")}</p>
+          <p className="mt-xs max-w-prose text-base text-muted">{t("resetPageSub")}</p>
           <form onSubmit={submit} className="mt-md flex max-w-(--container-md) flex-col gap-md" noValidate>
             <PasswordField
               id="reset-password"
@@ -75,11 +75,11 @@ export function ResetPassword() {
               autoFocus
               describedBy="reset-password-hint"
             />
-            <p id="reset-password-hint" className="-mt-sm text-sm text-muted">
+            <p id="reset-password-hint" className="-mt-sm text-base text-muted">
               {t("resetPageHint")}
             </p>
             {error && (
-              <p role="alert" className="rounded-(--radius-control) bg-bad/10 px-md py-ms text-sm text-bad">
+              <p role="alert" className="rounded-(--radius-control) bg-bad/10 px-md py-ms text-base text-bad">
                 {t(error)}
               </p>
             )}

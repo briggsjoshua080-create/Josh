@@ -42,7 +42,7 @@ export function SlowLoader({
   const slow = useSlow(active);
   if (!slow) return null;
   return (
-    <p role="status" className={`flex items-center justify-center gap-sm text-sm text-muted ${className}`}>
+    <p role="status" className={`flex items-center justify-center gap-sm text-xs text-muted ${className}`}>
       <Spinner />
       {label}
     </p>

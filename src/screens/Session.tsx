@@ -330,10 +330,10 @@ export function Session() {
       <div className="pt-md lg:pt-0">
         <div className="box mt-xl flex flex-col items-center gap-md p-lg text-center">
           <Icon name="info" size={24} className="text-bad" />
-          <p role="alert" className="text-sm text-muted">
+          <p role="alert" className="text-base text-muted">
             {t("scenarioMissing")}
           </p>
-          <Link to="/scenarios" className="inline-flex min-h-tap items-center text-sm text-accent underline underline-offset-4">
+          <Link to="/scenarios" className="inline-flex min-h-tap items-center text-base text-accent underline underline-offset-4">
             {t("anotherScenario")}
           </Link>
         </div>
@@ -538,10 +538,10 @@ export function Session() {
     <div className="flex min-h-[calc(100dvh-160px)] flex-col pt-sm lg:min-h-[calc(100dvh-120px)] lg:pt-0">
       {/* Prompt */}
       <div className="border-b hairline pb-md">
-        <p className="text-sm text-muted">{promptTitle}</p>
-        <p className="lectern mt-sm text-lg leading-28 text-ink/90">{promptText}</p>
+        <p className="text-xs text-muted">{promptTitle}</p>
+        <p className="lectern mt-sm text-base text-ink/90">{promptText}</p>
         {word && phase !== "analyzing" && (
-          <p className="mt-sm flex items-center gap-sm text-sm text-accent-dim">
+          <p className="mt-sm flex items-center gap-sm text-xs text-accent-dim">
             <Icon name="sparkle" size={16} />
             {t("useWord", { w: word.word })}
           </p>
@@ -567,7 +567,7 @@ export function Session() {
           >
             <Icon name="mic" size={40} />
           </button>
-          <p className="mt-md text-sm font-medium text-muted">{t("startRecording")}</p>
+          <p className="mt-md text-base font-medium text-muted">{t("startRecording")}</p>
         </div>
       )}
 
@@ -575,7 +575,7 @@ export function Session() {
         <div className="flex flex-1 flex-col py-lg">
           {/* Recording indicator: 8px bole dot, 2s pulse */}
           <div className="flex items-center justify-center">
-            <span className="flex items-center gap-sm text-sm text-muted">
+            <span className="flex items-center gap-sm text-xs text-muted">
               <span className="rec-pulse h-dot w-dot rounded-full bg-bole" />
               {t("recordingLabel")}
             </span>
@@ -592,7 +592,7 @@ export function Session() {
               <span>{t("maxTime", { t: fmtTime(maxSec) })}</span>
             </div>
             {zone === "max" && (
-              <p className="mt-sm flex items-center gap-sm text-sm font-medium text-bad" data-testid="over-max">
+              <p className="mt-sm flex items-center gap-sm text-xs font-medium text-bad" data-testid="over-max">
                 <span className="rec-pulse h-dot w-dot rounded-full bg-bad" />
                 {t("overMaxHint")}
               </p>
@@ -610,7 +610,7 @@ export function Session() {
             }}
           >
             <p
-              className="lectern text-base leading-28 text-ink"
+              className="lectern text-base text-ink"
               style={{ overflowWrap: "break-word" }}
               data-testid="live-transcript"
             >
@@ -660,21 +660,21 @@ export function Session() {
             <div className="flex items-center gap-sm">
               <button
                 onClick={pause}
-                className="flex min-h-tap items-center gap-sm px-ms text-sm text-muted transition-colors hover:text-ink"
+                className="flex min-h-tap items-center gap-sm px-ms text-base text-muted transition-colors hover:text-ink"
               >
                 <Icon name="pause" size={16} />
                 {t("pauseRecording")}
               </button>
               <button
                 onClick={() => setConfirmingDiscard(true)}
-                className="flex min-h-tap items-center gap-sm px-ms text-sm text-muted transition-colors hover:text-ink"
+                className="flex min-h-tap items-center gap-sm px-ms text-base text-muted transition-colors hover:text-ink"
               >
                 <Icon name="x" size={16} />
                 {t("discard")}
               </button>
             </div>
             {shortCount !== null && (
-              <p role="status" className="mb-xs text-center text-sm text-warn" data-testid="too-short">
+              <p role="status" className="mb-xs text-center text-base text-warn" data-testid="too-short">
                 {t("tooShortCount", { n: shortCount })}
               </p>
             )}
@@ -693,7 +693,7 @@ export function Session() {
 
       {phase === "paused" && (
         <div className="flex flex-1 flex-col items-center justify-center gap-md py-xl text-center">
-          <p className="tnum text-lg text-muted">{fmtTime(elapsed)}</p>
+          <p className="tnum text-base text-muted">{fmtTime(elapsed)}</p>
           <p className="text-base font-medium text-ink">{t("pausedLabel")}</p>
           <Button variant="patina" size="lg" className="w-full" onClick={() => start(true)}>
             <Icon name="mic" size={20} />
@@ -711,7 +711,7 @@ export function Session() {
           </Button>
           <button
             onClick={() => setConfirmingDiscard(true)}
-            className="flex min-h-tap items-center gap-sm px-ms text-sm text-muted transition-colors hover:text-ink"
+            className="flex min-h-tap items-center gap-sm px-ms text-base text-muted transition-colors hover:text-ink"
           >
             <Icon name="x" size={16} />
             {t("discard")}
@@ -722,7 +722,7 @@ export function Session() {
       {phase === "analyzing" && (
         <div className="flex flex-1 flex-col items-center justify-center py-xl text-center">
           <CoachListening />
-          <p className="mt-md text-lg text-ink">{t("analyzing")}</p>
+          <p className="mt-md text-base text-ink">{t("analyzing")}</p>
         </div>
       )}
 
@@ -744,7 +744,7 @@ function Notice({ tone, children }: { tone: "bad" | "warn"; children: string }) 
   return (
     <p
       role="alert"
-      className={`mt-md rounded-(--radius-control) px-md py-ms text-sm ${
+      className={`mt-md rounded-(--radius-control) px-md py-ms text-base ${
         tone === "bad" ? "bg-bad/10 text-bad" : "bg-warn/10 text-warn"
       }`}
     >

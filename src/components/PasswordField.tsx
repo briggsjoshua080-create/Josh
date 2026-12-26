@@ -31,7 +31,7 @@ export function PasswordField({
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-sm">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="text-xs font-medium text-ink">
         {t(label)}
       </label>
       <div className="relative">

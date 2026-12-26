@@ -37,7 +37,7 @@ function Steps({ items, glyphs = [] }: { items: string[]; glyphs?: (ReactNode | 
           <span className="flex size-avatar shrink-0 items-center justify-center rounded-(--radius-pill) border border-bronze text-base text-accent tnum lectern">
             {i + 1}
           </span>
-          <p className="flex min-h-avatar flex-1 items-center gap-sm text-base leading-24 text-ink">
+          <p className="flex min-h-avatar flex-1 items-center gap-sm text-base text-ink">
             <span>{text}</span>
             {glyphs[i] && <span className="shrink-0 text-accent">{glyphs[i]}</span>}
           </p>
@@ -119,17 +119,17 @@ export function InstallGuide({ c, ctx }: { c: LandingCopy; ctx: InstallContext }
       <div className="flex flex-col gap-lg">
         {/* Segmented choice: starts on the visitor's own device. */}
         <div className="flex flex-col gap-sm">
-          <p className="text-sm text-muted" id="install-device">
+          <p className="text-base text-muted" id="install-device">
             {c.installOther}
           </p>
-          <div role="group" aria-labelledby="install-device" className="inline-flex self-start rounded-(--radius-pill) border hairline bg-surface p-xs">
+          <div role="group" aria-labelledby="install-device" className="inline-flex flex-wrap self-start rounded-(--radius-pill) border hairline bg-surface p-xs">
             {tabs.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 aria-pressed={platform === id}
                 onClick={() => setPlatform(id)}
-                className={`min-h-tap rounded-(--radius-pill) px-md text-sm transition-colors duration-150 ${
+                className={`min-h-tap rounded-(--radius-pill) px-md text-base transition-colors duration-150 ${
                   platform === id ? "bg-card text-ink" : "text-muted hover:text-ink"
                 }`}
               >
@@ -142,7 +142,7 @@ export function InstallGuide({ c, ctx }: { c: LandingCopy; ctx: InstallContext }
         {platform === "ios" && (
           <div className="flex flex-col gap-md">
             <Steps items={c.iosSteps} glyphs={[<ShareGlyph key="s" />, <AddGlyph key="a" />, null]} />
-            <p className="text-sm text-muted">{c.iosBrowserNote}</p>
+            <p className="text-base text-muted">{c.iosBrowserNote}</p>
           </div>
         )}
 
@@ -171,7 +171,7 @@ export function InstallGuide({ c, ctx }: { c: LandingCopy; ctx: InstallContext }
 
       <div className="flex flex-col gap-sm border-t hairline pt-lg">
         <p className="text-base text-ink">{c.afterInstall}</p>
-        <p className="text-sm text-muted">
+        <p className="text-base text-muted">
           {c.orBrowser}{" "}
           <a href={appHref("/signin")} className="text-accent underline underline-offset-4 hover:text-ink">
             {c.continueBrowser}

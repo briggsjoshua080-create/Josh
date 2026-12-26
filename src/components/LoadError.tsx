@@ -15,7 +15,7 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
     <div className="box mt-xl flex flex-col items-center gap-md p-lg text-center" role="alert">
       <Icon name="info" size={24} className="text-bad" />
       <p className="text-base font-medium text-ink">{t("dataUnavailableTitle")}</p>
-      <p className="max-w-(--container-sm) text-sm leading-24 text-muted" style={{ overflowWrap: "break-word" }}>
+      <p className="max-w-(--container-sm) text-base text-muted" style={{ overflowWrap: "break-word" }}>
         {t("dataUnavailableBody")}
       </p>
       <Button variant="ghost" onClick={onRetry}>
