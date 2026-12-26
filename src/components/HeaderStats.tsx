@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useLocation } from "react-router-dom";
 import { db, currentStreak, tipCheckXp } from "@/lib/db";
 import { progressFromSessions } from "@/lib/progression";
 import { useI18n } from "@/lib/i18n";
@@ -26,6 +27,7 @@ import { useToday } from "@/lib/useToday";
  */
 export function HeaderStats() {
   const { t } = useI18n();
+  const { pathname } = useLocation();
   // The streak depends on the date as well as the data: a streak that ended
   // yesterday is gone at midnight even though no session changed.
   const today = useToday();
@@ -76,7 +78,7 @@ export function HeaderStats() {
         <Icon name="flame" size={12} className="text-gold" />
         {/* Spelled out: a bare flame and "0" meant nothing to a new user. */}
         <span className={`tnum text-xs font-semibold text-gold ${streak !== null && streak >= 3 ? "shimmer-text" : ""}`}>
-          {streak === null ? "—" : <CountUp id="streak" value={streak} format={streakText} />}
+          {streak === null ? "—" : <CountUp id="streak" replayKey={pathname} value={streak} format={streakText} />}
         </span>
       </span>
       <span
@@ -88,7 +90,7 @@ export function HeaderStats() {
       >
         <Icon name="bolt" size={12} className="text-gold" />
         <span className="tnum text-xs font-semibold text-gold">
-          {xp === undefined ? "—" : <CountUp id="xp" value={xp} format={(n) => `${n} XP`} />}
+          {xp === undefined ? "—" : <CountUp id="xp" replayKey={pathname} value={xp} format={(n) => `${n} XP`} />}
         </span>
       </span>
     </div>

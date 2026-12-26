@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useEffect, useMemo, useRef } from "react";
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { scoreColorVar } from "@/lib/scoreColor";
 import { resolveToken } from "@/lib/cssTokens";
@@ -29,6 +29,11 @@ export function ScoreRing({ value, active = true, size = 208 }: ScoreRingProps) 
   const reduced = useReducedMotion();
   const still = reduced || !active;
 
+  // Sweeps again each time it is scrolled back to, like the other numbers.
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref);
+  const target = still || inView ? value : 0;
+
   const mv = useMotionValue(still ? value : 0);
   const spring = useSpring(mv, SPRING);
 
@@ -50,8 +55,8 @@ export function ScoreRing({ value, active = true, size = 208 }: ScoreRingProps) 
   const dashOffset = useTransform(spring, (v) => 1 - Math.max(0, Math.min(100, v)) / 100);
 
   useEffect(() => {
-    mv.set(value);
-  }, [value, mv]);
+    mv.set(target);
+  }, [target, mv]);
 
   const strokeWidth = 6;
   const r = (size - strokeWidth) / 2 - 1;
@@ -59,6 +64,7 @@ export function ScoreRing({ value, active = true, size = 208 }: ScoreRingProps) 
 
   return (
     <div
+      ref={ref}
       className="relative inline-flex items-center justify-center"
       style={{ width: size, height: size }}
       role="img"
@@ -103,7 +109,7 @@ export function ScoreRing({ value, active = true, size = 208 }: ScoreRingProps) 
 
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-xs">
         <span className="lectern tnum text-[4rem] font-semibold leading-none">
-          <AnimatedScore value={value} active={active} />
+          <AnimatedScore value={target} active={active} />
         </span>
         <GradeLetter grade={grade} color={scoreColorVar(value)} className="lectern text-xl leading-none" />
       </div>
