@@ -1,7 +1,7 @@
 /** The two mails behind the cancel button (server/billing.ts). */
 import type { Lang, MailMessage } from "./mail.js";
 
-const OWNER_EMAIL = "fakundiae@gmail.com";
+const OWNER_EMAIL = "joshua.briggs@fakundiae.com";
 
 interface Notice {
   important: boolean;

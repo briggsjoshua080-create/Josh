@@ -31,13 +31,12 @@ statute wording was verified directly.
 
 7. **Data processing agreements not confirmed** (Vercel, Upstash, Resend,
    Anthropic). `processorsConfirmed` is false.
-8. **Gmail.** Customer mail goes to a free Gmail box. As far as I know a free
-   account has no processing agreement; a mailbox that offers one is safer.
-   [unchecked]
+8. **Mailbox.** Now `joshua.briggs@fakundiae.com` at Zoho (EU) on this branch; the
+   live site still shows the old Gmail address. Open: Zoho's Data Processing Addendum.
 
 ## Corrected in the texts on this branch
 
-- Privacy: added contact by email and Gmail; what the cancel form collects and
+- Privacy: added contact by email and the mailbox provider; what the cancel form collects and
   where the copy goes; the payment and cancellation counters; sign-in tokens of
   other devices surviving account deletion.
 - Cookies: removed `fakundiae.pro`, an entry the app never stores; "Reset data"

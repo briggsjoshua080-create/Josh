@@ -14,7 +14,7 @@ const COPY = {
     submit: "Widerruf bestätigen",
     done: (when: string) => `Dein Widerruf ist am ${when} Uhr eingegangen. Die Bestätigung geht an deine E-Mail-Adresse.`,
     missing: "Gib deinen Namen und eine gültige E-Mail-Adresse ein.",
-    failed: "Das hat nicht geklappt. Schreib uns an fakundiae@gmail.com.",
+    failed: "Das hat nicht geklappt. Schreib uns an joshua.briggs@fakundiae.com.",
   },
   en: {
     title: "Withdraw from contract",
@@ -25,7 +25,7 @@ const COPY = {
     submit: "Confirm withdrawal",
     done: (when: string) => `We received your withdrawal on ${when}. The confirmation goes to your email address.`,
     missing: "Enter your name and a valid email address.",
-    failed: "That didn’t work. Write to fakundiae@gmail.com.",
+    failed: "That didn’t work. Write to joshua.briggs@fakundiae.com.",
   },
 };
 

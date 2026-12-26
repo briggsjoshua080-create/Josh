@@ -20,7 +20,7 @@ export function eur(amount: number, lang: Lang): string {
 export const FACTS = {
   name: both("Joshua Briggs"),
   address: both(OWNER.address.trim()),
-  email: both("fakundiae@gmail.com"),
+  email: both("joshua.briggs@fakundiae.com"),
   /** Name and, once known, the address, for running text. Never empty. */
   provider: both(OWNER.address.trim() ? `Joshua Briggs, ${OWNER.address.trim()}` : "Joshua Briggs"),
   phone: both(OWNER.phone.trim()),

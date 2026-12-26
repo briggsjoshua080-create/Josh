@@ -179,7 +179,7 @@ describe("cancel button", () => {
     const out = await run(store, stripe);
     expect(out.status).toBe(200);
     expect(update).toHaveBeenCalledWith("sub_1", { cancel_at_period_end: true });
-    expect(out.mails.map((m) => m.to)).toEqual(["fakundiae@gmail.com", "josh@example.com"]);
+    expect(out.mails.map((m) => m.to)).toEqual(["joshua.briggs@fakundiae.com", "josh@example.com"]);
     expect(out.mails[1].text).toContain("2033");
   });
 
@@ -224,7 +224,7 @@ describe("withdrawal button", () => {
     expect(out.status).toBe(200);
     expect(update).toHaveBeenCalledWith("sub_1", { cancel_at_period_end: true });
     expect(calls.cancelled).toEqual([]);
-    expect(out.mails.map((m) => m.to)).toEqual(["fakundiae@gmail.com", "josh@example.com"]);
+    expect(out.mails.map((m) => m.to)).toEqual(["joshua.briggs@fakundiae.com", "josh@example.com"]);
     expect(out.mails[1].text).toContain("Ich widerrufe");
     expect(out.mails[1].text).toMatch(/\d{4} um \d{2}:\d{2}/);
   });

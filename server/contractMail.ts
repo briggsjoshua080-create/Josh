@@ -4,7 +4,7 @@ import { eur, resolveDoc } from "../src/legal/facts.js";
 import { PRO_PRICES } from "../src/legal/owner.js";
 import { terms } from "../src/legal/terms.js";
 
-const OWNER_EMAIL = "fakundiae@gmail.com";
+const OWNER_EMAIL = "joshua.briggs@fakundiae.com";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
